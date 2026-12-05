@@ -1,0 +1,127 @@
+{
+  "auditedAt": "2026-12-05T12:16:41.379Z",
+  "sourceUrl": "https://letshyphen.com/",
+  "brandName": "HYPHEN",
+  "tagline": "Hyphen: Skincare by Kriti Sanon",
+  "description": "Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle.",
+  "assets": [
+    {
+      "id": "BRD-LOGO-DESKTOP",
+      "role": "Official Wordmark SVG",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/LOGO_desktop_1_2.svg?v=1690127836&width=500",
+      "localTargetPath": "/assets/brand/logo/wordmark.svg"
+    },
+    {
+      "id": "BRD-FAVICON",
+      "role": "Official Favicon SVG",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/favicon.svg?crop=center&height=32&v=1690434858&width=32",
+      "localTargetPath": "/assets/brand/favicon/favicon.svg"
+    },
+    {
+      "id": "BRD-OG-IMAGE",
+      "role": "Open Graph Social Image",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/email-logo.jpg?height=628&pad_color=fff&v=1690288960&width=1200",
+      "localTargetPath": "/assets/brand/identity/og-image.jpg"
+    },
+    {
+      "id": "BRD-MEGA-MENU",
+      "role": "Mega Menu Editorial Banner",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Hyphen_Banner.jpg?v=1690370912&width=1500",
+      "localTargetPath": "/assets/brand/identity/mega-menu-banner.jpg"
+    },
+    {
+      "id": "CMP-HERO-1-DESKTOP",
+      "role": "Homepage Main Hero Banner (Desktop)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Homepage.jpg?v=1796297847&width=1780",
+      "localTargetPath": "/assets/campaigns/hero/desktop.jpg"
+    },
+    {
+      "id": "CMP-HERO-1-MOBILE",
+      "role": "Homepage Main Hero Banner (Mobile)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/mobile_HP_2.jpg?v=1796297847&width=750",
+      "localTargetPath": "/assets/campaigns/hero/mobile.jpg"
+    },
+    {
+      "id": "CMP-HERO-2-DESKTOP",
+      "role": "Happier Skin Campaign Banner (Desktop)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Happier_skin_Banner_-_Desktop.webp?v=1790683211&width=1780",
+      "localTargetPath": "/assets/campaigns/hero/happier-skin-desktop.webp"
+    },
+    {
+      "id": "CMP-HERO-2-MOBILE",
+      "role": "Happier Skin Campaign Banner (Mobile)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Happier_skin_Banner_-_Mobile.webp?v=1790683211&width=750",
+      "localTargetPath": "/assets/campaigns/hero/happier-skin-mobile.webp"
+    },
+    {
+      "id": "CMP-HERO-3-DESKTOP",
+      "role": "Skin Quenching Care Banner (Desktop)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Skin_Quenching_Care_-_Desktop.webp?v=1790683212&width=1780",
+      "localTargetPath": "/assets/campaigns/hero/skin-quenching-desktop.webp"
+    },
+    {
+      "id": "CMP-FOUNDER-KRITI-DESKTOP",
+      "role": "Kriti Sanon Brand Campaign Banner (Desktop)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Homepage_Banner_-_Desktop_ee7df308-c27d-4e3d-b56e-6a37f3864ceb.webp?v=1785220004&width=1780",
+      "localTargetPath": "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-desktop.webp"
+    },
+    {
+      "id": "CMP-FOUNDER-KRITI-MOBILE",
+      "role": "Kriti Sanon Brand Campaign Banner (Mobile)",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Homepage_Banner_-_Mobile_571d0a7e-f0c7-42fd-b7aa-3bda4d8e0de7.webp?v=1785220005&width=750",
+      "localTargetPath": "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-mobile.webp"
+    },
+    {
+      "id": "CAT-SERUMS",
+      "role": "Category Thumbnail - Face Serums",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Bestseller.jpg?v=1775730837&width=400",
+      "localTargetPath": "/assets/categories/serums/main.jpg"
+    },
+    {
+      "id": "CAT-SUNSCREEN",
+      "role": "Category Thumbnail - Sunscreens",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Sunscreen_0a70ba8c-f300-468c-b2d7-c22cdd3101ca.jpg?v=1775730837&width=400",
+      "localTargetPath": "/assets/categories/sunscreens/main.jpg"
+    },
+    {
+      "id": "CAT-CLEANSER",
+      "role": "Category Thumbnail - Cleansers",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Cleanser_b019b3c1-fba8-41b3-b3bf-cfe325a9e4e5.jpg?v=1775730837&width=400",
+      "localTargetPath": "/assets/categories/cleansers/main.jpg"
+    },
+    {
+      "id": "CAT-MOISTURIZER",
+      "role": "Category Thumbnail - Moisturizers",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Home_page_category_icon_bb600727-8750-49ce-aa7c-ec4856739c2c.webp?v=1789454123&width=400",
+      "localTargetPath": "/assets/categories/moisturizers/main.webp"
+    },
+    {
+      "id": "CAT-MASK",
+      "role": "Category Thumbnail - Masks & Toners",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/HP-Category-icons.png?v=1787655288&width=400",
+      "localTargetPath": "/assets/categories/masks-toners/main.png"
+    },
+    {
+      "id": "CAT-LIPBALM",
+      "role": "Category Thumbnail - Lip Care",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/Lip_Balm_ce1a4d52-4ca1-45a7-b028-a98d7ad44ac9.jpg?v=1775730837&width=400",
+      "localTargetPath": "/assets/categories/lip-care/main.jpg"
+    },
+    {
+      "id": "CAT-BODY",
+      "role": "Category Thumbnail - Body Care",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/range_2.jpg?v=1785244506&width=400",
+      "localTargetPath": "/assets/categories/body-care/main.jpg"
+    },
+    {
+      "id": "CAT-NEW",
+      "role": "Category Thumbnail - New Launches",
+      "sourceUrl": "https://letshyphen.com/cdn/shop/files/HP-Category-icons_1.png?v=1796283444&width=400",
+      "localTargetPath": "/assets/categories/new-launch/main.png"
+    }
+  ],
+  "socialLinks": [
+    "https://www.instagram.com/letshyphen/",
+    "https://facebook.com/letshyphen"
+  ]
+}

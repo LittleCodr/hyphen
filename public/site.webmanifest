@@ -1,0 +1,15 @@
+{
+  "name": "HYPHEN Clinical Skincare Reference Storefront",
+  "short_name": "HYPHEN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

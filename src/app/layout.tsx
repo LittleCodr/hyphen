@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { Lexend_Exa, Poppins } from "next/font/google";
+import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { Footer } from "@/components/layout/Footer";
+import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonld";
+
+const lexendExa = Lexend_Exa({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-lexend-exa",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shophyphen.in";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Hyphen: Skincare by Kriti Sanon — HYPHEN",
+    template: "%s | HYPHEN",
+  },
+  description:
+    "Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle. Shop Vitamin C serums, SPF 70+ sunscreens, ceramide barrier creams, and peptide lip care.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icon.svg" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "HYPHEN",
+    title: "Hyphen: Skincare by Kriti Sanon",
+    description:
+      "Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle.",
+    images: ["/assets/brand/identity/og-image.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/assets/brand/identity/og-image.jpg"],
+  },
+  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+    : undefined,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${lexendExa.variable} ${poppins.variable}`}>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([buildOrganizationJsonLd(), buildWebsiteJsonLd()]),
+          }}
+        />
+        <AuthProvider>
+          <ToastProvider>
+            <CartProvider>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#121212] focus:px-4 focus:py-2 focus:text-xs focus:text-white"
+              >
+                Skip to main content
+              </a>
+              <AnnouncementBar />
+              <SiteHeader />
+              <CartDrawer />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </CartProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,23 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+.gh-pages-tmp/
+
+# Production & testing
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Env & secrets
+.env
+.env*.local
+
+# OS
+.DS_Store
+*.log

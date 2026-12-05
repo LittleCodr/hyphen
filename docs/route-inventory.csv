@@ -1,0 +1,28 @@
+route,page_type,rendering,auth_required,indexable,purpose
+/,homepage,ISR,false,true,Editorial skincare homepage
+/shop,plp,SSR,false,true,Filterable & sortable product catalogue
+/collections/[slug],collection,ISR,false,true,Curated category/concern/routine collection
+/products/[slug],pdp,ISR,false,true,Product detail page with variants and 3D viewer
+/ingredients/[slug],guide,ISR,false,true,Active ingredient guide and linked products
+/concerns/[slug],guide,ISR,false,true,Skin concern guide and linked products
+/routines/[slug],guide,ISR,false,true,Curated routine steps and bundle
+/editorial,blog_index,ISR,false,true,Skin School editorial hub
+/editorial/[slug],article,ISR,false,true,Skincare education article
+/about,brand,SSG,false,true,Brand philosophy and formulation standards
+/contact,support,SSG,false,true,Customer support and contact form
+/policies/[slug],legal,SSG,false,true,Privacy terms shipping and return policies
+/search,search,SSR,false,false,Full catalogue search results
+/cart,commerce,CSR/Dynamic,false,false,Persistent shopping cart
+/checkout,commerce,Dynamic,false,false,Server-validated checkout flow
+/account,account,Dynamic,true,false,Customer profile addresses and wishlist
+/orders,account,Dynamic,true,false,Customer order history and tracking
+/admin/dashboard,admin,Dynamic,admin,false,Operations KPIs and alerts
+/admin/products,admin,Dynamic,admin,false,Catalogue and variant management
+/admin/inventory,admin,Dynamic,admin,false,Stock and movement management
+/admin/orders,admin,Dynamic,admin,false,Order fulfilment and refunds
+/admin/promotions,admin,Dynamic,admin,false,Coupons and bundles
+/admin/reviews,admin,Dynamic,admin,false,Review moderation
+/admin/content,admin,Dynamic,admin,false,Homepage and editorial CMS
+/admin/seo,admin,Dynamic,admin,false,SEO and redirect management
+/admin/merchant,admin,Dynamic,admin,false,Merchant Center feed diagnostics
+/api/feeds/google-shopping,feed,Dynamic,false,false,Google Merchant Center XML feed

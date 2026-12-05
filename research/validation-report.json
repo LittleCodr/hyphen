@@ -1,0 +1,15 @@
+{
+  "validatedAt": "2026-12-05T12:17:11.501Z",
+  "totalProducts": 68,
+  "totalVariants": 68,
+  "errorCount": 0,
+  "warningCount": 1,
+  "flags": [
+    {
+      "slug": "day-care-routine",
+      "severity": "warning",
+      "code": "DUPLICATE_SKU",
+      "detail": "HYPCOMB003B002"
+    }
+  ]
+}

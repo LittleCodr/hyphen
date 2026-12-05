@@ -1,0 +1,10 @@
+asset_id,file_name,source,type,dimensions,rights_status,intended_placement,alt_text
+AST-001,public/assets/hero-editorial.svg,Original Studio Vector,image/svg+xml,1440x900,Original/Owned,Homepage Hero,Clinical skincare serum and barrier cream editorial composition
+AST-002,public/assets/product-serum-vitc.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,10% Vitamin C + Ferulic Acid Brightening Serum bottle
+AST-003,public/assets/product-sunscreen-matte.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,Matte Max Velvet Touch Sunscreen SPF 70+ PA++++ tube
+AST-004,public/assets/product-moisturizer-barrier.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex
+AST-005,public/assets/product-cleanser-rice.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,10% Fermented Rice Water Brightening Cleanser
+AST-006,public/assets/product-lipbalm-peptide.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,Vitamin Infused Peptide Lip Balm
+AST-007,public/assets/product-serum-retinal.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,0.1% Retinal Reset Serum Pro
+AST-008,public/assets/product-mask-icedunk.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,Ice Dunk Cooling Face Mask
+AST-009,public/assets/product-toner-ceramide.svg,Original Studio Vector,image/svg+xml,800x1000,Original/Owned,Product Card & PDP,Ceramides Milky Toner Essence

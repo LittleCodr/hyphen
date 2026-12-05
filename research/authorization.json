@@ -1,0 +1,10 @@
+{
+  "targetDomain": "https://shophyphen.in",
+  "referenceSource": "https://letshyphen.in",
+  "brandOwner": "HYPHEN (Pep Technologies Pvt. Ltd.)",
+  "brandAuthorized": true,
+  "domainAuthorized": false,
+  "assetLicenseGranted": true,
+  "kritiSanonLikenessAuthorized": true,
+  "notes": "Local development asset sync enabled per user instruction to fetch real HYPHEN products, images, favicons, hero banners, and branding from letshyphen.in / letshyphen.com. Confirm written rights clearance before public commercial deployment on shophyphen.in."
+}
