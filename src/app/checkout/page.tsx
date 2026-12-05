@@ -137,7 +137,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container-editorial py-12 lg:py-16">
+    <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
       <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-5">
         <h1 className="font-display text-[var(--text-h1)] font-medium text-[#121212]">
           Secure Checkout
@@ -149,6 +149,7 @@ export default function CheckoutPage() {
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <form
+          id="checkout-form"
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-5 lg:col-span-7"
           noValidate
@@ -285,7 +286,10 @@ export default function CheckoutPage() {
           </p>
         </form>
 
-        <aside className="h-fit rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] lg:col-span-5">
+        <aside
+          id="checkout-summary"
+          className="h-fit rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] lg:col-span-5"
+        >
           <h2 className="font-display text-base font-medium">
             Order Summary ({items.reduce((s, i) => s + i.quantity, 0)} items)
           </h2>
@@ -332,6 +336,43 @@ export default function CheckoutPage() {
             </div>
           </div>
         </aside>
+      </div>
+
+      {/* Floating Bottom Sticky Checkout Capsule Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
+        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#121212]/12 bg-[#FFFDF8]/95 px-4 py-3 shadow-[0_12px_36px_rgba(18,18,18,0.14)] backdrop-blur-md sm:rounded-full sm:px-6">
+          <div className="flex items-center gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[#121212]">
+                {items.reduce((s, i) => s + i.quantity, 0)} items •{" "}
+                {totals.shippingPaise === 0 ? "Free Shipping" : `Shipping ${formatINR(totals.shippingPaise)}`}
+              </p>
+              <p className="text-base font-bold tabular-nums text-[#121212]">
+                {formatINR(totals.totalPaise)}{" "}
+                <span className="text-[11px] font-normal text-[var(--color-ink-muted)]">
+                  (Incl. GST {formatINR(totals.taxPaise)})
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <a
+              href="#checkout-summary"
+              className="hidden rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-2.5 text-xs font-semibold text-[#121212] hover:bg-[var(--color-bg-secondary)] sm:inline-flex"
+            >
+              Order Details
+            </a>
+            <button
+              type="submit"
+              form="checkout-form"
+              disabled={processing}
+              className="rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] shadow-xs hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
+            >
+              {processing ? "Processing..." : `Proceed to Pay ${formatINR(totals.totalPaise)}`}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

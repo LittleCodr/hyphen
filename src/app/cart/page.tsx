@@ -11,7 +11,7 @@ export default function CartPage() {
   const { items, totals, coupon, updateQuantity, removeItem } = useCart();
 
   return (
-    <div className="container-editorial py-12 lg:py-16">
+    <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
       <h1 className="font-display text-[var(--text-h1)] font-semibold text-[#121212]">
         Shopping Bag
       </h1>
@@ -131,6 +131,28 @@ export default function CartPage() {
               Proceed to Checkout
             </Link>
           </aside>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
+          <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4 rounded-3xl border border-[#121212]/12 bg-[#FFFDF8]/95 px-5 py-3 shadow-[0_12px_36px_rgba(18,18,18,0.14)] backdrop-blur-md sm:rounded-full">
+            <div>
+              <p className="text-xs font-medium text-[var(--color-ink-secondary)]">
+                {items.reduce((s, i) => s + i.quantity, 0)} items •{" "}
+                {totals.shippingPaise === 0 ? "Complimentary Shipping" : `Shipping ${formatINR(totals.shippingPaise)}`}
+              </p>
+              <p className="text-base font-bold tabular-nums text-[#121212]">
+                Total: {formatINR(totals.totalPaise)}
+              </p>
+            </div>
+            <Link
+              href="/checkout"
+              className="rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
+            >
+              Proceed to Checkout
+            </Link>
+          </div>
         </div>
       )}
     </div>

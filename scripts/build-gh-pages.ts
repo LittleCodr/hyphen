@@ -23,7 +23,7 @@ function main() {
 
   try {
     fs.rmSync(path.join(root, "out"), { recursive: true, force: true });
-    fs.rmSync(path.join(root, ".next"), { recursive: true, force: true });
+    fs.rmSync(path.join(root, ".next-pages"), { recursive: true, force: true });
     moveIfExists(apiSrc, apiBak);
     moveIfExists(orderIdSrc, orderIdBak);
 
@@ -37,8 +37,15 @@ function main() {
       },
     });
 
+    // Next 15 places static export output directly in distDir (.next-pages) when configured
+    const pagesDistDir = path.join(root, ".next-pages");
+    const outDir = path.join(root, "out");
+    if (!fs.existsSync(outDir) && fs.existsSync(pagesDistDir)) {
+      fs.renameSync(pagesDistDir, outDir);
+    }
+
     // Ensure GitHub Pages serves _next/ static files properly
-    fs.writeFileSync(path.join(root, "out", ".nojekyll"), "", "utf8");
+    fs.writeFileSync(path.join(outDir, ".nojekyll"), "", "utf8");
     console.log("Static GitHub Pages export built cleanly into ./out");
   } finally {
     moveIfExists(apiBak, apiSrc);

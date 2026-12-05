@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Box,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -23,7 +22,6 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/ToastProvider";
-import { ProductBottle3D } from "@/components/three/ProductBottle3D";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
 import { trackEvent } from "@/lib/analytics/events";
@@ -52,11 +50,12 @@ export function ProductDetailClient({
   );
   const [quantity, setQuantity] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [show3D, setShow3D] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
   const [openAccordion, setOpenAccordion] = useState<string>("actives");
+  const [showStickyBar, setShowStickyBar] = useState(false);
   const mainImageRef = useRef<HTMLDivElement>(null);
+  const stickyBarRef = useRef<HTMLDivElement>(null);
 
   const [pincode, setPincode] = useState("");
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
@@ -109,6 +108,24 @@ export function ProductDetailClient({
   }, [product, selectedVariant]);
 
   useEffect(() => {
+    const onScroll = () => setShowStickyBar(window.scrollY > 260);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (showStickyBar && !prefersReducedMotion() && stickyBarRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        stickyBarRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }
+      );
+    }
+  }, [showStickyBar]);
+
+  useEffect(() => {
     if (!prefersReducedMotion() && mainImageRef.current) {
       const { gsap } = getGsap();
       gsap.fromTo(
@@ -117,7 +134,7 @@ export function ProductDetailClient({
         { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }
       );
     }
-  }, [activeImageIdx, show3D]);
+  }, [activeImageIdx]);
 
   if (!selectedVariant) return null;
 
@@ -296,7 +313,7 @@ export function ProductDetailClient({
       {/* Main 2-column Composition */}
       <section className="container-editorial pt-8 lg:pt-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Gallery with Zoom & 3D */}
+          {/* Left: Gallery with Interactive Zoom */}
           <div className="lg:col-span-6">
             <div
               ref={mainImageRef}
@@ -310,60 +327,38 @@ export function ProductDetailClient({
               onMouseLeave={() => setZoomed(false)}
               className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] shadow-[var(--shadow-soft)]"
             >
-              {show3D ? (
-                <ProductBottle3D
-                  modelType={product.threeDModelType}
-                  accentHex={product.threeDAccentHex}
-                  fallbackImageUrl={assetPath(product.image.url)}
-                  fallbackAlt={product.image.alt}
+              <div
+                className="h-full w-full transition-transform duration-200"
+                style={{
+                  transform: zoomed ? "scale(1.65)" : "scale(1)",
+                  transformOrigin: zoomOrigin,
+                }}
+              >
+                <ProductVisualFrame
+                  imageUrl={gallery[activeImageIdx]?.url ?? product.image.url}
+                  alt={gallery[activeImageIdx]?.alt ?? product.image.alt}
+                  productName={product.name}
+                  categoryName={product.subtitle}
+                  sku={selectedVariant.sku}
+                  size={selectedVariant.size}
+                  priority
                 />
-              ) : (
-                <div
-                  className="h-full w-full transition-transform duration-200"
-                  style={{
-                    transform: zoomed ? "scale(1.65)" : "scale(1)",
-                    transformOrigin: zoomOrigin,
-                  }}
-                >
-                  <ProductVisualFrame
-                    imageUrl={gallery[activeImageIdx]?.url ?? product.image.url}
-                    alt={gallery[activeImageIdx]?.alt ?? product.image.alt}
-                    productName={product.name}
-                    categoryName={product.subtitle}
-                    sku={selectedVariant.sku}
-                    size={selectedVariant.size}
-                    priority
-                  />
-                </div>
-              )}
+              </div>
 
               {/* Controls Overlay */}
               <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
-                {!show3D && (
-                  <button
-                    type="button"
-                    onClick={() => setZoomed((z) => !z)}
-                    aria-label={zoomed ? "Zoom out" : "Zoom in"}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
-                  >
-                    {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
-                    {zoomed ? "Reset" : "Zoom"}
-                  </button>
-                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setZoomed(false);
-                    setShow3D((s) => !s);
-                  }}
+                  onClick={() => setZoomed((z) => !z)}
+                  aria-label={zoomed ? "Zoom out" : "Zoom in"}
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
                 >
-                  <Box className="h-3.5 w-3.5" />
-                  {show3D ? "2D Photo" : "3D View"}
+                  {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
+                  {zoomed ? "Reset" : "Zoom"}
                 </button>
               </div>
 
-              {gallery.length > 1 && !show3D && (
+              {gallery.length > 1 && (
                 <>
                   <button
                     type="button"
@@ -394,12 +389,11 @@ export function ProductDetailClient({
                     key={media.url + idx}
                     type="button"
                     onClick={() => {
-                      setShow3D(false);
                       setZoomed(false);
                       setActiveImageIdx(idx);
                     }}
                     className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--color-bg-well)] transition-all ${
-                      !show3D && activeImageIdx === idx
+                      activeImageIdx === idx
                         ? "border-[#121212] shadow-xs"
                         : "border-transparent opacity-75 hover:opacity-100"
                     }`}
@@ -844,24 +838,90 @@ export function ProductDetailClient({
         </section>
       )}
 
-      {/* Mobile Sticky Bottom Purchase Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 rounded-t-2xl border-t border-[var(--color-border-subtle)] bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-[#121212]">
-            {product.name}
-          </p>
-          <p className="text-sm font-bold tabular-nums">
-            {formatINR(selectedVariant.pricePaise)}
-          </p>
+      {/* Desktop & Mobile Floating Sticky Purchase Capsule Bar */}
+      <div
+        ref={stickyBarRef}
+        className={`fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-opacity duration-200 sm:px-6 ${
+          showStickyBar ? "pointer-events-auto opacity-100" : "pointer-events-auto opacity-100 lg:pointer-events-none lg:opacity-0"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#121212]/12 bg-[#FFFDF8]/95 px-4 py-3 shadow-[0_12px_36px_rgba(18,18,18,0.14)] backdrop-blur-md sm:rounded-full sm:px-5">
+          {/* Product Thumbnail + Name + Variant + Price */}
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="relative hidden h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] sm:block">
+              {product.image.url && (
+                <Image
+                  src={assetPath(product.image.url)}
+                  alt={product.name}
+                  fill
+                  sizes="44px"
+                  className="object-cover"
+                />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-[#121212] sm:text-sm">
+                {product.name}
+              </p>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-sm font-bold tabular-nums text-[#121212]">
+                  {formatINR(selectedVariant.pricePaise * quantity)}
+                </span>
+                {hasDiscount && (
+                  <span className="text-xs text-[var(--color-ink-muted)] line-through tabular-nums">
+                    {formatINR(selectedVariant.compareAtPricePaise! * quantity)}
+                  </span>
+                )}
+                <span className="rounded-full bg-[var(--color-bg-secondary)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-ink-secondary)]">
+                  {selectedVariant.name}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quantity + Add to Bag + Buy Now */}
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-white px-1">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                aria-label="Sticky decrease quantity"
+                className="p-2 text-[#121212]"
+              >
+                <Minus className="h-3 w-3" />
+              </button>
+              <span className="min-w-[1.5rem] text-center text-xs font-bold tabular-nums">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                aria-label="Sticky increase quantity"
+                className="p-2 text-[#121212]"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={!inStock}
+              onClick={handleAddToCart}
+              className="rounded-full bg-[var(--color-accent-lime)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-40"
+            >
+              {inStock ? "Add to Bag" : "Sold Out"}
+            </button>
+
+            <button
+              type="button"
+              disabled={!inStock}
+              onClick={handleBuyNow}
+              className="hidden rounded-full bg-[#121212] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--color-accent-cobalt)] disabled:opacity-40 sm:inline-flex"
+            >
+              Buy Now
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          disabled={!inStock}
-          onClick={handleAddToCart}
-          className="shrink-0 rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] disabled:opacity-40"
-        >
-          {inStock ? "Add to Bag" : "Sold Out"}
-        </button>
       </div>
     </div>
   );

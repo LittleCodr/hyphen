@@ -42,7 +42,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   const badgeStyle =
     product.badge === "NEW"
-      ? "bg-[var(--color-bg-lavender)] text-[#121212]"
+      ? "bg-[var(--color-bg-pink)] text-[#121212]"
       : product.badge === "Bestseller"
       ? "bg-[var(--color-accent-lime)] text-[#121212]"
       : "bg-[var(--color-accent-cobalt)] text-white";
@@ -91,12 +91,15 @@ export function ProductCard({ product }: { product: Product }) {
       {/* Content */}
       <div className="flex flex-1 flex-col justify-between px-4 pb-4 pt-1.5">
         <div>
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--color-ink-muted)]">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
             <span className="truncate">{product.subtitle || product.productType}</span>
             {product.reviewCount > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#121212]">
-                <Star className="h-3 w-3 fill-[#121212] text-[#121212]" />
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold normal-case tracking-normal text-[#121212]">
+                <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
                 {product.ratingAverage.toFixed(1)}
+                <span className="text-[var(--color-ink-muted)]">
+                  ({product.reviewCount})
+                </span>
               </span>
             )}
           </div>
@@ -136,10 +139,10 @@ export function ProductCard({ product }: { product: Product }) {
               type="button"
               disabled={!inStock}
               onClick={handleQuickAdd}
-              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-black/40 ${
+              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-black/40 ${
                 added
                   ? "bg-[var(--color-accent-lime)] text-[#121212]"
-                  : "bg-[#121212] text-white hover:bg-[var(--color-accent-cobalt)]"
+                  : "bg-[#0D2C54] text-white hover:bg-[var(--color-accent-cobalt)]"
               }`}
             >
               {!inStock ? (
@@ -150,16 +153,16 @@ export function ProductCard({ product }: { product: Product }) {
                 </>
               ) : (
                 <>
-                  <Plus className="h-3.5 w-3.5" /> Add
+                  Add to Bag <Plus className="h-3.5 w-3.5" />
                 </>
               )}
             </button>
           ) : (
             <Link
               href={`/products/${product.slug}`}
-              className="inline-flex min-h-[34px] shrink-0 items-center rounded-full border border-[#121212] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
+              className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#121212] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
             >
-              Select
+              Select Option
             </Link>
           )}
         </div>

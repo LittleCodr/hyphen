@@ -5,6 +5,7 @@
 
 # Next.js
 /.next/
+/.next-pages/
 /out/
 .gh-pages-tmp/
 

@@ -13,7 +13,7 @@ import { HeroSection } from "@/components/hero/HeroSection";
 import { BestsellersShowcase } from "@/components/products/BestsellersShowcase";
 import { ProductCard } from "@/components/products/ProductCard";
 import { IngredientScrollStory } from "@/components/ingredients/IngredientScrollStory";
-import { InnovationSpotlight3D } from "@/components/hero/InnovationSpotlight3D";
+import { RealProductSpotlight } from "@/components/products/RealProductSpotlight";
 import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { formatINR } from "@/lib/pricing/calculator";
 import { assetPath } from "@/lib/utils/paths";
@@ -53,6 +53,14 @@ export default async function HomePage() {
 
   const bestsellers = products.filter((p) => p.isBestseller);
   const newLaunches = products.filter((p) => p.isNewLaunch).slice(0, 4);
+  const spotlightSlugs = [
+    "10-vitamin-c-serum-with-1-vitamin-e-ferulic-acid-clinically-tested",
+    "hydrating-microbiome-ampoule-face-mist-fermented-rice-extract-60ml",
+    "sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g",
+  ];
+  const spotlightProducts = spotlightSlugs
+    .map((slug) => products.find((p) => p.slug === slug))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <>
@@ -94,26 +102,81 @@ export default async function HomePage() {
         </div>
       </ScrollRevealSection>
 
-      {/* Split Editorial Bestsellers Showcase (Matches Reference Image 1) */}
+      {/* Full-Width Bestsellers Carousel Grid */}
       <BestsellersShowcase products={bestsellers} />
 
-      {/* Co-Founded by Kriti Sanon Brand Campaign Section */}
-      <section className="border-y border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] py-14 lg:py-20">
+      {/* Co-Founded by Kriti Sanon Editorial Brand Story */}
+      <ScrollRevealSection className="border-y border-[var(--color-border-subtle)] bg-gradient-to-br from-[#EAF2FB] via-[#F5F9FF] to-[#FFFDF8] py-14 lg:py-20">
         <div className="container-editorial">
-          <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="relative hidden aspect-[16/7] w-full overflow-hidden rounded-2xl bg-[var(--color-bg-well)] md:block">
+          <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl border border-[#DCE8F6] bg-white/80 p-6 shadow-[var(--shadow-soft)] backdrop-blur-xs sm:p-10 lg:grid-cols-12 lg:p-12">
+            <div className="reveal-item order-2 lg:order-1 lg:col-span-5">
+              <span className="inline-block rounded-full bg-[var(--color-accent-lime)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#121212]">
+                Co-Founded by Kriti Sanon
+              </span>
+              <h2 className="mt-4 font-display text-[var(--text-h1)] font-semibold leading-[1.12] text-[#121212]">
+                Skincare That Fits Your{" "}
+                <span className="relative inline-block">
+                  Everyday.
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 14"
+                    fill="none"
+                    className="-bottom-1.5 left-0 absolute h-2.5 w-full text-[var(--color-accent-lime)]"
+                  >
+                    <path
+                      d="M2 10C48 3 128 3 178 9"
+                      stroke="currentColor"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle—hyphenating science-backed actives with clean, 100% Vegan, PETA-certified formulations and a Zero Plastic Footprint.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="rounded-full border border-[var(--color-border-subtle)] bg-[#FFFDF8] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212]">
+                  100% Vegan
+                </span>
+                <span className="rounded-full border border-[var(--color-border-subtle)] bg-[#FFFDF8] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212]">
+                  PETA Certified
+                </span>
+                <span className="rounded-full border border-[var(--color-border-subtle)] bg-[#FFFDF8] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212]">
+                  Zero Plastic Footprint
+                </span>
+              </div>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#121212] px-6 py-3.5 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-[var(--color-accent-cobalt)]"
+                >
+                  Explore Our Story <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#121212] bg-white px-6 py-3.5 text-xs font-semibold tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-accent-lime)]"
+                >
+                  Shop All {products.length} Formulas
+                </Link>
+              </div>
+            </div>
+
+            <div className="reveal-item order-1 lg:order-2 lg:col-span-7">
+              <div className="relative hidden aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#DCE8F6] bg-[#EAF2FB] md:block">
                 <Image
                   src={assetPath(
                     "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-desktop.webp"
                   )}
                   alt="HYPHEN — Skincare Co-Founded by Kriti Sanon"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover object-top"
                 />
               </div>
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[var(--color-bg-well)] md:hidden">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#DCE8F6] bg-[#EAF2FB] md:hidden">
                 <Image
                   src={assetPath(
                     "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-mobile.webp"
@@ -121,39 +184,13 @@ export default async function HomePage() {
                   alt="HYPHEN — Skincare Co-Founded by Kriti Sanon"
                   fill
                   sizes="100vw"
-                  className="object-cover"
+                  className="object-cover object-top"
                 />
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <span className="inline-block rounded-full bg-[var(--color-bg-pink)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#121212]">
-                Co-Founded by Kriti Sanon
-              </span>
-              <h2 className="mt-4 font-display text-[var(--text-h1)] font-semibold leading-tight text-[#121212]">
-                Have It All.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-secondary)]">
-                Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle—hyphenating science-backed actives with clean, 100% Vegan, PETA-certified formulations and a Zero Plastic Footprint.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#121212] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-cobalt)]"
-                >
-                  Our Story <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-semibold text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)]"
-                >
-                  Explore All 68 Formulas
-                </Link>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </ScrollRevealSection>
 
       {/* Shop by Skin Concern */}
       <ScrollRevealSection className="py-16 lg:py-20">
@@ -201,8 +238,10 @@ export default async function HomePage() {
         </div>
       </ScrollRevealSection>
 
-      {/* 3D Interactive Product Spotlight */}
-      <InnovationSpotlight3D />
+      {/* Real Verified Hero Formula Spotlight */}
+      <RealProductSpotlight
+        products={spotlightProducts.length > 0 ? spotlightProducts : products.slice(0, 3)}
+      />
 
       {/* Interactive Ingredient Storytelling */}
       <IngredientScrollStory ingredients={ingredients} />

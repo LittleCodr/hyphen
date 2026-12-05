@@ -95,15 +95,42 @@ export function SiteHeader() {
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
+  const capsuleRef = useRef<HTMLDivElement>(null);
+  const prevScrolledRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const searchBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const next = window.scrollY > 28;
+      setScrolled(next);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Bouncy shrink/expand animation on scroll state transition
+  useEffect(() => {
+    if (prevScrolledRef.current === scrolled) return;
+    prevScrolledRef.current = scrolled;
+
+    if (prefersReducedMotion() || !capsuleRef.current) return;
+    const { gsap } = getGsap();
+
+    gsap.killTweensOf(capsuleRef.current);
+    gsap.fromTo(
+      capsuleRef.current,
+      { scale: scrolled ? 1.015 : 0.985 },
+      {
+        scale: 1,
+        duration: 0.48,
+        ease: "back.out(2.1)",
+        clearProps: "transform",
+      }
+    );
+  }, [scrolled]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -124,8 +151,8 @@ export function SiteHeader() {
         const { gsap } = getGsap();
         gsap.fromTo(
           searchBarRef.current,
-          { opacity: 0, y: -8 },
-          { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+          { opacity: 0, y: -10, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" }
         );
       }
     }
@@ -136,8 +163,8 @@ export function SiteHeader() {
       const { gsap } = getGsap();
       gsap.fromTo(
         megaMenuRef.current,
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }
+        { opacity: 0, y: -12, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.4)" }
       );
     }
   }, [activeMenu]);
@@ -159,20 +186,26 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--color-border-subtle)] bg-[#FFFDF8]/95 backdrop-blur-md transition-shadow ${
-        scrolled ? "shadow-[var(--shadow-soft)]" : ""
-      }`}
+      className="sticky top-0 z-[var(--z-header)] px-3 pt-2.5 pb-1 transition-all duration-300 sm:px-6"
       onMouseLeave={() => setActiveMenu(null)}
     >
-      <div className="container-editorial flex h-16 items-center justify-between gap-4">
+      {/* Floating Capsule Navbar */}
+      <div
+        ref={capsuleRef}
+        className={`mx-auto flex items-center justify-between gap-3 rounded-full border transition-all duration-300 ${
+          scrolled
+            ? "h-13 max-w-[1140px] border-[#121212]/12 bg-[#FFFDF8]/95 px-4 shadow-[0_14px_34px_rgba(18,18,18,0.1)] backdrop-blur-md sm:px-6"
+            : "h-16 max-w-[1380px] border-[var(--color-border-subtle)] bg-white/95 px-4 shadow-[var(--shadow-soft)] backdrop-blur-md sm:px-7"
+        }`}
+      >
         {/* Mobile Menu Trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-white md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] md:hidden"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-4 w-4" />
         </button>
 
         {/* Brand Wordmark */}
@@ -183,20 +216,22 @@ export function SiteHeader() {
             width={136}
             height={30}
             priority
-            className="h-6 w-auto sm:h-7"
+            className={`w-auto transition-all duration-300 ${
+              scrolled ? "h-5 sm:h-5.5" : "h-6 sm:h-6.5"
+            }`}
           />
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav Pills */}
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <button
             type="button"
             onMouseEnter={() => setActiveMenu("shop")}
             onClick={() => setActiveMenu((m) => (m === "shop" ? null : "shop"))}
             aria-expanded={activeMenu === "shop"}
-            className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition-colors ${
               activeMenu === "shop"
-                ? "bg-[#121212] text-white"
+                ? "bg-[#121212] text-[#d8f151]"
                 : "text-[#121212] hover:bg-[var(--color-bg-secondary)]"
             }`}
           >
@@ -206,7 +241,7 @@ export function SiteHeader() {
           <Link
             href="/collections/bestsellers"
             onMouseEnter={() => setActiveMenu(null)}
-            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Bestsellers
           </Link>
@@ -218,9 +253,9 @@ export function SiteHeader() {
               setActiveMenu((m) => (m === "concerns" ? null : "concerns"))
             }
             aria-expanded={activeMenu === "concerns"}
-            className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition-colors ${
               activeMenu === "concerns"
-                ? "bg-[#121212] text-white"
+                ? "bg-[#121212] text-[#d8f151]"
                 : "text-[#121212] hover:bg-[var(--color-bg-secondary)]"
             }`}
           >
@@ -230,7 +265,7 @@ export function SiteHeader() {
           <Link
             href="/routines/am-glow-essentials"
             onMouseEnter={() => setActiveMenu(null)}
-            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Routines
           </Link>
@@ -238,14 +273,14 @@ export function SiteHeader() {
           <Link
             href="/editorial"
             onMouseEnter={() => setActiveMenu(null)}
-            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Skin School
           </Link>
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => {
@@ -253,19 +288,19 @@ export function SiteHeader() {
               setSearchOpen((s) => !s);
             }}
             aria-label="Search products"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-4 w-4" />
           </button>
 
           <Link
             href="/wishlist"
             aria-label={`Wishlist (${wishlistIds.length} saved)`}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            <Heart className="h-[18px] w-[18px]" />
+            <Heart className="h-4 w-4" />
             {wishlistIds.length > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-accent-pink)] px-1 text-[10px] font-bold text-[#121212]">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-accent-pink)] px-1 text-[9px] font-bold text-[#121212]">
                 {wishlistIds.length}
               </span>
             )}
@@ -274,9 +309,9 @@ export function SiteHeader() {
           <Link
             href="/account"
             aria-label={user ? "Customer account" : "Sign in"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            <User className="h-[18px] w-[18px]" />
+            <User className="h-4 w-4" />
           </Link>
 
           <button
@@ -284,7 +319,7 @@ export function SiteHeader() {
             onClick={openCart}
             aria-label={`Open shopping bag (${itemCount} items)`}
             data-testid="cart-trigger"
-            className="relative inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white px-3 text-[#121212] shadow-xs transition-colors hover:border-[#121212]"
+            className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] px-2.5 text-[#121212] transition-colors hover:border-[#121212]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--color-accent-lime)] px-1.5 text-[11px] font-bold tabular-nums text-[#121212]">
@@ -294,20 +329,20 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Desktop Mega Menu with Product Previews */}
+      {/* Floating Capsule Mega Menu */}
       {activeMenu && (
         <div
           ref={megaMenuRef}
-          className="hidden border-t border-[var(--color-border-subtle)] bg-[#FFFDF8] py-8 shadow-[var(--shadow-elevated)] md:block"
+          className="mx-auto mt-2 hidden max-w-[1260px] rounded-3xl border border-[var(--color-border-subtle)] bg-[#FFFDF8] p-7 shadow-[var(--shadow-elevated)] md:block"
         >
-          <div className="container-editorial grid grid-cols-12 gap-8">
+          <div className="grid grid-cols-12 gap-8">
             <div className="col-span-5 grid grid-cols-2 gap-8">
               {MEGA_MENU_DATA[activeMenu].columns.map((col) => (
                 <div key={col.heading}>
                   <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
                     {col.heading}
                   </p>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     {col.links.map((link) => (
                       <li key={link.href}>
                         <Link
@@ -324,7 +359,6 @@ export function SiteHeader() {
               ))}
             </div>
 
-            {/* Product Previews inside Mega Menu */}
             <div className="col-span-4 grid grid-cols-2 gap-4">
               {MEGA_MENU_DATA[activeMenu].featuredSlugs.map((slug) => {
                 const prod = VERIFIED_PRODUCTS.find((p) => p.slug === slug);
@@ -359,7 +393,6 @@ export function SiteHeader() {
               })}
             </div>
 
-            {/* Campaign Card */}
             <div className="col-span-3 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)]">
               <div className="relative aspect-[5/4] w-full">
                 <Image
@@ -376,7 +409,7 @@ export function SiteHeader() {
                 <Link
                   href="/shop"
                   onClick={() => setActiveMenu(null)}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#121212] px-4 py-1.5 text-[11px] font-medium text-white hover:bg-[var(--color-accent-cobalt)]"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-lime)] px-4 py-1.5 text-[11px] font-bold text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
                 >
                   Shop All 68 <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -386,80 +419,78 @@ export function SiteHeader() {
         </div>
       )}
 
-      {/* Search Overlay with Live Suggestions */}
+      {/* Floating Capsule Search Overlay */}
       {searchOpen && (
         <div
           ref={searchBarRef}
-          className="border-t border-[var(--color-border-subtle)] bg-[#FFFDF8] py-5 shadow-[var(--shadow-elevated)]"
+          className="mx-auto mt-2 max-w-[1100px] rounded-3xl border border-[var(--color-border-subtle)] bg-[#FFFDF8] p-5 shadow-[var(--shadow-elevated)]"
         >
-          <div className="container-editorial">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="flex items-center gap-3 rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-2"
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex items-center gap-3 rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-2"
+          >
+            <Search className="h-4 w-4 text-[var(--color-ink-muted)]" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Vitamin C, SPF 70, Peptide Lip Balm, Retinal, Ceramides..."
+              className="flex-1 bg-transparent py-1.5 text-sm text-[#121212] placeholder:text-[var(--color-ink-muted)] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-full bg-[var(--color-accent-lime)] px-5 py-2 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
             >
-              <Search className="h-4 w-4 text-[var(--color-ink-muted)]" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Vitamin C, SPF 70, Peptide Lip Balm, Retinal, Ceramides..."
-                className="flex-1 bg-transparent py-1.5 text-sm text-[#121212] placeholder:text-[var(--color-ink-muted)] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-full bg-[var(--color-accent-lime)] px-5 py-2 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
-              >
-                Search
-              </button>
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                aria-label="Close search"
-                className="rounded-full p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-secondary)] hover:text-[#121212]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </form>
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(false)}
+              aria-label="Close search"
+              className="rounded-full p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-secondary)] hover:text-[#121212]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </form>
 
-            {searchSuggestions.length > 0 && (
-              <div className="mt-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  {searchQuery.trim() ? "Matching Formulas" : "Popular Searches"}
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                  {searchSuggestions.map((prod) => (
-                    <Link
-                      key={prod.id}
-                      href={`/products/${prod.slug}`}
-                      onClick={() => setSearchOpen(false)}
-                      className="flex items-center gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-white p-2.5 hover:border-[#121212]"
-                    >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--color-bg-well)]">
-                        {prod.image.url && (
-                          <Image
-                            src={assetPath(prod.image.url)}
-                            alt={prod.name}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#121212]">
-                          {prod.name}
-                        </p>
-                        <p className="text-[11px] font-medium text-[var(--color-accent-cobalt)]">
-                          {prod.variants[0] ? formatINR(prod.variants[0].pricePaise) : ""}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+          {searchSuggestions.length > 0 && (
+            <div className="mt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                {searchQuery.trim() ? "Matching Formulas" : "Popular Searches"}
+              </p>
+              <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {searchSuggestions.map((prod) => (
+                  <Link
+                    key={prod.id}
+                    href={`/products/${prod.slug}`}
+                    onClick={() => setSearchOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-2.5 hover:border-[#121212]"
+                  >
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--color-bg-well)]">
+                      {prod.image.url && (
+                        <Image
+                          src={assetPath(prod.image.url)}
+                          alt={prod.name}
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[#121212]">
+                        {prod.name}
+                      </p>
+                      <p className="text-[11px] font-medium text-[var(--color-accent-cobalt)]">
+                        {prod.variants[0] ? formatINR(prod.variants[0].pricePaise) : ""}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
 
