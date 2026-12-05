@@ -399,8 +399,11 @@ function buildOrderConfirmationEmail(params: {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #EAD7BC;border-radius:14px;overflow:hidden;">
       <tr>
         <td style="padding:24px 28px;background:linear-gradient(135deg,#075B43,#064635);border-bottom:4px solid #D8F151;">
-          <div style="font-size:18px;font-weight:800;letter-spacing:0.18em;color:#FFFFFF;text-transform:uppercase;">HYPHEN SKINCARE</div>
-          <div style="margin-top:4px;font-size:12px;color:#D8F151;">100% Vegan • Science-Backed Everyday Skincare</div>
+          <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+            <td style="padding-right:12px;"><img src="https://shophyphen.in/icon-192x192.png" alt="HYPHEN" width="28" height="28" style="display:block;border-radius:7px;" /></td>
+            <td style="font-size:18px;font-weight:800;letter-spacing:0.18em;color:#FFFFFF;text-transform:uppercase;">HYPHEN SKINCARE</td>
+          </tr></table>
+          <div style="margin-top:6px;font-size:12px;color:#D8F151;">100% Vegan • Science-Backed Everyday Skincare</div>
         </td>
       </tr>
       <tr>

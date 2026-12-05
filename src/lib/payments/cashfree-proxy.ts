@@ -47,7 +47,7 @@ export function buildCashfreeProxyUrl(params: {
 
   const returnPath = assetPath("/checkout/success");
   const cancelPath = assetPath("/checkout");
-  const logoPath = assetPath("/icon.svg");
+  const logoPath = assetPath("/icon-192x192.png");
 
   const returnUrl = `${origin}${returnPath}?orderId=${encodeURIComponent(
     params.orderId

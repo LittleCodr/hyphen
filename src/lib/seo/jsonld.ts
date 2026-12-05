@@ -9,7 +9,7 @@ export function buildOrganizationJsonLd() {
     "@type": "Organization",
     name: BRAND_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/assets/brand/logo/wordmark.svg`,
+    logo: `${SITE_URL}/icon-512x512.png`,
     sameAs: [
       "https://www.instagram.com/letshyphen/",
       "https://www.youtube.com/@letshyphen",
