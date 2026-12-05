@@ -10,17 +10,30 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ContactSupportClient } from "@/components/contact/ContactSupportClient";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Contact Hyphen — Skincare Support, FAQs & Customer Care",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact HYPHEN | Skincare Support, FAQs & Customer Care",
   description:
-    "Get in touch with us at Hyphen! Questions, order support, feedback, collaborations, or grievance redressal.",
-  alternates: { canonical: "/contact" },
-};
+    "Get in touch with HYPHEN Customer Care (Kreative Beauty Pvt. Ltd.): email care@shophyphen.in, WhatsApp +91 9004082257, order support, and grievance redressal.",
+  canonicalPath: "/contact",
+});
 
 export default function ContactPage() {
   return (
     <div className="bg-[var(--color-bg-primary)] py-12 lg:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Contact Us", path: "/contact" },
+            ])
+          ),
+        }}
+      />
       <div className="container-editorial space-y-10">
         {/* Hero Header */}
         <div className="rounded-3xl border border-[#DCE8F6] bg-gradient-to-br from-[#EAF2FB] via-[#F5F9FF] to-[#FFFDF8] p-7 shadow-[var(--shadow-soft)] sm:p-10">

@@ -4,9 +4,13 @@ import { notFound } from "next/navigation";
 import {
   getRoutineBySlug,
   listActiveProducts,
+  listConcerns,
+  listIngredients,
   listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   const list = await listRoutines();
@@ -21,11 +25,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const rt = await getRoutineBySlug(slug);
   if (!rt) return { title: "Routine Not Found" };
-  return {
-    title: rt.name,
-    description: rt.description,
-    alternates: { canonical: `/routines/${rt.slug}` },
-  };
+  return buildPageMetadata({
+    title: `${rt.name} | Step-by-Step Skincare Routine – HYPHEN`,
+    description: `${rt.description} Tailored for ${rt.skinType} (${rt.timeOfDay}).`,
+    canonicalPath: `/routines/${rt.slug}`,
+  });
 }
 
 export default async function RoutinePage({
@@ -34,9 +38,11 @@ export default async function RoutinePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [routine, products] = await Promise.all([
+  const [routine, products, ingredients, concerns] = await Promise.all([
     getRoutineBySlug(slug),
     listActiveProducts(),
+    listIngredients(),
+    listConcerns(),
   ]);
   if (!routine) notFound();
 
@@ -46,9 +52,28 @@ export default async function RoutinePage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Shop", path: "/shop" },
+              { name: routine.name, path: `/routines/${routine.slug}` },
+            ])
+          ),
+        }}
+      />
+
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#EDE9FE]/70 via-[#FFFDF8] to-[#ECFCCB]/60 py-12 lg:py-16">
         <div className="container-editorial">
-          <span className="inline-block rounded-full bg-[#121212] px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#d8f151]">
+          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-ink-muted)]">
+            <Link href="/" className="hover:underline">Home</Link> /{" "}
+            <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
+            <span className="font-medium text-[#121212]">{routine.name}</span>
+          </nav>
+
+          <span className="mt-4 inline-block rounded-full bg-[#121212] px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#d8f151]">
             {routine.timeOfDay} • {routine.skinType}
           </span>
           <h1 className="mt-4 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
@@ -78,13 +103,31 @@ export default async function RoutinePage({
           })}
         </div>
 
-        <div className="mt-10 border-t border-[var(--color-border-subtle)] pt-6">
+        <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-[var(--color-border-subtle)] pt-6">
           <Link
             href="/shop"
             className="inline-block rounded-full border border-[#121212] px-5 py-2.5 text-xs font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
           >
             Browse All Formulas
           </Link>
+          {ingredients.slice(0, 3).map((i) => (
+            <Link
+              key={i.id}
+              href={`/ingredients/${i.slug}`}
+              className="rounded-full bg-[var(--color-bg-secondary)] px-4 py-2 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              {i.name.split(" (")[0]} Guide →
+            </Link>
+          ))}
+          {concerns.slice(0, 2).map((c) => (
+            <Link
+              key={c.id}
+              href={`/concerns/${c.slug}`}
+              className="rounded-full bg-[var(--color-bg-secondary)] px-4 py-2 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              {c.name} →
+            </Link>
+          ))}
         </div>
       </section>
     </div>

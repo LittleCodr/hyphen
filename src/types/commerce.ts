@@ -1,5 +1,30 @@
 export type CurrencyCode = "INR";
 
+export interface SEOFields {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  noindex?: boolean;
+  indexable?: boolean;
+  robots?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  primaryKeyword?: string;
+  keywordClusterIds?: string[];
+  lastReviewedAt?: string;
+}
+
+export interface ProductSEO {
+  productId: string;
+  slug: string;
+  seo: SEOFields;
+  productSchemaEnabled: boolean;
+  merchantFeedEnabled: boolean;
+  verifiedDataStatus: "verified" | "needs_review" | "unverified";
+  sourceReferences: string[];
+}
+
 export type ProductStatus = "draft" | "active" | "archived";
 
 export interface MediaAsset {
@@ -70,7 +95,12 @@ export interface Product {
     description: string;
     canonicalPath: string;
     noindex: boolean;
+    primaryKeyword?: string;
+    keywordClusterIds?: string[];
+    lastReviewedAt?: string;
   };
+  verifiedDataStatus?: "verified" | "needs_review" | "unverified";
+  sourceReferences?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -104,6 +134,11 @@ export interface Ingredient {
   idealFor: string[];
   concentrationRange: string;
   accentColor: string;
+  layeringGuidance?: string;
+  cautions?: string;
+  lastReviewedAt?: string;
+  sources?: Array<{ label: string; url: string }>;
+  faqs?: ProductFAQ[];
 }
 
 export interface SkinConcern {
@@ -113,6 +148,11 @@ export interface SkinConcern {
   headline: string;
   description: string;
   recommendedSteps: string[];
+  audience?: string;
+  cautions?: string;
+  lastReviewedAt?: string;
+  sources?: Array<{ label: string; url: string }>;
+  faqs?: ProductFAQ[];
 }
 
 export interface Routine {
@@ -138,13 +178,21 @@ export interface EditorialArticle {
   slug: string;
   category: string;
   excerpt: string;
+  directAnswer?: string;
   content: string[];
   readTimeMinutes: number;
   author: string;
+  authorCredentials?: string;
+  reviewerName?: string;
+  reviewerCredentials?: string;
   publishedAt: string;
+  updatedAt?: string;
+  lastReviewedAt?: string;
   status: "published" | "draft";
   imageUrl: string;
   relatedProductSlugs: string[];
+  sources?: Array<{ label: string; url: string }>;
+  faqs?: ProductFAQ[];
 }
 
 export interface Review {

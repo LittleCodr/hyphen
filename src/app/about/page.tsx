@@ -6,16 +6,19 @@ import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
 import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { listActiveProducts } from "@/lib/firestore/repository";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "About us | Hyphen to HAVE IT ALL — HYPHEN",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About HYPHEN | Brand Story & Official Store (Co-Founded by Kriti Sanon)",
   description:
-    "We combine multiple ingredients in one product to offer result-driven solutions to give you MORE & MORE, because YOU DESERVE TO HAVE IT ALL!",
-  alternates: { canonical: "/about" },
-};
+    "Discover HYPHEN, co-founded by Kriti Sanon under Kreative Beauty Pvt. Ltd. We combine proven clinical actives in 100% vegan, PETA-certified formulas crafted for Indian weather.",
+  canonicalPath: "/about",
+  imageUrl: "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-desktop.webp",
+});
 
 const CATEGORY_TILES = [
   {
@@ -109,6 +112,17 @@ export default async function AboutPage() {
   const products = await listActiveProducts();
   return (
     <div className="bg-[var(--color-bg-primary)] pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "About HYPHEN", path: "/about" },
+            ])
+          ),
+        }}
+      />
       {/* 1. Editorial Intro & Top Bestseller Focus Poster */}
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#EAF2FB] via-[#F7FAFF] to-[#FFFDF8] py-12 lg:py-16">
         <div className="container-editorial">

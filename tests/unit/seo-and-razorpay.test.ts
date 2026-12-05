@@ -1,16 +1,62 @@
 import { describe, expect, it } from "vitest";
 import { SEED_PRODUCTS } from "@/data/seed-catalogue";
-import { buildProductJsonLd } from "@/lib/seo/jsonld";
 import { verifyRazorpaySignature } from "@/lib/payments/razorpay";
+import {
+  buildOrganizationSchema,
+  buildProductGroupSchema,
+  buildProductJsonLd,
+  buildWebsiteSchema,
+} from "@/lib/seo/jsonld";
+import { buildGoogleMerchantFeedXml, projectMerchantFeedRows } from "@/lib/seo/merchant-feed";
+import { buildProductMetadata } from "@/lib/seo/metadata";
 
-describe("SEO JSON-LD & Razorpay Adapter", () => {
+describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
   it("generates valid Product + Offer JSON-LD from verified product without fake ratings", () => {
     const product = SEED_PRODUCTS[0]!;
     const ld = buildProductJsonLd(product);
     expect(ld["@type"]).toBe("Product");
     expect(ld.name).toBe(product.name);
-    expect((ld.offers as Record<string, unknown>).priceCurrency).toBe("INR");
+    const offers = ld.offers as Record<string, unknown>;
+    expect(offers.priceCurrency).toBe("INR");
+    expect(offers.shippingDetails).toBeDefined();
+    expect(offers.hasMerchantReturnPolicy).toBeDefined();
     expect(ld.aggregateRating).toBeUndefined();
+  });
+
+  it("emits OnlineStore + Organization & WebSite SearchAction schemas consistently", () => {
+    const org = buildOrganizationSchema();
+    const site = buildWebsiteSchema();
+    expect(org["@type"]).toEqual(["OnlineStore", "Organization"]);
+    expect(org.parentOrganization.name).toBe("Kreative Beauty Private Limited");
+    expect(site.publisher["@id"]).toBe(org["@id"]);
+    expect(site.potentialAction.target).toContain("/search/?q=");
+  });
+
+  it("builds unique product metadata across all active catalogue items", () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const product of SEED_PRODUCTS) {
+      const meta = buildProductMetadata(product);
+      expect(typeof meta.title).toBe("string");
+      expect(typeof meta.description).toBe("string");
+      titles.add(String(meta.title));
+      descriptions.add(String(meta.description));
+    }
+    expect(titles.size).toBe(SEED_PRODUCTS.length);
+    expect(descriptions.size).toBe(SEED_PRODUCTS.length);
+  });
+
+  it("generates ProductGroup schema and Google Merchant feed matching SKU pricing & availability", () => {
+    const product = SEED_PRODUCTS[0]!;
+    const group = buildProductGroupSchema(product);
+    expect(group["@type"]).toBe("ProductGroup");
+    expect(group.hasVariant.length).toBe(product.variants.length);
+
+    const rows = projectMerchantFeedRows(SEED_PRODUCTS);
+    const xml = buildGoogleMerchantFeedXml(SEED_PRODUCTS);
+    expect(rows.length).toBe(SEED_PRODUCTS.length);
+    expect(xml).toContain(`<g:id>${rows[0]!.id}</g:id>`);
+    expect(xml).toContain(`<g:shipping>`);
   });
 
   it("rejects invalid sandbox signatures", () => {

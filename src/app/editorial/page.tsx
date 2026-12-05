@@ -3,30 +3,49 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { listPublishedArticles } from "@/lib/firestore/repository";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
 
-export const metadata: Metadata = {
-  title: "Skin School — Editorial & Formulation Guides",
+export const metadata: Metadata = buildPageMetadata({
+  title: "HYPHEN Skin School | Formulation Notes, Active Guides & Routines",
   description:
-    "Science-backed skincare education: ingredient guides, barrier repair protocols, and routine layering.",
-  alternates: { canonical: "/editorial" },
-};
+    "Science-backed skincare guides from HYPHEN: Vitamin C + Ferulic layering, Ceramide barrier care, beginner Retinal pacing, Tranexamic Acid, and Peptide Lip care.",
+  canonicalPath: "/editorial",
+});
 
 export default async function EditorialIndexPage() {
   const articles = await listPublishedArticles();
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Skin School", path: "/editorial" },
+            ])
+          ),
+        }}
+      />
+
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#FEF9DB]/70 via-[#FFFDF8] to-[#EEF4FF] py-12 lg:py-16">
         <div className="container-editorial">
-          <span className="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)] shadow-xs">
-            Skin School
+          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-ink-muted)]">
+            <Link href="/" className="hover:underline">Home</Link> /{" "}
+            <span className="font-medium text-[#121212]">Skin School</span>
+          </nav>
+
+          <span className="mt-4 inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)] shadow-xs">
+            HYPHEN Skin School
           </span>
           <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
-            Formulation Notes &amp; Guides
+            Formulation Notes &amp; Skincare Guides
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-secondary)]">
-            Evidence-led skincare guides on active concentrations, barrier health, and daily photoprotection.
+            Answer-first guides on active concentrations, barrier health, morning Vitamin C layering, evening retinal pacing, and daily SPF photoprotection.
           </p>
         </div>
       </section>

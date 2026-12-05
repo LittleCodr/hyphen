@@ -6,6 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "build:pages": "npx tsx scripts/build-gh-pages.ts",
+    "audit:seo": "npx tsx scripts/audit-seo.ts",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

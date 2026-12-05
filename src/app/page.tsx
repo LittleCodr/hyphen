@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -18,7 +19,16 @@ import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
 import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { formatINR } from "@/lib/pricing/calculator";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "HYPHEN Skincare & Products | Official Brand Store (Co-Founded by Kriti Sanon)",
+  description:
+    "Shop authentic HYPHEN skincare co-founded by Kriti Sanon under Kreative Beauty Pvt. Ltd. Explore Vitamin C serums, Ceramide barrier creams, Peptide lip balms, SPF 70+ sunscreens, and Skin School guides.",
+  canonicalPath: "/",
+  imageUrl: "/assets/brand/identity/og-image.jpg",
+});
 
 export const revalidate = 300;
 
@@ -368,7 +378,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {articles.map((art) => (
+            {articles.slice(0, 4).map((art) => (
               <Link
                 key={art.id}
                 href={`/editorial/${art.slug}`}
@@ -405,6 +415,72 @@ export default async function HomePage() {
           </div>
         </div>
       </ScrollRevealSection>
+
+      {/* Brand Entity Clarity & Quick Answers (AEO) */}
+      <section className="border-t border-[var(--color-border-subtle)] bg-white py-14">
+        <div className="container-editorial">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-cobalt)]">
+                HYPHEN Brand &amp; Store Guide
+              </p>
+              <h2 className="mt-2 font-display text-[var(--text-h2)] font-semibold text-[#121212]">
+                Quick Answers on HYPHEN Skincare
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs font-semibold">
+              <Link href="/about" className="underline hover:text-[var(--color-accent-cobalt)]">
+                About &amp; Brand Story
+              </Link>
+              <Link href="/policies/shipping-policy" className="underline hover:text-[var(--color-accent-cobalt)]">
+                Shipping &amp; Returns
+              </Link>
+              <Link href="/contact" className="underline hover:text-[var(--color-accent-cobalt)]">
+                Customer Care
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-5">
+              <h3 className="font-display text-sm font-semibold text-[#121212]">
+                Who founded HYPHEN skincare?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                HYPHEN (Kreative Beauty Private Limited) was co-founded by Kriti Sanon to bring multi-active, 100% vegan, PETA-certified everyday formulations crafted for Indian skin and weather.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-5">
+              <h3 className="font-display text-sm font-semibold text-[#121212]">
+                Which HYPHEN bestsellers are most popular?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                Customer favorites include the{" "}
+                <Link href="/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml" className="underline">
+                  2% Ceramide-Peptide Barrier Repair Moisturizer
+                </Link>
+                ,{" "}
+                <Link href="/products/vitamin-infused-peptide-lip-balm-vanilla-10g" className="underline">
+                  Peptide Lip Balm
+                </Link>
+                , and{" "}
+                <Link href="/products/dual-phasic-advance-de-pigmentation-serum-30ml" className="underline">
+                  Dual Phase 4% Tranexamic Acid Serum
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-5">
+              <h3 className="font-display text-sm font-semibold text-[#121212]">
+                How do pan-India shipping &amp; prepaid orders work?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                All orders on shophyphen.in are 100% prepaid via Cashfree. Shipping is complimentary on orders ₹499 and above (₹49 standard shipping below ₹499) with 5–7 working day delivery across India.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

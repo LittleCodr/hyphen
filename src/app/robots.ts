@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shophyphen.in";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export const dynamic = "force-static";
 
@@ -10,7 +9,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api/", "/cart", "/checkout", "/account", "/orders"],
+        disallow: [
+          "/admin",
+          "/api/",
+          "/cart",
+          "/checkout",
+          "/account",
+          "/orders",
+          "/wishlist",
+          "/search",
+          "/pay-proxy",
+        ],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

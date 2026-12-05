@@ -1,15 +1,92 @@
-import type { EditorialArticle, Product } from "@/types/commerce";
+import { buildCanonicalUrl, SITE_URL } from "@/lib/seo/metadata";
+import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from "@/lib/pricing/calculator";
+import type { EditorialArticle, Product, ProductFAQ, Review } from "@/types/commerce";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shophyphen.in";
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || "HYPHEN";
+const ORG_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export function buildOrganizationJsonLd() {
+export function buildMerchantPolicySchema() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    "@id": `${SITE_URL}/#return-policy`,
+    applicableCountry: "IN",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 2,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/FreeReturn",
+    itemCondition: "https://schema.org/DamagedCondition",
+    url: buildCanonicalUrl("/policies/shipping-policy"),
+  };
+}
+
+export function buildOfferShippingDetailsSchema(pricePaise: number) {
+  const isFree = pricePaise >= FREE_SHIPPING_THRESHOLD_PAISE;
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: isFree ? "0.00" : (STANDARD_SHIPPING_PAISE / 100).toFixed(2),
+      currency: "INR",
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "IN",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: 1,
+        maxValue: 2,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: 3,
+        maxValue: 5,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
+export function buildOrganizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["OnlineStore", "Organization"],
+    "@id": ORG_ID,
     name: BRAND_NAME,
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon-512x512.png`,
+    alternateName: "HYPHEN Skincare",
+    url: buildCanonicalUrl("/"),
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/icon-512x512.png`,
+      width: 512,
+      height: 512,
+    },
+    image: `${SITE_URL}/assets/brand/identity/og-image.jpg`,
+    description:
+      "Authorized HYPHEN skincare store co-founded by Kriti Sanon under Kreative Beauty Private Limited, offering science-backed 100% vegan daily skincare.",
+    email: "care@shophyphen.in",
+    telephone: "+91-90040-82257",
+    founder: {
+      "@type": "Person",
+      name: "Kriti Sanon",
+    },
+    parentOrganization: {
+      "@type": "Organization",
+      name: "Kreative Beauty Private Limited",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      telephone: "+91-90040-82257",
+      email: "care@shophyphen.in",
+      areaServed: "IN",
+      availableLanguage: ["en", "hi"],
+    },
+    hasMerchantReturnPolicy: buildMerchantPolicySchema(),
     sameAs: [
       "https://www.instagram.com/letshyphen/",
       "https://www.youtube.com/@letshyphen",
@@ -17,21 +94,24 @@ export function buildOrganizationJsonLd() {
   };
 }
 
-export function buildWebsiteJsonLd() {
+export function buildWebsiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     name: BRAND_NAME,
-    url: SITE_URL,
+    alternateName: "HYPHEN Skincare",
+    url: buildCanonicalUrl("/"),
+    publisher: { "@id": ORG_ID },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${SITE_URL}/search?q={search_term_string}`,
+      target: `${SITE_URL}/search/?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };
 }
 
-export function buildBreadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
+export function buildBreadcrumbSchema(items: Array<{ name: string; path: string }>) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -39,70 +119,199 @@ export function buildBreadcrumbJsonLd(items: Array<{ name: string; path: string 
       "@type": "ListItem",
       position: idx + 1,
       name: item.name,
-      item: `${SITE_URL}${item.path}`,
+      item: buildCanonicalUrl(item.path),
     })),
   };
 }
 
-export function buildProductJsonLd(product: Product) {
-  const defaultVariant = product.variants[0];
-  const anyAvailable = product.variants.some(
-    (v) => v.isAvailable && v.stockOnHand - v.stockReserved > 0
+function buildProductVariantOffersAndReviews(
+  product: Product,
+  variantIdx: number,
+  reviews: Review[]
+) {
+  const variant = product.variants[variantIdx] || product.variants[0];
+  const available = Boolean(
+    variant && variant.isAvailable && variant.stockOnHand - variant.stockReserved > 0
   );
+  const canonicalUrl = buildCanonicalUrl(`/products/${product.slug}`);
+  const images = [
+    ...(product.image.url ? [`${SITE_URL}${product.image.url}`] : []),
+    ...product.gallery
+      .map((g) => `${SITE_URL}${g.url}`)
+      .filter((u) => u !== `${SITE_URL}${product.image.url}`),
+  ].slice(0, 6);
+
+  const reviewNodes = reviews
+    .filter((r) => r.status === "approved" && r.body.trim().length > 0)
+    .slice(0, 10)
+    .map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.authorName },
+      datePublished: r.createdAt,
+      reviewBody: r.body,
+      name: r.title,
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }));
+
+  const hasEligibleRating = product.reviewCount > 0 && product.ratingAverage > 0;
+
+  return {
+    images,
+    variant,
+    offer: {
+      "@type": "Offer",
+      url: canonicalUrl,
+      priceCurrency: "INR",
+      price: ((variant?.pricePaise ?? 0) / 100).toFixed(2),
+      availability: available
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@id": ORG_ID, "@type": "Organization", name: BRAND_NAME },
+      shippingDetails: buildOfferShippingDetailsSchema(variant?.pricePaise ?? 0),
+      hasMerchantReturnPolicy: buildMerchantPolicySchema(),
+    },
+    ...(hasEligibleRating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.ratingAverage.toFixed(1),
+            reviewCount: product.reviewCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(reviewNodes.length > 0 ? { review: reviewNodes } : {}),
+  };
+}
+
+export function buildProductGroupSchema(product: Product, reviews: Review[] = []) {
+  const canonicalUrl = buildCanonicalUrl(`/products/${product.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProductGroup",
+    "@id": `${canonicalUrl}#product-group`,
+    name: product.name,
+    description: product.shortDescription || product.description,
+    url: canonicalUrl,
+    productGroupID: product.id,
+    variesBy: ["https://schema.org/size"],
+    brand: {
+      "@type": "Brand",
+      name: product.brand,
+    },
+    hasVariant: product.variants.map((variant, idx) => {
+      const built = buildProductVariantOffersAndReviews(product, idx, reviews);
+      return {
+        "@type": "Product",
+        name: `${product.name} (${variant.size})`,
+        description: product.shortDescription || product.description,
+        image: built.images,
+        sku: variant.sku,
+        size: variant.size,
+        ...(variant.gtin ? { gtin13: variant.gtin } : {}),
+        ...(variant.mpn ? { mpn: variant.mpn } : {}),
+        offers: built.offer,
+      };
+    }),
+  };
+}
+
+export function buildProductSchema(product: Product, reviews: Review[] = []) {
+  const built = buildProductVariantOffersAndReviews(product, 0, reviews);
+  const defaultVariant = built.variant;
+  const canonicalUrl = buildCanonicalUrl(`/products/${product.slug}`);
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${canonicalUrl}#product`,
     name: product.name,
-    description: product.shortDescription,
-    ...(product.image.url ? { image: [`${SITE_URL}${product.image.url}`] } : {}),
+    description: product.shortDescription || product.description,
+    category: product.productType,
+    ...(built.images.length > 0 ? { image: built.images } : {}),
     brand: {
       "@type": "Brand",
       name: product.brand,
     },
     sku: defaultVariant?.sku,
+    ...(defaultVariant?.mpn ? { mpn: defaultVariant.mpn } : {}),
     ...(defaultVariant?.gtin ? { gtin13: defaultVariant.gtin } : {}),
-    offers: {
-      "@type": "Offer",
-      url: `${SITE_URL}/products/${product.slug}`,
-      priceCurrency: "INR",
-      price: ((defaultVariant?.pricePaise ?? 0) / 100).toFixed(2),
-      availability: anyAvailable
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      seller: {
-        "@type": "Organization",
-        name: BRAND_NAME,
-      },
-    },
+    offers: built.offer,
+    ...(built.aggregateRating ? { aggregateRating: built.aggregateRating } : {}),
+    ...(built.review ? { review: built.review } : {}),
   };
-
-  if (product.reviewCount > 0 && product.ratingAverage > 0) {
-    schema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: product.ratingAverage.toFixed(1),
-      reviewCount: product.reviewCount,
-    };
-  }
 
   return schema;
 }
 
-export function buildArticleJsonLd(article: EditorialArticle) {
+export function buildArticleSchema(article: EditorialArticle) {
+  const canonicalUrl = buildCanonicalUrl(`/editorial/${article.slug}`);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
     description: article.excerpt,
-    ...(article.imageUrl ? { image: `${SITE_URL}${article.imageUrl}` } : {}),
+    ...(article.imageUrl ? { image: [`${SITE_URL}${article.imageUrl}`] } : {}),
     datePublished: article.publishedAt,
+    dateModified: article.lastReviewedAt || article.updatedAt || article.publishedAt,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
     author: {
       "@type": "Organization",
       name: article.author,
     },
+    ...(article.reviewerName
+      ? {
+          reviewedBy: {
+            "@type": "Person",
+            name: article.reviewerName,
+            ...(article.reviewerCredentials
+              ? { jobTitle: article.reviewerCredentials }
+              : {}),
+          },
+        }
+      : {}),
     publisher: {
+      "@id": ORG_ID,
       "@type": "Organization",
       name: BRAND_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/icon-512x512.png`,
+      },
     },
   };
 }
+
+export function buildFaqSchema(faqs: ProductFAQ[]) {
+  const clean = faqs.filter((f) => f.question.trim() && f.answer.trim());
+  if (clean.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: clean.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.answer,
+      },
+    })),
+  };
+}
+
+// Backward-compatible aliases
+export const buildOrganizationJsonLd = buildOrganizationSchema;
+export const buildWebsiteJsonLd = buildWebsiteSchema;
+export const buildBreadcrumbJsonLd = buildBreadcrumbSchema;
+export const buildProductJsonLd = buildProductSchema;
+export const buildArticleJsonLd = buildArticleSchema;

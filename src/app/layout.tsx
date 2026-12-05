@@ -9,7 +9,11 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
-import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonld";
+import {
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+} from "@/lib/seo/jsonld";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 const lexendExa = localFont({
   src: [
@@ -32,8 +36,6 @@ const poppins = localFont({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shophyphen.in";
-
 export const viewport: Viewport = {
   themeColor: "#121212",
 };
@@ -41,11 +43,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Hyphen: Skincare by Kriti Sanon — HYPHEN",
+    default: "HYPHEN Skincare & Products | Official Brand Store (Co-Founded by Kriti Sanon)",
     template: "%s | HYPHEN",
   },
   description:
-    "Hyphen, co-founded by Kriti Sanon, brings result-driven skincare solutions in every bottle. Shop Vitamin C serums, SPF 70+ sunscreens, ceramide barrier creams, and peptide lip care.",
+    "Shop authentic HYPHEN skincare co-founded by Kriti Sanon (Kreative Beauty Pvt. Ltd.): Vitamin C serums, SPF 70+ sunscreens, ceramide barrier creams, and peptide lip care.",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -96,7 +98,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([buildOrganizationJsonLd(), buildWebsiteJsonLd()]),
+            __html: JSON.stringify([buildOrganizationSchema(), buildWebsiteSchema()]),
           }}
         />
         <AuthProvider>

@@ -4,28 +4,43 @@ import Link from "next/link";
 import {
   listActiveProducts,
   listCategories,
+  listCollections,
   listConcerns,
   listIngredients,
 } from "@/lib/firestore/repository";
 import { ShopCatalogClient } from "@/components/collections/ShopCatalogClient";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Shop All Clinical Skincare",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Shop HYPHEN Products | Skincare Range & Routines",
   description:
-    "Browse all 68 verified HYPHEN formulas: serums, broad-spectrum sunscreens, ceramide moisturizers, cleansers, and peptide lip care.",
-  alternates: { canonical: "/shop" },
-};
+    "Browse verified HYPHEN skincare formulas across face serums, SPF 50+/70+ sunscreens, ceramide barrier moisturizers, cleansers, and peptide lip care.",
+  canonicalPath: "/shop",
+});
 
 export default async function ShopPage() {
-  const [products, categories, concerns, ingredients] = await Promise.all([
+  const [products, categories, concerns, ingredients, collections] = await Promise.all([
     listActiveProducts(),
     listCategories(),
     listConcerns(),
     listIngredients(),
+    listCollections(),
   ]);
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Shop All", path: "/shop" },
+            ])
+          ),
+        }}
+      />
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#FEF9DB]/70 via-[#FFFDF8] to-[#EDE9FE]/60 py-12">
         <div className="container-editorial flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -39,6 +54,17 @@ export default async function ShopPage() {
             <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-secondary)]">
               Filter by category, active ingredient, or skin concern to build a barrier-safe daily routine.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {collections.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/collections/${c.slug}`}
+                  className="rounded-full border border-[var(--color-border-subtle)] bg-white px-3.5 py-1 text-xs font-semibold text-[#121212] hover:border-[#121212]"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
           </div>
           <span className="rounded-full bg-[var(--color-accent-lime)] px-4 py-1.5 text-xs font-semibold text-[#121212]">
             {products.length} Verified Products

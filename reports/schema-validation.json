@@ -1,0 +1,1150 @@
+[
+  {
+    "route": "/about/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/account/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/admin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/cart/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/checkout/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/checkout/success/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/bestsellers/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/glow-range/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/hydrating-range/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/new-launch/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/concerns/aging-skin-support/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/concerns/dark-spots-pigmentation/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/concerns/dry-to-very-dry-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/concerns/oily-acne-prone-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/concerns/sensitive-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/contact/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/how-to-introduce-retinal-into-a-routine/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/how-to-rebuild-a-compromised-skin-barrier/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/how-to-use-peptide-lip-balm/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/what-is-tranexamic-acid-in-skincare/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/why-vitamin-c-needs-vitamin-e-and-ferulic-acid/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/ingredients/ceramides/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/ingredients/fermented-rice-water/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/ingredients/retinal/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/ingredients/tranexamic-acid/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/ingredients/vitamin-c/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/orders/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/pay-proxy/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/policies/privacy-policy/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/policies/shipping-policy/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/policies/terms/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/policies/terms-conditions/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/0-05-retinal-reset-serum-beginner-friendly/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/0-1-retinal-reset-serum-pro-advanced/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/10-fermented-rice-water-brightening-cleanser-1-vitamin-c-0-5-glycolic-acid-200-ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/10-peptide-with-2-copper-peptide-face-serum-18ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/10-vitamin-c-serum-with-1-vitamin-e-ferulic-acid-clinically-tested/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/2-cica-exosomes-oil-free-moisturizer-100ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/44-rice-water-brightening-serum-pads/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/acne-defence-daily-serum/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/advanced-de-pigmentation-serum/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/advanced-glow-essentials/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/all-i-need-sunscreen-spf-50/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/am-glow-essentials/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/barrier-care-cream-oily-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/barrier-care-face-cream-dry-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/bright-barrier-body-lotion-200ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/ceramide-rich-pillow-cream/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/cleanser-for-dry-skin-bcc-for-dry-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/cleanser-for-oily-skin-bcc-for-oily-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/cooling-sunscreen/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/copper-peptide-cocktail-serum/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/daily-dry-skin-care-bundle-for-dry-to-normal-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/day-care-routine/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/day-care-routine-1/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/double-shot-radiance-lift-serum/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/dual-phasic-advance-de-pigmentation-serum-30ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/filter-shield-max-defence-sunscreen-spf-50-pa-40ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/golden-hour-glow-face-serum/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/golden-hour-glow-moisturizer/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hydrating-ceramide-toner-essence/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hydrating-microbiome-ampoule-face-mist-fermented-rice-extract-60ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hydration-duo-2-cica-exosomes-hydra-balance-oil-free-moisturizer-rice-water-brightening-cleanser/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hyphen-clarifying-acne-cleanser/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hyphen-vitamin-infused-peptide-lip-balm-marshmallow-natural-pink/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/hyphen-vitamin-infused-peptide-lip-balms-vintage-plumish-brown/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/ice-dunk-face-mask/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/juicy-lips-or-nothing-kit/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/juicy-lips-trio/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/magnetic-pouch/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/matte-max-velvet-touch-sunscreen-spf-70-pa/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/melanoclear-brightening-moisturizer-50-gm/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/moisturizing-creamy-cleanser-mildly-cleanses-non-drying-100ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/night-care-routine-for-dry-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/night-care-routine-for-oily-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/no-more-oily-skin-bundle-for-oily-to-combination-skin/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/oil-control-daily-exfoliating-cleanser-gently-exfoliates-makes-skin-oil-free-100-ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/oil-control-exfoliating-cleanser-with-2-aha-bha-100-ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/oil-free-moisturizer/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/pink-stanley/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/pm-glow-essentials/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/rice-water-brightening-daily-cleanser/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/rice-water-cleanser-for-brightening/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/soak-it-up-moisturizing-body-wash-with-5-glycerin-1-trehalose-250ml/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/sun-milk-100-mineral-sunscreen-spf-50-pa/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/the-daily-glow-essentials-gift-kit/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/triple-clay-pore-detox-brightening-face-mask-50-gm/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/ultra-light-water-sunscreen-spf-50-pa/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-hazel-lip-balm-with-1-vit-e-2-squalane-peptides-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g-1/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-orchid-lip-balm-1-vit-e-peptides-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-orchid-lip-balm-1-vit-e-peptides-10g-1/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vip-vintage-lip-balm-with-1-vit-e-2-squalane-peptides-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vitamin-infused-peptide-dewy-prep/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vitamin-infused-peptide-lip-balm-peach-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/products/vitamin-infused-peptide-lip-balm-vanilla-10g/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Product",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/routines/am-glow-essentials/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/routines/pm-barrier-reset/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/search/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/shop/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/wishlist/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite"
+    ],
+    "validJson": true,
+    "errors": []
+  }
+]

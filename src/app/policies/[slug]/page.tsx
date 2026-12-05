@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, ShieldCheck } from "lucide-react";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 interface PolicySection {
   id: string;
@@ -243,11 +245,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const pol = POLICIES[slug];
   if (!pol) return { title: "Policy Not Found" };
-  return {
+  const canonicalSlug = slug === "terms" ? "terms-conditions" : slug;
+  return buildPageMetadata({
     title: pol.title,
     description: pol.subtitle,
-    alternates: { canonical: `/policies/${slug}` },
-  };
+    canonicalPath: `/policies/${canonicalSlug}`,
+    indexable: slug !== "terms",
+  });
 }
 
 export default async function PolicyPage({
@@ -261,6 +265,21 @@ export default async function PolicyPage({
 
   return (
     <div className="bg-[var(--color-bg-primary)] py-12 lg:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Policies", path: "/contact" },
+              {
+                name: policy.title,
+                path: `/policies/${slug === "terms" ? "terms-conditions" : slug}`,
+              },
+            ])
+          ),
+        }}
+      />
       <div className="container-editorial">
         {/* Header Banner */}
         <div className="rounded-3xl border border-[#DCE8F6] bg-gradient-to-br from-[#EAF2FB] via-[#F6F9FE] to-[#FFFDF8] p-7 shadow-[var(--shadow-soft)] sm:p-10">

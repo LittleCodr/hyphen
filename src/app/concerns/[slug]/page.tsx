@@ -5,8 +5,12 @@ import {
   getConcernBySlug,
   listActiveProducts,
   listConcerns,
+  listIngredients,
+  listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
+import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/seo/jsonld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   const list = await listConcerns();
@@ -21,11 +25,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const concern = await getConcernBySlug(slug);
   if (!concern) return { title: "Concern Not Found" };
-  return {
-    title: `${concern.name} Skincare`,
-    description: concern.description,
-    alternates: { canonical: `/concerns/${concern.slug}` },
-  };
+  return buildPageMetadata({
+    title: `Skincare for ${concern.name} | HYPHEN Products & Routine Guide`,
+    description: `${concern.headline} ${concern.description}`,
+    canonicalPath: `/concerns/${concern.slug}`,
+  });
 }
 
 export default async function ConcernPage({
@@ -34,20 +38,44 @@ export default async function ConcernPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [concern, products, allConcerns] = await Promise.all([
-    getConcernBySlug(slug),
-    listActiveProducts(),
-    listConcerns(),
-  ]);
+  const [concern, products, allConcerns, ingredients, routines] =
+    await Promise.all([
+      getConcernBySlug(slug),
+      listActiveProducts(),
+      listConcerns(),
+      listIngredients(),
+      listRoutines(),
+    ]);
   if (!concern) notFound();
 
   const matching = products.filter((p) => p.concernIds.includes(concern.id));
+  const faqSchema = concern.faqs ? buildFaqSchema(concern.faqs) : null;
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Shop", path: "/shop" },
+              { name: concern.name, path: `/concerns/${concern.slug}` },
+            ]),
+            ...(faqSchema ? [faqSchema] : []),
+          ]),
+        }}
+      />
+
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#EEF4FF] via-[#FFFDF8] to-[#FCE7F3]/50 py-12 lg:py-16">
         <div className="container-editorial">
-          <span className="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)] shadow-xs">
+          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-ink-muted)]">
+            <Link href="/" className="hover:underline">Home</Link> /{" "}
+            <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
+            <span className="font-medium text-[#121212]">{concern.name}</span>
+          </nav>
+
+          <span className="mt-4 inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)] shadow-xs">
             Skin Concern Protocol
           </span>
           <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
@@ -59,6 +87,12 @@ export default async function ConcernPage({
           <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-secondary)]">
             {concern.description}
           </p>
+          {concern.lastReviewedAt && (
+            <p className="mt-2 text-xs text-[var(--color-ink-muted)]">
+              Cosmetic skincare guidance • Last reviewed{" "}
+              {new Date(concern.lastReviewedAt).toLocaleDateString("en-IN")}
+            </p>
+          )}
         </div>
       </section>
 
@@ -79,10 +113,102 @@ export default async function ConcernPage({
           ))}
         </div>
 
+        {(concern.audience || concern.cautions) && (
+          <div className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {concern.audience && (
+              <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-5">
+                <h2 className="font-display text-sm font-semibold text-[#121212]">
+                  Who This Is For
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                  {concern.audience}
+                </p>
+              </div>
+            )}
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-5">
+              <h2 className="font-display text-sm font-semibold text-[#121212]">
+                Suggested Routine Steps
+              </h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs text-[var(--color-ink-secondary)]">
+                {concern.recommendedSteps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </div>
+            {concern.cautions && (
+              <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)]/60 p-5">
+                <h2 className="font-display text-sm font-semibold text-[#121212]">
+                  Dermatologist &amp; Patch-Test Advice
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                  {concern.cautions}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {matching.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+
+        {concern.faqs && concern.faqs.length > 0 && (
+          <div className="mt-12 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6">
+            <h2 className="font-display text-lg font-semibold text-[#121212]">
+              {concern.name} — Quick Answers
+            </h2>
+            <div className="mt-4 space-y-4">
+              {concern.faqs.map((faq, idx) => (
+                <div key={idx}>
+                  <h3 className="text-sm font-semibold text-[#121212]">{faq.question}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border-subtle)] pt-6 text-xs">
+          <div className="flex flex-wrap gap-2">
+            {ingredients.map((i) => (
+              <Link
+                key={i.id}
+                href={`/ingredients/${i.slug}`}
+                className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+              >
+                {i.name.split(" (")[0]} →
+              </Link>
+            ))}
+            {routines.map((r) => (
+              <Link
+                key={r.id}
+                href={`/routines/${r.slug}`}
+                className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+              >
+                {r.name} →
+              </Link>
+            ))}
+          </div>
+          {concern.sources && concern.sources.length > 0 && (
+            <div className="text-[var(--color-ink-muted)]">
+              Reference:{" "}
+              {concern.sources.map((s) => (
+                <a
+                  key={s.url}
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-[#121212]"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>
