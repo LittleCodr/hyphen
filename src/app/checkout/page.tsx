@@ -28,6 +28,7 @@ import {
   updateAbandonedCartStatus,
 } from "@/lib/firebase/firestore-sync";
 import {
+  captureAdAttribution,
   notifyPaymentInitiatedClient,
   notifyPaymentSuccessClientFallback,
   trackAdLeadActionClient,
@@ -134,9 +135,11 @@ export default function CheckoutPage() {
       setServerError(null);
 
       try {
-        // 1. Try server verification first (updates Firestore/repo + commits stock)
+        // 1. Try server/Worker verification first (dispatches Brevo email + Telegram Ops/Ad Radar)
         let verifiedOnServer = false;
         let resolvedPaymentId = payload.paymentId;
+        const localOrd =
+          getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
 
         try {
           const serverVerifyRes = await fetch("/api/payments/cashfree-verify", {
@@ -147,6 +150,24 @@ export default function CheckoutPage() {
               gatewayOrderId: session.gatewayOrderId,
               cfOrderId: payload.cfOrderId,
               paymentId: payload.paymentId,
+              attribution: captureAdAttribution(),
+              orderSnapshot: localOrd
+                ? {
+                    orderNumber: localOrd.orderNumber,
+                    customerName: localOrd.shippingAddressSnapshot.name,
+                    customerEmail: localOrd.shippingAddressSnapshot.email,
+                    customerPhone: localOrd.shippingAddressSnapshot.phone,
+                    shippingAddress: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+                    totalPaise: localOrd.totals.totalPaise,
+                    couponCode: localOrd.couponCode,
+                    items: localOrd.items.map((i) => ({
+                      name: i.productName,
+                      size: i.size,
+                      quantity: i.quantity,
+                      lineTotalPaise: i.lineTotalPaise,
+                    })),
+                  }
+                : undefined,
             }),
           });
 
@@ -159,7 +180,7 @@ export default function CheckoutPage() {
             if (data.paymentId) resolvedPaymentId = data.paymentId;
           }
         } catch {
-          // Expected when deployed as a static export on GitHub Pages
+          // Expected when deployed without API runtime
         }
 
         // 2. Fallback/Direct hub verification against himscience.shop (CORS enabled)
@@ -179,8 +200,6 @@ export default function CheckoutPage() {
 
         // 3. Persist confirmed state to Firestore + local storage + mark abandoned cart recovered
         const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
-        const localOrd =
-          getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
         if (localOrd) {
           localOrd.status = "confirmed";
           localOrd.payment.status = "captured";

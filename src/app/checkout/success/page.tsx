@@ -14,7 +14,10 @@ import {
   markFirestoreOrderPaid,
   updateAbandonedCartStatus,
 } from "@/lib/firebase/firestore-sync";
-import { notifyPaymentSuccessClientFallback } from "@/lib/notifications/client";
+import {
+  captureAdAttribution,
+  notifyPaymentSuccessClientFallback,
+} from "@/lib/notifications/client";
 import { formatINR } from "@/lib/pricing/calculator";
 import type { Order } from "@/types/commerce";
 
@@ -72,7 +75,7 @@ function CheckoutSuccessContent() {
         return;
       }
 
-      // Check backend API order / verify endpoint (when server routes exist)
+      // Check backend API / Cloudflare Worker verify endpoint
       try {
         const res = await fetch("/api/payments/cashfree-verify", {
           method: "POST",
@@ -82,6 +85,24 @@ function CheckoutSuccessContent() {
             gatewayOrderId,
             cfOrderId,
             paymentId: paymentIdParam,
+            attribution: captureAdAttribution(),
+            orderSnapshot: localOrd
+              ? {
+                  orderNumber: localOrd.orderNumber,
+                  customerName: localOrd.shippingAddressSnapshot.name,
+                  customerEmail: localOrd.shippingAddressSnapshot.email,
+                  customerPhone: localOrd.shippingAddressSnapshot.phone,
+                  shippingAddress: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+                  totalPaise: localOrd.totals.totalPaise,
+                  couponCode: localOrd.couponCode,
+                  items: localOrd.items.map((i) => ({
+                    name: i.productName,
+                    size: i.size,
+                    quantity: i.quantity,
+                    lineTotalPaise: i.lineTotalPaise,
+                  })),
+                }
+              : undefined,
           }),
         });
         if (res.ok) {
@@ -90,21 +111,46 @@ function CheckoutSuccessContent() {
             order?: Order;
             paymentId?: string;
           };
-          if (data.verified && data.order) {
-            saveLocalOrder(data.order);
+          if (data.verified) {
+            const finalPaymentId =
+              data.paymentId ||
+              data.order?.payment.providerPaymentId ||
+              paymentIdParam ||
+              `CF_${gatewayOrderId}`;
+            const updatedOrder = data.order || localOrd || null;
+            if (updatedOrder) {
+              updatedOrder.status = "confirmed";
+              updatedOrder.payment.status = "captured";
+              updatedOrder.payment.providerPaymentId = finalPaymentId;
+              updatedOrder.updatedAt = new Date().toISOString();
+              saveLocalOrder(updatedOrder);
+              if (!data.order) {
+                await Promise.allSettled([
+                  markFirestoreOrderPaid(updatedOrder.id, {
+                    paymentId: finalPaymentId,
+                    cfOrderId,
+                    gatewayOrderId,
+                  }),
+                  updateAbandonedCartStatus(
+                    updatedOrder.shippingAddressSnapshot.phone,
+                    updatedOrder.shippingAddressSnapshot.email,
+                    "paid",
+                    { orderId: updatedOrder.id }
+                  ),
+                ]);
+              }
+            }
             clearCart();
             if (!cancelled) {
-              setOrder(data.order);
-              setResolvedPaymentId(
-                data.paymentId || data.order.payment.providerPaymentId || null
-              );
+              setOrder(updatedOrder);
+              setResolvedPaymentId(finalPaymentId);
               setState("confirmed");
             }
             return;
           }
         }
       } catch {
-        // Ignore on static export
+        // Ignore if Worker/API unreachable
       }
 
       // Direct verification against himscience.shop hub (CORS enabled)

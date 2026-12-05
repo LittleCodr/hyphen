@@ -1,0 +1,894 @@
+export interface Env {
+  BREVO_API_KEY: string;
+  BREVO_SENDER_EMAIL?: string;
+  BREVO_SENDER_NAME?: string;
+  BREVO_SUPPORT_EMAIL?: string;
+  TELEGRAM_BOT_TOKEN: string;
+  TELEGRAM_CHAT_ID: string;
+  VISIT_TELEGRAM_BOT_TOKEN: string;
+  VISIT_TELEGRAM_CHAT_ID: string;
+  FIREBASE_API_KEY?: string;
+  FIREBASE_PROJECT_ID?: string;
+}
+
+interface CfRequest extends Request {
+  cf?: {
+    city?: string;
+    region?: string;
+    country?: string;
+    postalCode?: string;
+    asOrganization?: string;
+  };
+}
+
+interface ScheduledController {
+  cron: string;
+  scheduledTime: number;
+}
+
+interface WorkerContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+const ADMIN_EMAILS = new Set([
+  "hurkinds@gmail.com",
+  "littlecodr@gmail.com",
+  "admin@shophyphen.in",
+]);
+
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-admin-email",
+};
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...CORS_HEADERS,
+    },
+  });
+}
+
+function formatINR(paise: number): string {
+  const rupees = Math.round(Number(paise || 0)) / 100;
+  return `₹${rupees.toLocaleString("en-IN", {
+    minimumFractionDigits: rupees % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatIST(date = new Date()): string {
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
+}
+
+function summarizeUA(ua: string): string {
+  if (!ua) return "Unknown Device";
+  const isMobile = /Mobile|Android|iPhone|iPad/i.test(ua);
+  const os = /iPhone|iPad|iOS/i.test(ua)
+    ? "iOS"
+    : /Android/i.test(ua)
+    ? "Android"
+    : /Mac OS X/i.test(ua)
+    ? "macOS"
+    : /Windows/i.test(ua)
+    ? "Windows"
+    : "OS";
+  const browser = /Edg\//i.test(ua)
+    ? "Edge"
+    : /Chrome\//i.test(ua)
+    ? "Chrome"
+    : /Safari\//i.test(ua)
+    ? "Safari"
+    : /Firefox\//i.test(ua)
+    ? "Firefox"
+    : "Browser";
+  return `${isMobile ? "Mobile" : "Desktop"} • ${os} • ${browser}`;
+}
+
+function getEdgeGeo(req: CfRequest) {
+  const ip =
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+  const ua = req.headers.get("user-agent") || "";
+  return {
+    ip,
+    city: req.cf?.city || req.headers.get("cf-ipcity") || "Unknown",
+    region: req.cf?.region || "IN",
+    country: req.cf?.country || req.headers.get("cf-ipcountry") || "India",
+    zip: req.cf?.postalCode || "N/A",
+    isp: req.cf?.asOrganization || "ISP",
+    deviceSummary: summarizeUA(ua),
+  };
+}
+
+function isSyntheticEmail(email?: string | null): boolean {
+  if (!email) return true;
+  const clean = email.trim().toLowerCase();
+  if (!clean.includes("@")) return true;
+  return (
+    clean.endsWith("@customer.shophyphen.in") ||
+    clean.endsWith("@customer.yourdomain.com") ||
+    clean.endsWith("@customer.namonarayanaghee.store")
+  );
+}
+
+async function sendTelegram(
+  env: Env,
+  text: string,
+  useAdBot = false
+): Promise<{ ok: boolean; error?: string }> {
+  const token = useAdBot ? env.VISIT_TELEGRAM_BOT_TOKEN : env.TELEGRAM_BOT_TOKEN;
+  const chatId = useAdBot ? env.VISIT_TELEGRAM_CHAT_ID : env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return { ok: false, error: "Missing bot credentials" };
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: text.length > 4000 ? `${text.slice(0, 3985)}\n...[truncated]` : text,
+        disable_web_page_preview: true,
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      return { ok: false, error: errBody };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Telegram error" };
+  }
+}
+
+async function sendBrevoEmail(
+  env: Env,
+  params: {
+    to: Array<{ email: string; name?: string }>;
+    replyTo?: { email: string; name?: string };
+    subject: string;
+    htmlContent: string;
+    textContent: string;
+    tag?: string;
+    entityRefId?: string;
+  }
+): Promise<{ ok: boolean; error?: string }> {
+  if (!env.BREVO_API_KEY) return { ok: false, error: "Missing BREVO_API_KEY" };
+  const validTo = params.to.filter((r) => !isSyntheticEmail(r.email));
+  if (validTo.length === 0) return { ok: false, error: "No valid recipient email" };
+
+  const senderEmail = env.BREVO_SENDER_EMAIL || "care@shophyphen.in";
+  const senderName = env.BREVO_SENDER_NAME || "HYPHEN Care";
+  const supportEmail = env.BREVO_SUPPORT_EMAIL || "care@shophyphen.in";
+
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": env.BREVO_API_KEY,
+      },
+      body: JSON.stringify({
+        sender: { name: senderName, email: senderEmail },
+        to: validTo,
+        ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+        subject: params.subject,
+        htmlContent: params.htmlContent,
+        textContent: params.textContent,
+        headers: {
+          ...(params.tag ? { "X-Mailin-Tag": params.tag } : {}),
+          "Auto-Submitted": "auto-generated",
+          ...(params.entityRefId ? { "X-Entity-Ref-ID": params.entityRefId } : {}),
+          "List-Unsubscribe": `<mailto:${supportEmail}?subject=unsubscribe>`,
+        },
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      return { ok: false, error: errBody };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Brevo error" };
+  }
+}
+
+async function sendBrevoBatch(
+  env: Env,
+  params: {
+    recipients: Array<{ email: string; name?: string }>;
+    subject: string;
+    htmlContent: string;
+    textContent: string;
+    tag?: string;
+  }
+): Promise<{ sent: number; failed: number }> {
+  const valid = params.recipients.filter((r) => !isSyntheticEmail(r.email));
+  const senderEmail = env.BREVO_SENDER_EMAIL || "care@shophyphen.in";
+  const senderName = env.BREVO_SENDER_NAME || "HYPHEN Care";
+  const supportEmail = env.BREVO_SUPPORT_EMAIL || "care@shophyphen.in";
+
+  let sent = 0;
+  let failed = 0;
+  for (let i = 0; i < valid.length; i += 100) {
+    const chunk = valid.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "api-key": env.BREVO_API_KEY,
+        },
+        body: JSON.stringify({
+          sender: { name: senderName, email: senderEmail },
+          subject: params.subject,
+          htmlContent: params.htmlContent,
+          textContent: params.textContent,
+          headers: {
+            ...(params.tag ? { "X-Mailin-Tag": params.tag } : {}),
+            "List-Unsubscribe": `<mailto:${supportEmail}?subject=unsubscribe>`,
+          },
+          messageVersions: chunk.map((r) => ({
+            to: [{ email: r.email, name: r.name || "HYPHEN Customer" }],
+          })),
+        }),
+      });
+      if (res.ok) sent += chunk.length;
+      else failed += chunk.length;
+    } catch {
+      failed += chunk.length;
+    }
+  }
+  return { sent, failed };
+}
+
+async function verifyAdminBearer(req: Request, env: Env): Promise<string | null> {
+  const authHeader = req.headers.get("authorization") || "";
+  if (authHeader.startsWith("Bearer ") && env.FIREBASE_API_KEY) {
+    const idToken = authHeader.slice(7);
+    try {
+      const res = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+        }
+      );
+      if (res.ok) {
+        const json = (await res.json()) as {
+          users?: Array<{ email?: string }>;
+        };
+        const email = (json.users?.[0]?.email || "").toLowerCase().trim();
+        if (ADMIN_EMAILS.has(email)) return email;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  const devEmail = (req.headers.get("x-admin-email") || "").toLowerCase().trim();
+  if (ADMIN_EMAILS.has(devEmail)) return devEmail;
+  return null;
+}
+
+function buildOrderConfirmationEmail(params: {
+  orderNumber: string;
+  customerName: string;
+  totalPaise: number;
+  items: Array<{ name: string; size?: string; quantity: number; lineTotalPaise: number }>;
+  shippingAddress: string;
+  paymentId: string;
+  couponCode?: string;
+}) {
+  const trackUrl = "https://shophyphen.in/orders/";
+  const rows = params.items
+    .map(
+      (i) => `
+      <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #F0ECE3;font-size:13px;color:#121212;">
+          ${i.name}${i.size ? ` (${i.size})` : ""}
+        </td>
+        <td align="center" style="padding:10px 12px;border-bottom:1px solid #F0ECE3;font-size:13px;">${i.quantity}</td>
+        <td align="right" style="padding:10px 12px;border-bottom:1px solid #F0ECE3;font-size:13px;font-weight:600;">${formatINR(i.lineTotalPaise)}</td>
+      </tr>`
+    )
+    .join("");
+
+  const htmlContent = `
+  <div style="margin:0;padding:24px 12px;background:#FAF9F5;font-family:Poppins,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #EAD7BC;border-radius:14px;overflow:hidden;">
+      <tr>
+        <td style="padding:24px 28px;background:linear-gradient(135deg,#075B43,#064635);border-bottom:4px solid #D8F151;">
+          <div style="font-size:18px;font-weight:800;letter-spacing:0.18em;color:#FFFFFF;text-transform:uppercase;">HYPHEN SKINCARE</div>
+          <div style="margin-top:4px;font-size:12px;color:#D8F151;">100% Vegan • Science-Backed Everyday Skincare</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px;">
+          <h1 style="margin:0 0 8px;font-size:22px;color:#121212;">Order Confirmed, ${params.customerName}!</h1>
+          <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#4B5563;">
+            Thank you for choosing HYPHEN. Your prepaid order is confirmed and queued for priority dispatch.
+          </p>
+          <div style="padding:18px;background:#FCFAF5;border:1px solid #EAD7BC;border-radius:12px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+              <tr>
+                <td>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#6B7280;">Order Reference</div>
+                  <div style="margin-top:4px;font-family:monospace;font-size:16px;font-weight:700;color:#121212;">#${params.orderNumber}</div>
+                  <div style="margin-top:4px;font-size:11px;color:#6B7280;">Cashfree Ref: ${params.paymentId}</div>
+                </td>
+                <td align="right" valign="top">
+                  <div style="font-size:24px;font-weight:800;color:#121212;">${formatINR(params.totalPaise)}</div>
+                  <span style="display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:#DCFCE7;color:#166534;font-size:11px;font-weight:700;">
+                    ✓ 100% Paid Online (₹0 Cash Due)
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </div>
+          ${params.couponCode ? `<div style="margin-top:14px;padding:12px 16px;background:#FFFDF8;border:2px dashed #B89A62;border-radius:10px;font-size:13px;">Coupon Applied: <strong>${params.couponCode}</strong></div>` : ""}
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;border:1px solid #F0ECE3;border-radius:10px;overflow:hidden;">
+            <thead><tr style="background:#F8F4EB;">
+              <th align="left" style="padding:10px 12px;font-size:11px;text-transform:uppercase;color:#6B7280;">Item</th>
+              <th align="center" style="padding:10px 12px;font-size:11px;text-transform:uppercase;color:#6B7280;">Qty</th>
+              <th align="right" style="padding:10px 12px;font-size:11px;text-transform:uppercase;color:#6B7280;">Paid</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="margin-top:18px;padding:14px 16px;background:#FCFAF5;border-radius:10px;border:1px solid #F0ECE3;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#6B7280;">Delivery Address</div>
+            <div style="margin-top:4px;font-size:13px;color:#121212;">${params.shippingAddress}</div>
+          </div>
+          <div style="margin-top:24px;text-align:center;">
+            <a href="${trackUrl}" style="display:inline-block;padding:13px 26px;background:#121212;color:#D8F151;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">Track My Order Live →</a>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:16px 28px;background:#FCFAF5;border-top:1px solid #F0ECE3;font-size:12px;color:#6B7280;text-align:center;">
+          Questions? Email <a href="mailto:care@shophyphen.in" style="color:#075B43;font-weight:600;">care@shophyphen.in</a>
+        </td>
+      </tr>
+    </table>
+  </div>`;
+
+  const textContent = [
+    `Order Confirmed #${params.orderNumber}`,
+    `Hi ${params.customerName},`,
+    `Amount Paid Online: ${formatINR(params.totalPaise)} (₹0.00 cash due on delivery).`,
+    `Cashfree Ref: ${params.paymentId}`,
+    `Delivery Address: ${params.shippingAddress}`,
+    `Track Order: ${trackUrl}`,
+  ].join("\n");
+
+  return {
+    subject: `Order Confirmed #${params.orderNumber} — Paid Online`,
+    htmlContent,
+    textContent,
+  };
+}
+
+async function runAbandonedCartCron(env: Env): Promise<number> {
+  const projectId = env.FIREBASE_PROJECT_ID || "namonarayanaghee";
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
+  const cutoffMs = Date.now() - 60 * 60 * 1000;
+  const maxAgeMs = Date.now() - 48 * 60 * 60 * 1000;
+
+  const queryRes = await fetch(`${baseUrl}:runQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "abandoned_carts" }],
+        where: {
+          compositeFilter: {
+            op: "AND",
+            filters: [
+              { fieldFilter: { field: { fieldPath: "storeBrand" }, op: "EQUAL", value: { stringValue: "hyphen" } } },
+              { fieldFilter: { field: { fieldPath: "notified" }, op: "EQUAL", value: { booleanValue: false } } },
+              { fieldFilter: { field: { fieldPath: "recovered" }, op: "EQUAL", value: { booleanValue: false } } },
+            ],
+          },
+        },
+        limit: 25,
+      },
+    }),
+  });
+  if (!queryRes.ok) return 0;
+
+  const rows = (await queryRes.json()) as Array<{
+    document?: {
+      name: string;
+      fields?: Record<string, { stringValue?: string; integerValue?: string; timestampValue?: string; arrayValue?: { values?: unknown[] } }>;
+    };
+  }>;
+
+  let processed = 0;
+  for (const row of rows) {
+    const doc = row.document;
+    if (!doc?.fields) continue;
+    const f = doc.fields;
+    const lastActiveMs = f.lastActive?.timestampValue ? new Date(f.lastActive.timestampValue).getTime() : 0;
+    if (!lastActiveMs || lastActiveMs > cutoffMs || lastActiveMs < maxAgeMs) continue;
+
+    const email = f.email?.stringValue || "";
+    const phone = f.phone?.stringValue || "";
+    const name = f.name?.stringValue || "there";
+    const subtotalPaise = Number(f.subtotal?.integerValue || 0);
+    const itemsCount = f.cartItems?.arrayValue?.values?.length || 1;
+
+    if (email && !isSyntheticEmail(email)) {
+      await sendBrevoEmail(env, {
+        to: [{ email, name }],
+        subject: `Your HYPHEN Skincare bag is saved (${formatINR(subtotalPaise)})`,
+        htmlContent: `<div style="padding:24px;font-family:Poppins,Arial,sans-serif;">Hi ${name},<br/><br/>Your HYPHEN Skincare bag worth <strong>${formatINR(subtotalPaise)}</strong> is saved. Use code <strong>GLOW10</strong> at <a href="https://shophyphen.in/checkout/">shophyphen.in/checkout</a>.</div>`,
+        textContent: `Hi ${name}, complete your HYPHEN bag (${formatINR(subtotalPaise)}) at https://shophyphen.in/checkout/ with code GLOW10.`,
+        tag: "cron-abandoned-cart",
+      });
+    }
+
+    if (phone) {
+      const digits = phone.replace(/\D/g, "").slice(-10);
+      await sendTelegram(
+        env,
+        `🛒 ABANDONED CART (1h+) 🛒\nName: ${name}\nEmail: ${email || "-"}\nPhone: +91 ${digits}\nSubtotal: ${formatINR(subtotalPaise)} (${itemsCount} items)\nWhatsApp: https://wa.me/91${digits}`,
+        false
+      );
+    }
+
+    await fetch(`https://firestore.googleapis.com/v1/${doc.name}?updateMask.fieldPaths=notified`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: { notified: { booleanValue: true } } }),
+    });
+    processed++;
+  }
+  return processed;
+}
+
+const handler = {
+  async fetch(request: CfRequest, env: Env, ctx: WorkerContext): Promise<Response> {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(request.url);
+    const pathname = url.pathname.replace(/\/+$/, "");
+    const geo = getEdgeGeo(request);
+
+    if (pathname === "/api/health") {
+      return json({
+        ok: true,
+        runtime: "cloudflare-worker",
+        sender: env.BREVO_SENDER_EMAIL || "care@shophyphen.in",
+        opsBotConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+        adBotConfigured: Boolean(env.VISIT_TELEGRAM_BOT_TOKEN && env.VISIT_TELEGRAM_CHAT_ID),
+        brevoConfigured: Boolean(env.BREVO_API_KEY),
+      });
+    }
+
+    if (pathname === "/api/send-telegram-notification" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const type = String(body.type || "");
+      let text = "";
+
+      if (type === "cart_initiated") {
+        const repeatCount = Number(body.repeatCount || 1);
+        text = [
+          repeatCount > 1 ? "🔄 CART INITIATED (REPEAT ADDITION) 🔄" : "🛒 1. CART INITIATED 🛒",
+          "------------------------------",
+          `📦 Item: ${body.productTitle || "Product"} (${body.variantTitle || "Standard"}) (x${body.qty || 1})`,
+          `💵 Item Price: Rs. ${Number(body.itemPriceRupees || 0).toFixed(2)}`,
+          `💰 Cart Subtotal: Rs. ${Number(body.cartSubtotalRupees || 0).toFixed(2)}`,
+          `📊 Total Items: ${body.itemsCount || 1}`,
+          `⏰ Time: ${formatIST()}`,
+          "",
+          `📍 Location: ${geo.city}, ${geo.region}, ${geo.country} (PIN: ${geo.zip})`,
+          `🌐 IP: ${geo.ip} (${geo.isp})`,
+          `📱 Device: ${geo.deviceSummary} (${body.screenResolution || "web"})`,
+          `🆔 Visitor ID: ${body.visitorId || "guest"} • Activity: #${repeatCount}`,
+          body.utmSource ? `🎯 Source: ${body.utmSource} / ${body.utmMedium || "-"}` : "",
+          body.pageUrl ? `📄 Page: ${body.pageUrl}` : "",
+          "------------------------------",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      } else if (type === "payment_initiated") {
+        const items = Array.isArray(body.items)
+          ? (body.items as Array<{ name: string; size?: string; qty: number; lineTotalRupees: number }>)
+          : [];
+        text = [
+          "⚡ 2. PREPAID PAYMENT INITIATED ⚡",
+          "------------------------------",
+          `Order ID: #${body.orderNumber || ""}`,
+          "Payment Method: 100% PREPAID (Cashfree Online)",
+          `Gateway Domain: ${body.gatewayDomain || "himscience.shop"}`,
+          "",
+          `👤 ${body.customerName || "Customer"} • ${body.phone || ""} • ${body.email || ""}`,
+          `📍 ${body.address || ""}, ${body.city || ""}, ${body.state || ""} ${body.postalCode || ""}`,
+          `🌐 IP: ${geo.ip} (${geo.city}, ${geo.isp}) • ${geo.deviceSummary}`,
+          "",
+          "📦 Items:",
+          ...items.map((i) => `• ${i.qty}x ${i.name}${i.size ? ` (${i.size})` : ""} - Rs. ${Number(i.lineTotalRupees || 0).toFixed(2)}`),
+          "",
+          `👉 Payable Online (100% Prepaid): Rs. ${Number(body.totalRupees || 0).toFixed(2)}`,
+          `⏰ Time: ${formatIST()}`,
+          "------------------------------",
+        ].join("\n");
+      } else {
+        return json({ error: "Unsupported notification type" }, 400);
+      }
+
+      const tg = await sendTelegram(env, text, false);
+      return json({ sent: tg.ok, error: tg.error });
+    }
+
+    if (pathname === "/api/track-visit" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const text = [
+        `📊 AD RADAR: ${String(body.eventType || "page_visit").toUpperCase()}`,
+        "------------------------------",
+        body.orderNumber ? `Order: #${body.orderNumber}` : "",
+        body.amountRupees ? `Amount: Rs. ${Number(body.amountRupees).toFixed(2)}` : "",
+        body.detail ? `Detail: ${body.detail}` : "",
+        `🎯 Source: ${body.utmSource || "Paid"} / Campaign: ${body.utmCampaign || "-"}`,
+        body.fbclid ? `🔗 fbclid: ${String(body.fbclid).slice(0, 20)}...` : "",
+        `📍 ${geo.city}, ${geo.region} • IP: ${geo.ip} (${geo.isp})`,
+        `⏰ Time: ${formatIST()}`,
+        "------------------------------",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const tg = await sendTelegram(env, text, true);
+      return json({ tracked: tg.ok });
+    }
+
+    if (pathname === "/api/contact" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const name = String(body.name || "").trim();
+      const email = String(body.email || "").trim();
+      const phone = String(body.phone || "").trim();
+      const subject = String(body.subject || "Customer Support").trim();
+      const orderId = String(body.orderId || "").trim();
+      const message = String(body.message || "").trim();
+      if (!name || !email.includes("@") || !message) {
+        return json({ error: "Missing required contact fields" }, 400);
+      }
+
+      const supportEmail = env.BREVO_SUPPORT_EMAIL || "care@shophyphen.in";
+      const tgText = [
+        "📩 NEW CONTACT FORM SUBMISSION 📩",
+        "------------------------------",
+        `👤 Name: ${name}`,
+        `📧 Email: ${email}`,
+        phone ? `📱 Phone: ${phone}` : "",
+        `🏷️ Subject: ${subject}`,
+        orderId ? `📦 Order: #${orderId}` : "",
+        "",
+        `💬 ${message}`,
+        "",
+        `📍 ${geo.city}, ${geo.region}, ${geo.country} (PIN: ${geo.zip})`,
+        `🌐 IP: ${geo.ip} (${geo.isp}) • ${geo.deviceSummary}`,
+        `⏰ Time: ${formatIST()}`,
+        "------------------------------",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const htmlContent = `<div style="max-width:600px;padding:24px;font-family:Poppins,Arial,sans-serif;background:#fff;">
+        <h2 style="color:#075B43;">New Support Inquiry</h2>
+        <p><strong>Name:</strong> ${name}<br/><strong>Email:</strong> ${email}<br/>${phone ? `<strong>Phone:</strong> ${phone}<br/>` : ""}<strong>Subject:</strong> ${subject}${orderId ? `<br/><strong>Order ID:</strong> #${orderId}` : ""}</p>
+        <blockquote style="padding:14px 18px;background:#FAF8F5;border-left:4px solid #075B43;">${message.replace(/\n/g, "<br/>")}</blockquote>
+        <p style="font-size:12px;color:#6B7280;">IP: ${geo.ip} (${geo.city}, ${geo.region}) • ${geo.deviceSummary}</p>
+      </div>`;
+
+      const [tgRes, brevoRes] = await Promise.all([
+        sendTelegram(env, tgText, false),
+        sendBrevoEmail(env, {
+          to: [{ email: supportEmail, name: "HYPHEN Support" }],
+          replyTo: { email, name },
+          subject: `[Support] ${subject} — ${name}`,
+          htmlContent,
+          textContent: `From: ${name} (${email})\nSubject: ${subject}\n\n${message}`,
+          tag: "contact-form",
+        }),
+      ]);
+
+      return json({
+        submitted: true,
+        telegramSent: tgRes.ok,
+        emailSent: brevoRes.ok,
+      });
+    }
+
+    if (pathname === "/api/payments/cashfree-verify" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        orderId?: string;
+        gatewayOrderId?: string;
+        cfOrderId?: string;
+        paymentId?: string;
+        attribution?: { utmSource?: string; utmCampaign?: string; fbclid?: string } | null;
+        orderSnapshot?: {
+          orderNumber: string;
+          customerName: string;
+          customerEmail: string;
+          customerPhone: string;
+          shippingAddress: string;
+          totalPaise: number;
+          couponCode?: string;
+          items: Array<{ name: string; size?: string; quantity: number; lineTotalPaise: number }>;
+        };
+      };
+
+      const candidate = body.gatewayOrderId || body.cfOrderId || body.orderId || "";
+      if (!candidate) return json({ verified: false, error: "Missing orderId" }, 400);
+
+      const cfRes = await fetch(
+        `https://himscience.shop/api/cashfree/verify?order_id=${encodeURIComponent(candidate)}`
+      );
+      const cfData = (await cfRes.json().catch(() => null)) as {
+        is_paid?: boolean;
+        order_status?: string;
+        cf_order_id?: string | number;
+        payment_id?: string;
+      } | null;
+
+      if (!cfRes.ok || !cfData || (!cfData.is_paid && cfData.order_status !== "PAID")) {
+        return json(
+          { verified: false, orderStatus: cfData?.order_status || "UNKNOWN" },
+          400
+        );
+      }
+
+      const finalPaymentId = cfData.payment_id || body.paymentId || `CF_${candidate}`;
+      const snap = body.orderSnapshot;
+      let brevoSent = false;
+      let telegramSent = false;
+
+      if (snap && snap.customerEmail) {
+        const emailDoc = buildOrderConfirmationEmail({
+          orderNumber: snap.orderNumber,
+          customerName: snap.customerName,
+          totalPaise: snap.totalPaise,
+          items: snap.items,
+          shippingAddress: snap.shippingAddress,
+          paymentId: finalPaymentId,
+          couponCode: snap.couponCode,
+        });
+
+        const brevoResult = await sendBrevoEmail(env, {
+          to: [{ email: snap.customerEmail, name: snap.customerName }],
+          subject: emailDoc.subject,
+          htmlContent: emailDoc.htmlContent,
+          textContent: emailDoc.textContent,
+          tag: "order-confirmation",
+          entityRefId: snap.orderNumber,
+        });
+        brevoSent = brevoResult.ok;
+
+        const tgResult = await sendTelegram(
+          env,
+          [
+            "🟢 3. PAYMENT SUCCESSFUL (100% PREPAID) 🟢",
+            "------------------------------",
+            `Order ID: #${snap.orderNumber}`,
+            `Payment ID: ${finalPaymentId}`,
+            "Status: ✅ 100% PAID & VERIFIED (Cashfree)",
+            "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
+            "",
+            `👤 ${snap.customerName} • ${snap.customerPhone} • ${snap.customerEmail}`,
+            `📍 ${snap.shippingAddress}`,
+            `🌐 IP: ${geo.ip} (${geo.city}, ${geo.isp})`,
+            "",
+            "📦 Items:",
+            ...snap.items.map((i) => `• ${i.quantity}x ${i.name}${i.size ? ` (${i.size})` : ""} - ${formatINR(i.lineTotalPaise)}`),
+            "",
+            `💰 Paid Online: ${formatINR(snap.totalPaise)}`,
+            `📧 Brevo Email: ${brevoSent ? `Sent to ${snap.customerEmail}` : "Skipped/Failed"}`,
+            `⏰ Time: ${formatIST()}`,
+            "------------------------------",
+          ].join("\n"),
+          false
+        );
+        telegramSent = tgResult.ok;
+
+        if (body.attribution) {
+          ctx.waitUntil(
+            sendTelegram(
+              env,
+              `🚨💰 META ADS SALE CONVERTED! 💰🚨\nOrder: #${snap.orderNumber}\nPaid Online: ${formatINR(
+                snap.totalPaise
+              )}\nSource: ${body.attribution.utmSource || "Paid"} / ${body.attribution.utmCampaign || "-"}\nLocation: ${
+                geo.city
+              }, ${geo.region}`,
+              true
+            )
+          );
+        }
+      }
+
+      return json({
+        verified: true,
+        paymentId: finalPaymentId,
+        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
+        brevoDispatched: brevoSent,
+        telegramDispatched: telegramSent,
+      });
+    }
+
+    if (pathname === "/api/newsletter" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as { email?: string };
+      const cleanEmail = (body.email || "").trim().toLowerCase();
+      if (!cleanEmail.includes("@")) return json({ error: "Invalid email" }, 400);
+
+      await sendTelegram(
+        env,
+        `✨ NEW NEWSLETTER SUBSCRIBER ✨\nEmail: ${cleanEmail}\nLocation: ${geo.city}, ${geo.region}\nTime: ${formatIST()}`,
+        false
+      );
+      return json({ subscribed: true });
+    }
+
+    if (pathname === "/api/admin/recover-cart" && request.method === "POST") {
+      const actor = await verifyAdminBearer(request, env);
+      if (!actor) return json({ error: "Unauthorized" }, 401);
+      const body = (await request.json().catch(() => ({}))) as {
+        email?: string;
+        phone?: string;
+        name?: string;
+        subtotalPaise?: number;
+        itemsCount?: number;
+        couponCode?: string;
+      };
+      const coupon = body.couponCode || "GLOW10";
+      const total = formatINR(body.subtotalPaise || 0);
+      let emailSent = false;
+      if (body.email && !isSyntheticEmail(body.email)) {
+        const res = await sendBrevoEmail(env, {
+          to: [{ email: body.email, name: body.name }],
+          subject: `Your HYPHEN Skincare bag is saved (${total})`,
+          htmlContent: `<div style="padding:24px;font-family:Poppins,Arial,sans-serif;">Hi ${
+            body.name || "there"
+          },<br/><br/>Complete your HYPHEN bag worth <strong>${total}</strong> using code <strong>${coupon}</strong> at <a href="https://shophyphen.in/checkout/">shophyphen.in/checkout</a>.</div>`,
+          textContent: `Complete your HYPHEN bag (${total}) at https://shophyphen.in/checkout/ using code ${coupon}.`,
+          tag: "abandoned-cart-recovery",
+        });
+        emailSent = res.ok;
+      }
+      const tg = await sendTelegram(
+        env,
+        `🛒 Manual Cart Recovery by ${actor}\nCustomer: ${body.name || "Visitor"} (${body.email || body.phone || "-"})\nValue: ${total}`,
+        false
+      );
+      return json({ emailSent, telegramSent: tg.ok });
+    }
+
+    if (pathname === "/api/admin/send-promo" && request.method === "POST") {
+      const actor = await verifyAdminBearer(request, env);
+      if (!actor) return json({ error: "Unauthorized" }, 401);
+      const body = (await request.json().catch(() => ({}))) as {
+        subject?: string;
+        bodyText?: string;
+        couponCode?: string;
+        recipients?: Array<{ email: string; name?: string }>;
+      };
+      if (!body.subject || !body.bodyText || !Array.isArray(body.recipients) || body.recipients.length === 0) {
+        return json({ error: "Invalid promo payload" }, 400);
+      }
+      const htmlContent = `<div style="margin:0;padding:24px 12px;background:#FAF9F5;font-family:Poppins,Arial,sans-serif;">
+        <div style="max-width:580px;margin:0 auto;padding:32px;background:#FFFFFF;border:1px solid #E7E4DC;border-radius:12px;">
+          <p style="font-size:14px;line-height:1.7;color:#121212;">${body.bodyText.replace(/\n/g, "<br/>")}</p>
+          ${body.couponCode ? `<div style="margin:18px 0;padding:12px 16px;background:#FAF9F5;border:1px dashed #B89A62;border-radius:8px;">Code: <strong>${body.couponCode}</strong></div>` : ""}
+          <p><a href="https://shophyphen.in/shop/" style="display:inline-block;padding:12px 24px;background:#121212;color:#D8F151;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">Shop HYPHEN Skincare →</a></p>
+        </div></div>`;
+      const result = await sendBrevoBatch(env, {
+        recipients: body.recipients,
+        subject: body.subject,
+        htmlContent,
+        textContent: `${body.bodyText}\n${body.couponCode ? `Code: ${body.couponCode}` : ""}\nhttps://shophyphen.in/shop/`,
+        tag: "admin-promo-letter",
+      });
+      return json({ ...result, actor });
+    }
+
+    if (pathname === "/api/admin/update-order-status" && request.method === "POST") {
+      const actor = await verifyAdminBearer(request, env);
+      if (!actor) return json({ error: "Unauthorized" }, 401);
+      const body = (await request.json().catch(() => ({}))) as {
+        orderId?: string;
+        orderNumber?: string;
+        customerName?: string;
+        customerEmail?: string;
+        status?: string;
+        courierPartner?: string;
+        trackingNumber?: string;
+        notifyCustomer?: boolean;
+        reason?: string;
+      };
+      const orderLabel = (body.orderNumber || body.orderId || "").trim();
+      const status = (body.status || "").trim();
+      if (!orderLabel || !status) {
+        return json({ error: "Missing orderId or status" }, 400);
+      }
+
+      const readableStatus = status.replace(/_/g, " ").toUpperCase();
+      let emailSent = false;
+      if (body.notifyCustomer !== false && body.customerEmail && !isSyntheticEmail(body.customerEmail)) {
+        const courierHtml = body.courierPartner
+          ? `<p style="margin:6px 0;font-size:13px;"><strong>Courier Partner:</strong> ${body.courierPartner}</p>`
+          : "";
+        const trackingHtml = body.trackingNumber
+          ? `<p style="margin:6px 0;font-size:13px;"><strong>Tracking AWB:</strong> <code style="background:#F4F2EC;padding:2px 6px;border-radius:4px;">${body.trackingNumber}</code></p>`
+          : "";
+        const noteHtml = body.reason
+          ? `<p style="margin:8px 0;font-size:13px;color:#4B5563;"><strong>Note:</strong> ${body.reason}</p>`
+          : "";
+        const res = await sendBrevoEmail(env, {
+          to: [{ email: body.customerEmail, name: body.customerName }],
+          subject: `Order #${orderLabel} Update: ${readableStatus} — HYPHEN Skincare`,
+          htmlContent: `<div style="margin:0;padding:24px 12px;background:#FAF9F5;font-family:Poppins,Arial,sans-serif;color:#121212;">
+            <div style="max-width:580px;margin:0 auto;padding:30px;background:#FFFFFF;border:1px solid #E7E4DC;border-radius:12px;">
+              <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#B89A62;font-weight:700;">HYPHEN SKINCARE • ORDER STATUS</p>
+              <h2 style="margin:0 0 12px;font-size:20px;color:#121212;">Your Order #${orderLabel} is ${readableStatus}</h2>
+              <p style="margin:0 0 14px;font-size:14px;line-height:1.6;">Hi ${body.customerName || "there"}, here is the latest shipping update on your 100% Prepaid HYPHEN order:</p>
+              <div style="padding:14px 16px;background:#FAF9F5;border-radius:10px;border:1px solid #E7E4DC;">
+                <p style="margin:4px 0;font-size:13px;"><strong>Status:</strong> ${readableStatus}</p>
+                ${courierHtml}
+                ${trackingHtml}
+                ${noteHtml}
+              </div>
+              <p style="margin:18px 0 0;"><a href="https://shophyphen.in/orders/" style="display:inline-block;padding:11px 22px;background:#121212;color:#D8F151;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">Track Your Order →</a></p>
+            </div>
+          </div>`,
+          textContent: `Hi ${body.customerName || "there"}, your HYPHEN order #${orderLabel} status is now ${readableStatus}.${body.courierPartner ? ` Courier: ${body.courierPartner}.` : ""}${body.trackingNumber ? ` AWB: ${body.trackingNumber}.` : ""} Track at https://shophyphen.in/orders/`,
+          tag: "order-status-update",
+          entityRefId: orderLabel,
+        });
+        emailSent = res.ok;
+      }
+
+      const tg = await sendTelegram(
+        env,
+        [
+          `📦 ORDER STATUS UPDATED: #${orderLabel}`,
+          `Status: ${readableStatus}`,
+          body.courierPartner ? `Courier: ${body.courierPartner}` : "",
+          body.trackingNumber ? `AWB: ${body.trackingNumber}` : "",
+          `Customer Email: ${emailSent ? `Sent (${body.customerEmail})` : "Not sent"}`,
+          `Actor: ${actor}`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        false
+      );
+
+      return json({ updated: true, emailSent, telegramSent: tg.ok, actor });
+    }
+
+    if (pathname === "/api/cron/abandoned-cart") {
+      const processed = await runAbandonedCartCron(env);
+      return json({ processed });
+    }
+
+    return json({ error: "Not found" }, 404);
+  },
+
+  async scheduled(_controller: ScheduledController, env: Env, ctx: WorkerContext): Promise<void> {
+    ctx.waitUntil(runAbandonedCartCron(env));
+  },
+};
+
+export default handler;

@@ -258,7 +258,8 @@ export function AdminDashboardClient() {
     }
   };
 
-  const handleOrderTransition = async (orderId: string, status: OrderStatus) => {
+  const handleOrderTransition = async (ord: UnifiedOrder, status: OrderStatus) => {
+    const orderId = ord.id;
     const courierPartner = courierDrafts[orderId]?.trim() || undefined;
     const trackingNumber = awbDrafts[orderId]?.trim() || undefined;
     const headers = await getHeaders();
@@ -275,6 +276,9 @@ export function AdminDashboardClient() {
       headers,
       body: JSON.stringify({
         orderId,
+        orderNumber: ord.orderNumber,
+        customerName: ord.customerName,
+        customerEmail: ord.email,
         status,
         courierPartner,
         trackingNumber,
@@ -726,7 +730,7 @@ export function AdminDashboardClient() {
                         <button
                           key={st}
                           type="button"
-                          onClick={() => handleOrderTransition(ord.id, st)}
+                          onClick={() => handleOrderTransition(ord, st)}
                           className="rounded-full border border-[#121212]/25 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#121212] hover:text-white"
                         >
                           Mark {st.replace(/_/g, " ")}

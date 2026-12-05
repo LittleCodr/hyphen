@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hyphen-notifications-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "shophyphen.in/api/*",
+      "zone_name": "shophyphen.in"
+    },
+    {
+      "pattern": "www.shophyphen.in/api/*",
+      "zone_name": "shophyphen.in"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  }
+}

@@ -3,7 +3,7 @@ import { isSyntheticFallbackEmail } from "@/lib/notifications/templates";
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 const BREVO_API_KEY = process.env.BREVO_API_KEY || "";
 const SENDER_EMAIL =
-  process.env.BREVO_SENDER_EMAIL || "care@namonarayanaghee.store";
+  process.env.BREVO_SENDER_EMAIL || "care@shophyphen.in";
 const SENDER_NAME = process.env.BREVO_SENDER_NAME || "HYPHEN Care";
 export const SUPPORT_EMAIL =
   process.env.BREVO_SUPPORT_EMAIL || "care@letshyphen.com";
