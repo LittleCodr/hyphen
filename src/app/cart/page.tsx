@@ -12,32 +12,42 @@ export default function CartPage() {
 
   return (
     <div className="container-editorial py-12 lg:py-16">
-      <h1 className="font-display text-[var(--text-h1)] font-medium text-[#121212]">
+      <h1 className="font-display text-[var(--text-h1)] font-semibold text-[#121212]">
         Shopping Bag
       </h1>
 
       {items.length === 0 ? (
-        <div className="mt-8 border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-12 text-center">
-          <ShoppingBag className="mx-auto h-10 w-10 text-[var(--color-ink-muted)]" />
-          <p className="mt-4 font-display text-lg font-medium">Your bag is empty</p>
+        <div className="mt-8 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-12 text-center shadow-[var(--shadow-soft)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-bg-lavender)]">
+            <ShoppingBag className="h-6 w-6 text-[#121212]" />
+          </div>
+          <p className="mt-4 font-display text-lg font-semibold">Your bag is empty</p>
           <Link
             href="/shop"
-            className="mt-6 inline-block bg-[#121212] px-7 py-3.5 text-xs font-medium uppercase tracking-wider text-white"
+            className="mt-6 inline-block rounded-full bg-[var(--color-accent-lime)] px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212]"
           >
             Continue Shopping
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)] lg:col-span-8">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8">
             {items.map((item) => (
-              <div key={item.variantId} className="flex items-center gap-5 py-5">
+              <div
+                key={item.variantId}
+                className="flex items-center gap-5 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-4 shadow-[var(--shadow-soft)]"
+              >
                 <Link
                   href={`/products/${item.slug}`}
-                  className="relative flex h-24 w-20 shrink-0 items-center justify-center bg-[var(--color-bg-secondary)]"
+                  className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-bg-well)]"
                 >
                   {item.imageUrl ? (
-                    <Image src={assetPath(item.imageUrl)} alt={item.name} fill className="object-contain p-2" />
+                    <Image
+                      src={assetPath(item.imageUrl)}
+                      alt={item.name}
+                      fill
+                      className="object-cover"
+                    />
                   ) : (
                     <span className="text-[10px] font-semibold uppercase text-[var(--color-ink-muted)]">
                       {item.size}
@@ -45,12 +55,15 @@ export default function CartPage() {
                   )}
                 </Link>
                 <div className="flex-1">
-                  <Link href={`/products/${item.slug}`} className="font-medium text-[#121212] hover:underline">
+                  <Link
+                    href={`/products/${item.slug}`}
+                    className="font-semibold text-[#121212] hover:text-[var(--color-accent-cobalt)]"
+                  >
                     {item.name}
                   </Link>
                   <p className="text-xs text-[var(--color-ink-muted)]">{item.variantName}</p>
                   <div className="mt-3 flex items-center gap-4">
-                    <div className="inline-flex items-center border border-[var(--color-border-strong)]">
+                    <div className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-well)]">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
@@ -59,7 +72,9 @@ export default function CartPage() {
                       >
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="px-3 text-xs font-medium tabular-nums">{item.quantity}</span>
+                      <span className="px-3 text-xs font-semibold tabular-nums">
+                        {item.quantity}
+                      </span>
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
@@ -72,22 +87,22 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.variantId)}
-                      className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-muted)] hover:text-red-600"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-muted)] hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Remove
                     </button>
                   </div>
                 </div>
-                <p className="font-semibold tabular-nums">
+                <p className="font-bold tabular-nums">
                   {formatINR(item.unitPricePaise * item.quantity)}
                 </p>
               </div>
             ))}
           </div>
 
-          <aside className="h-fit border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-6 lg:col-span-4">
-            <h2 className="font-display text-base font-medium">Order Summary</h2>
-            <div className="mt-4 space-y-2 text-sm">
+          <aside className="h-fit rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] lg:col-span-4">
+            <h2 className="font-display text-base font-semibold">Order Summary</h2>
+            <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatINR(totals.subtotalPaise)}</span>
@@ -104,14 +119,14 @@ export default function CartPage() {
                   {totals.shippingPaise === 0 ? "FREE" : formatINR(totals.shippingPaise)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[var(--color-border-subtle)] pt-3 text-base font-semibold">
+              <div className="flex justify-between border-t border-[var(--color-border-subtle)] pt-3 text-base font-bold">
                 <span>Total</span>
                 <span className="tabular-nums">{formatINR(totals.totalPaise)}</span>
               </div>
             </div>
             <Link
               href="/checkout"
-              className="mt-6 flex w-full items-center justify-center bg-[#121212] py-3.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#2a2a2a]"
+              className="mt-6 flex w-full items-center justify-center rounded-full bg-[var(--color-accent-lime)] py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
             >
               Proceed to Checkout
             </Link>

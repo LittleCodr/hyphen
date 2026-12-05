@@ -61,30 +61,40 @@ export default function AccountPage() {
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           <Link
             href="/orders"
-            className="border border-[var(--color-border-subtle)] bg-white p-6 hover:border-[#121212]"
+            className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] hover:border-[#121212]"
           >
-            <h2 className="font-display text-base font-medium">Order History & Tracking</h2>
+            <h2 className="font-display text-base font-semibold">Order History &amp; Tracking</h2>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
               View recent orders, payment status, and GST invoice breakdown.
             </p>
           </Link>
           <Link
-            href="/shop"
-            className="border border-[var(--color-border-subtle)] bg-white p-6 hover:border-[#121212]"
+            href="/wishlist"
+            className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] hover:border-[#121212]"
           >
-            <h2 className="font-display text-base font-medium">Explore Catalogue</h2>
+            <h2 className="font-display text-base font-semibold">Saved Wishlist</h2>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              Shop serums, sunscreens, and barrier care formulas.
+              Revisit saved HYPHEN serums, lip balms, and sunscreens.
             </p>
           </Link>
-          {user.isAdmin && (
+          {user.isAdmin ? (
             <Link
               href="/admin"
-              className="border border-[#121212] bg-[var(--color-bg-clinical)] p-6"
+              className="rounded-3xl border border-[#121212] bg-[var(--color-bg-clinical)] p-6 shadow-[var(--shadow-soft)]"
             >
-              <h2 className="font-display text-base font-medium">Admin Console</h2>
+              <h2 className="font-display text-base font-semibold">Admin Console</h2>
               <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
                 Manage products, inventory, orders, and Merchant Center diagnostics.
+              </p>
+            </Link>
+          ) : (
+            <Link
+              href="/shop"
+              className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] hover:border-[#121212]"
+            >
+              <h2 className="font-display text-base font-semibold">Explore Catalogue</h2>
+              <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
+                Shop all 68 verified HYPHEN formulas.
               </p>
             </Link>
           )}
@@ -95,8 +105,8 @@ export default function AccountPage() {
 
   return (
     <div className="container-editorial py-14">
-      <div className="mx-auto max-w-md border border-[var(--color-border-subtle)] bg-white p-8">
-        <h1 className="font-display text-2xl font-medium">
+      <div className="mx-auto max-w-md rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)]">
+        <h1 className="font-display text-2xl font-semibold">
           {mode === "signin" ? "Sign In" : "Create Account"}
         </h1>
         {!firebaseReady && (
@@ -148,7 +158,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-[#121212] py-3.5 text-xs font-medium uppercase tracking-wider text-white"
+            className="w-full rounded-full bg-[var(--color-accent-lime)] py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
           >
             {mode === "signin" ? "Sign In" : "Create Account"}
           </button>

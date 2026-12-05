@@ -272,7 +272,7 @@ export default function CheckoutPage() {
             type="submit"
             disabled={processing}
             data-testid="place-order-btn"
-            className="w-full bg-[#121212] py-4 text-xs font-medium uppercase tracking-[0.16em] text-white hover:bg-[#2a2a2a] disabled:opacity-50"
+            className="w-full rounded-full bg-[var(--color-accent-lime)] py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#121212] hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
           >
             {processing
               ? "Verifying & Creating Order..."
@@ -285,7 +285,7 @@ export default function CheckoutPage() {
           </p>
         </form>
 
-        <aside className="h-fit border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-6 lg:col-span-5">
+        <aside className="h-fit rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] lg:col-span-5">
           <h2 className="font-display text-base font-medium">
             Order Summary ({items.reduce((s, i) => s + i.quantity, 0)} items)
           </h2>

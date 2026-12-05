@@ -29,11 +29,11 @@ export default function OrdersPage() {
       {loading ? (
         <p className="mt-8 text-sm text-[var(--color-ink-muted)]">Loading orders...</p>
       ) : orders.length === 0 ? (
-        <div className="mt-8 border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-10 text-center">
-          <p className="font-display text-lg font-medium">No orders placed yet</p>
+        <div className="mt-8 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-10 text-center shadow-[var(--shadow-soft)]">
+          <p className="font-display text-lg font-semibold">No orders placed yet</p>
           <Link
             href="/shop"
-            className="mt-5 inline-block bg-[#121212] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white"
+            className="mt-5 inline-block rounded-full bg-[var(--color-accent-lime)] px-7 py-3 text-xs font-bold uppercase tracking-wider text-[#121212]"
           >
             Start Shopping
           </Link>
@@ -44,7 +44,7 @@ export default function OrdersPage() {
             <Link
               key={ord.id}
               href={`/orders/${ord.id}`}
-              className="flex flex-wrap items-center justify-between gap-4 border border-[var(--color-border-subtle)] bg-white p-6 hover:border-[#121212]"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] hover:border-[#121212]"
             >
               <div>
                 <p className="font-display text-base font-medium">{ord.orderNumber}</p>

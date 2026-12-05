@@ -59,24 +59,29 @@ export default async function CollectionPage({
         }}
       />
 
-      <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-clinical)] py-12 lg:py-16">
-        <div className="container-editorial">
-          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-ink-muted)]">
-            <Link href="/" className="hover:underline">Home</Link> /{" "}
-            <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
-            <span className="text-[#121212]">{collection.name}</span>
-          </nav>
-          <h1 className="mt-4 font-display text-[var(--text-h1)] font-medium text-[#121212]">
-            {collection.name}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-secondary)]">
-            {collection.description}
-          </p>
+      <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#EEF4FF] via-[#FFFDF8] to-[#FCE7F3]/50 py-12 lg:py-16">
+        <div className="container-editorial flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-ink-muted)]">
+              <Link href="/" className="hover:underline">Home</Link> /{" "}
+              <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
+              <span className="font-medium text-[#121212]">{collection.name}</span>
+            </nav>
+            <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
+              {collection.name}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-secondary)]">
+              {collection.description}
+            </p>
+          </div>
+          <span className="rounded-full bg-[var(--color-accent-lime)] px-4 py-1.5 text-xs font-semibold text-[#121212]">
+            {products.length} {products.length === 1 ? "Formula" : "Formulas"}
+          </span>
         </div>
       </section>
 
       <section className="container-editorial py-12 lg:py-16">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

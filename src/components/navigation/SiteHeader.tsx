@@ -3,15 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Menu, Search, ShoppingBag, User, X, ChevronDown, ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  X,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { useWishlist } from "@/context/WishlistContext";
+import { VERIFIED_PRODUCTS } from "@/data/verified-catalogue.generated";
+import { getGsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
+import { formatINR } from "@/lib/pricing/calculator";
 import { assetPath } from "@/lib/utils/paths";
 
 const MEGA_MENU_DATA = {
   shop: {
-    label: "Shop All",
     columns: [
       {
         heading: "By Category",
@@ -26,33 +39,30 @@ const MEGA_MENU_DATA = {
         ],
       },
       {
-        heading: "Featured Collections",
+        heading: "Curated Collections",
         links: [
           { label: "Bestsellers", href: "/collections/bestsellers" },
           { label: "New Launches", href: "/collections/new-launch" },
           { label: "Glow & Pigmentation", href: "/collections/glow-range" },
-          { label: "Barrier & Hydration", href: "/collections/hydrating-range" },
-        ],
-      },
-      {
-        heading: "Curated Routines",
-        links: [
-          { label: "AM Glow & Protect", href: "/routines/am-glow-essentials" },
-          { label: "PM Cellular Reset", href: "/routines/pm-barrier-reset" },
+          { label: "Hydration Essentials", href: "/collections/hydrating-range" },
         ],
       },
     ],
+    featuredSlugs: [
+      "barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml",
+      "10-vitamin-c-serum-with-1-vitamin-e-ferulic-acid-clinically-tested",
+    ],
   },
   concerns: {
-    label: "Concerns",
     columns: [
       {
         heading: "Skin Concerns",
         links: [
           { label: "Dark Spots & Pigmentation", href: "/concerns/dark-spots-pigmentation" },
-          { label: "Dry & Compromised Barrier", href: "/concerns/dry-to-very-dry-skin" },
+          { label: "Dry to Very Dry Skin", href: "/concerns/dry-to-very-dry-skin" },
           { label: "Oily & Acne-Prone Skin", href: "/concerns/oily-acne-prone-skin" },
           { label: "Aging & Skin Support", href: "/concerns/aging-skin-support" },
+          { label: "Sensitive Skin", href: "/concerns/sensitive-skin" },
         ],
       },
       {
@@ -61,10 +71,14 @@ const MEGA_MENU_DATA = {
           { label: "Vitamin C + Ferulic", href: "/ingredients/vitamin-c" },
           { label: "Ceramide-Peptide", href: "/ingredients/ceramides" },
           { label: "Tranexamic & Kojic", href: "/ingredients/tranexamic-acid" },
-          { label: "0.1% Retinaldehyde", href: "/ingredients/retinal" },
+          { label: "Encapsulated Retinal", href: "/ingredients/retinal" },
           { label: "Fermented Rice Water", href: "/ingredients/fermented-rice-water" },
         ],
       },
+    ],
+    featuredSlugs: [
+      "dual-phasic-advance-de-pigmentation-serum-30ml",
+      "0-1-retinal-reset-serum-pro-advanced",
     ],
   },
 };
@@ -73,12 +87,17 @@ export function SiteHeader() {
   const router = useRouter();
   const { itemCount, openCart } = useCart();
   const { user } = useAuth();
+  const { productIds: wishlistIds } = useWishlist();
+
   const [activeMenu, setActiveMenu] = useState<"shop" | "concerns" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const megaMenuRef = useRef<HTMLDivElement>(null);
+  const searchBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -101,8 +120,35 @@ export function SiteHeader() {
   useEffect(() => {
     if (searchOpen) {
       setTimeout(() => searchInputRef.current?.focus(), 60);
+      if (!prefersReducedMotion() && searchBarRef.current) {
+        const { gsap } = getGsap();
+        gsap.fromTo(
+          searchBarRef.current,
+          { opacity: 0, y: -8 },
+          { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+        );
+      }
     }
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (activeMenu && !prefersReducedMotion() && megaMenuRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        megaMenuRef.current,
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }
+      );
+    }
+  }, [activeMenu]);
+
+  const searchSuggestions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return VERIFIED_PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
+    return VERIFIED_PRODUCTS.filter((p) =>
+      `${p.name} ${p.subtitle} ${p.productType}`.toLowerCase().includes(q)
+    ).slice(0, 5);
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,8 +159,8 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--color-border-subtle)] bg-white/95 backdrop-blur-md transition-shadow ${
-        scrolled ? "shadow-sm" : ""
+      className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--color-border-subtle)] bg-[#FFFDF8]/95 backdrop-blur-md transition-shadow ${
+        scrolled ? "shadow-[var(--shadow-soft)]" : ""
       }`}
       onMouseLeave={() => setActiveMenu(null)}
     >
@@ -124,7 +170,7 @@ export function SiteHeader() {
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-11 w-11 items-center justify-center md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-white md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -142,13 +188,17 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <button
             type="button"
             onMouseEnter={() => setActiveMenu("shop")}
             onClick={() => setActiveMenu((m) => (m === "shop" ? null : "shop"))}
             aria-expanded={activeMenu === "shop"}
-            className="inline-flex items-center gap-1 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[var(--color-accent-slate-dark)]"
+            className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+              activeMenu === "shop"
+                ? "bg-[#121212] text-white"
+                : "text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+            }`}
           >
             Shop <ChevronDown className="h-3.5 w-3.5" />
           </button>
@@ -156,7 +206,7 @@ export function SiteHeader() {
           <Link
             href="/collections/bestsellers"
             onMouseEnter={() => setActiveMenu(null)}
-            className="py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[var(--color-accent-slate-dark)]"
+            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Bestsellers
           </Link>
@@ -164,17 +214,23 @@ export function SiteHeader() {
           <button
             type="button"
             onMouseEnter={() => setActiveMenu("concerns")}
-            onClick={() => setActiveMenu((m) => (m === "concerns" ? null : "concerns"))}
+            onClick={() =>
+              setActiveMenu((m) => (m === "concerns" ? null : "concerns"))
+            }
             aria-expanded={activeMenu === "concerns"}
-            className="inline-flex items-center gap-1 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[var(--color-accent-slate-dark)]"
+            className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+              activeMenu === "concerns"
+                ? "bg-[#121212] text-white"
+                : "text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+            }`}
           >
-            Concerns & Actives <ChevronDown className="h-3.5 w-3.5" />
+            Concerns &amp; Actives <ChevronDown className="h-3.5 w-3.5" />
           </button>
 
           <Link
             href="/routines/am-glow-essentials"
             onMouseEnter={() => setActiveMenu(null)}
-            className="py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[var(--color-accent-slate-dark)]"
+            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Routines
           </Link>
@@ -182,29 +238,45 @@ export function SiteHeader() {
           <Link
             href="/editorial"
             onMouseEnter={() => setActiveMenu(null)}
-            className="py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[var(--color-accent-slate-dark)]"
+            className="rounded-full px-4 py-2 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
             Skin School
           </Link>
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setSearchOpen((s) => !s)}
+            onClick={() => {
+              setActiveMenu(null);
+              setSearchOpen((s) => !s);
+            }}
             aria-label="Search products"
-            className="inline-flex h-11 w-11 items-center justify-center text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-[18px] w-[18px]" />
           </button>
 
           <Link
-            href={user ? "/account" : "/account"}
-            aria-label={user ? "Customer account" : "Sign in"}
-            className="inline-flex h-11 w-11 items-center justify-center text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+            href="/wishlist"
+            aria-label={`Wishlist (${wishlistIds.length} saved)`}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            <User className="h-5 w-5" />
+            <Heart className="h-[18px] w-[18px]" />
+            {wishlistIds.length > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-accent-pink)] px-1 text-[10px] font-bold text-[#121212]">
+                {wishlistIds.length}
+              </span>
+            )}
+          </Link>
+
+          <Link
+            href="/account"
+            aria-label={user ? "Customer account" : "Sign in"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+          >
+            <User className="h-[18px] w-[18px]" />
           </Link>
 
           <button
@@ -212,39 +284,83 @@ export function SiteHeader() {
             onClick={openCart}
             aria-label={`Open shopping bag (${itemCount} items)`}
             data-testid="cart-trigger"
-            className="relative inline-flex h-11 items-center gap-1.5 px-2.5 text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+            className="relative inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white px-3 text-[#121212] shadow-xs transition-colors hover:border-[#121212]"
           >
-            <ShoppingBag className="h-5 w-5" />
-            <span className="text-xs font-semibold tabular-nums">{itemCount}</span>
+            <ShoppingBag className="h-4 w-4" />
+            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--color-accent-lime)] px-1.5 text-[11px] font-bold tabular-nums text-[#121212]">
+              {itemCount}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Desktop Mega Menu */}
+      {/* Desktop Mega Menu with Product Previews */}
       {activeMenu && (
-        <div className="hidden border-t border-[var(--color-border-subtle)] bg-white py-8 shadow-lg md:block">
-          <div className="container-editorial grid grid-cols-4 gap-8">
-            {MEGA_MENU_DATA[activeMenu].columns.map((col) => (
-              <div key={col.heading}>
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                  {col.heading}
-                </p>
-                <ul className="space-y-2.5">
-                  {col.links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        onClick={() => setActiveMenu(null)}
-                        className="text-sm text-[#121212] hover:text-[var(--color-accent-slate-dark)] hover:underline"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className="relative overflow-hidden border border-[var(--color-border-subtle)] bg-[var(--color-bg-clinical)]">
+        <div
+          ref={megaMenuRef}
+          className="hidden border-t border-[var(--color-border-subtle)] bg-[#FFFDF8] py-8 shadow-[var(--shadow-elevated)] md:block"
+        >
+          <div className="container-editorial grid grid-cols-12 gap-8">
+            <div className="col-span-5 grid grid-cols-2 gap-8">
+              {MEGA_MENU_DATA[activeMenu].columns.map((col) => (
+                <div key={col.heading}>
+                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
+                    {col.heading}
+                  </p>
+                  <ul className="space-y-2.5">
+                    {col.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setActiveMenu(null)}
+                          className="text-sm font-medium text-[#121212] transition-colors hover:text-[var(--color-accent-cobalt)]"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {/* Product Previews inside Mega Menu */}
+            <div className="col-span-4 grid grid-cols-2 gap-4">
+              {MEGA_MENU_DATA[activeMenu].featuredSlugs.map((slug) => {
+                const prod = VERIFIED_PRODUCTS.find((p) => p.slug === slug);
+                if (!prod) return null;
+                const v = prod.variants[0];
+                return (
+                  <Link
+                    key={prod.id}
+                    href={`/products/${prod.slug}`}
+                    onClick={() => setActiveMenu(null)}
+                    className="group rounded-2xl border border-[var(--color-border-subtle)] bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]"
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[var(--color-bg-well)]">
+                      {prod.image.url && (
+                        <Image
+                          src={assetPath(prod.image.url)}
+                          alt={prod.name}
+                          fill
+                          sizes="180px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+                    <p className="mt-2.5 line-clamp-2 text-xs font-semibold text-[#121212]">
+                      {prod.name}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[var(--color-accent-cobalt)]">
+                      {v ? formatINR(v.pricePaise) : ""}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Campaign Card */}
+            <div className="col-span-3 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)]">
               <div className="relative aspect-[5/4] w-full">
                 <Image
                   src={assetPath("/assets/brand/identity/mega-menu-banner.jpg")}
@@ -253,16 +369,16 @@ export function SiteHeader() {
                   className="object-cover"
                 />
               </div>
-              <div className="bg-white p-4">
+              <div className="p-4">
                 <p className="font-display text-xs font-semibold uppercase tracking-wider text-[#121212]">
                   Science-Backed Actives
                 </p>
                 <Link
                   href="/shop"
                   onClick={() => setActiveMenu(null)}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121212] underline"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#121212] px-4 py-1.5 text-[11px] font-medium text-white hover:bg-[var(--color-accent-cobalt)]"
                 >
-                  Explore all 68 formulas <ArrowRight className="h-3.5 w-3.5" />
+                  Shop All 68 <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </div>
@@ -270,37 +386,80 @@ export function SiteHeader() {
         </div>
       )}
 
-      {/* Search Overlay */}
+      {/* Search Overlay with Live Suggestions */}
       {searchOpen && (
-        <div className="border-t border-[var(--color-border-subtle)] bg-white py-4 shadow-md">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="container-editorial flex items-center gap-3"
-          >
-            <Search className="h-4 w-4 text-[var(--color-ink-muted)]" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search serums, SPF 70, Vitamin C, ceramides, pigmentation..."
-              className="flex-1 bg-transparent py-2 text-sm text-[#121212] placeholder:text-[var(--color-ink-muted)] focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="bg-[#121212] px-5 py-2 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#2a2a2a]"
+        <div
+          ref={searchBarRef}
+          className="border-t border-[var(--color-border-subtle)] bg-[#FFFDF8] py-5 shadow-[var(--shadow-elevated)]"
+        >
+          <div className="container-editorial">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-center gap-3 rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-2"
             >
-              Search
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(false)}
-              aria-label="Close search"
-              className="p-2 text-[var(--color-ink-muted)] hover:text-[#121212]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </form>
+              <Search className="h-4 w-4 text-[var(--color-ink-muted)]" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Vitamin C, SPF 70, Peptide Lip Balm, Retinal, Ceramides..."
+                className="flex-1 bg-transparent py-1.5 text-sm text-[#121212] placeholder:text-[var(--color-ink-muted)] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-full bg-[var(--color-accent-lime)] px-5 py-2 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
+              >
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+                className="rounded-full p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-secondary)] hover:text-[#121212]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </form>
+
+            {searchSuggestions.length > 0 && (
+              <div className="mt-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                  {searchQuery.trim() ? "Matching Formulas" : "Popular Searches"}
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {searchSuggestions.map((prod) => (
+                    <Link
+                      key={prod.id}
+                      href={`/products/${prod.slug}`}
+                      onClick={() => setSearchOpen(false)}
+                      className="flex items-center gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-white p-2.5 hover:border-[#121212]"
+                    >
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--color-bg-well)]">
+                        {prod.image.url && (
+                          <Image
+                            src={assetPath(prod.image.url)}
+                            alt={prod.name}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#121212]">
+                          {prod.name}
+                        </p>
+                        <p className="text-[11px] font-medium text-[var(--color-accent-cobalt)]">
+                          {prod.variants[0] ? formatINR(prod.variants[0].pricePaise) : ""}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -313,19 +472,22 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
         >
           <div
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col overflow-y-auto bg-white p-6 shadow-xl">
+          <div className="relative z-10 flex h-full w-80 max-w-[88vw] flex-col overflow-y-auto bg-[#FFFDF8] p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-4">
-              <span className="font-display text-base font-semibold tracking-[0.2em]">
-                HYPHEN
-              </span>
+              <Image
+                src={assetPath("/assets/brand/logo/wordmark.svg")}
+                alt="HYPHEN"
+                width={110}
+                height={24}
+              />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="p-2"
+                className="rounded-full p-2 hover:bg-[var(--color-bg-secondary)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -333,34 +495,36 @@ export function SiteHeader() {
 
             <div className="mt-6 space-y-6">
               <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)]">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[var(--color-accent-cobalt)]">
                   Shop
                 </p>
                 <ul className="space-y-3 text-sm font-medium">
-                  <li><Link href="/shop" onClick={() => setMobileOpen(false)}>All Products</Link></li>
+                  <li><Link href="/shop" onClick={() => setMobileOpen(false)}>All Products (68)</Link></li>
                   <li><Link href="/collections/bestsellers" onClick={() => setMobileOpen(false)}>Bestsellers</Link></li>
                   <li><Link href="/collections/new-launch" onClick={() => setMobileOpen(false)}>New Launches</Link></li>
-                  <li><Link href="/collections/glow-range" onClick={() => setMobileOpen(false)}>Glow & Pigmentation</Link></li>
-                  <li><Link href="/collections/hydrating-range" onClick={() => setMobileOpen(false)}>Barrier & Hydration</Link></li>
+                  <li><Link href="/collections/glow-range" onClick={() => setMobileOpen(false)}>Glow &amp; Pigmentation</Link></li>
+                  <li><Link href="/collections/hydrating-range" onClick={() => setMobileOpen(false)}>Hydration Essentials</Link></li>
                 </ul>
               </div>
 
               <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)]">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[var(--color-accent-cobalt)]">
                   Discover
                 </p>
                 <ul className="space-y-3 text-sm font-medium">
                   <li><Link href="/concerns/dark-spots-pigmentation" onClick={() => setMobileOpen(false)}>Shop by Concern</Link></li>
                   <li><Link href="/ingredients/vitamin-c" onClick={() => setMobileOpen(false)}>Key Ingredients</Link></li>
-                  <li><Link href="/routines/am-glow-essentials" onClick={() => setMobileOpen(false)}>AM & PM Routines</Link></li>
+                  <li><Link href="/routines/am-glow-essentials" onClick={() => setMobileOpen(false)}>AM &amp; PM Routines</Link></li>
                   <li><Link href="/editorial" onClick={() => setMobileOpen(false)}>Skin School</Link></li>
                 </ul>
               </div>
 
               <div className="border-t border-[var(--color-border-subtle)] pt-4">
-                <ul className="space-y-3 text-sm">
+                <ul className="space-y-3 text-sm font-medium">
+                  <li><Link href="/wishlist" onClick={() => setMobileOpen(false)}>Wishlist ({wishlistIds.length})</Link></li>
                   <li><Link href="/account" onClick={() => setMobileOpen(false)}>My Account</Link></li>
                   <li><Link href="/orders" onClick={() => setMobileOpen(false)}>Track Orders</Link></li>
+                  <li><Link href="/about" onClick={() => setMobileOpen(false)}>Our Story</Link></li>
                   <li><Link href="/admin" onClick={() => setMobileOpen(false)}>Admin Console</Link></li>
                 </ul>
               </div>

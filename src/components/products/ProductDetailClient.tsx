@@ -3,24 +3,32 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
   MapPin,
   Minus,
   Plus,
   ShieldCheck,
   Star,
   Truck,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ProductBottle3D } from "@/components/three/ProductBottle3D";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
 import { trackEvent } from "@/lib/analytics/events";
+import { getGsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { formatINR } from "@/lib/pricing/calculator";
 import { assetPath } from "@/lib/utils/paths";
 import type { Product, Review } from "@/types/commerce";
@@ -36,6 +44,7 @@ export function ProductDetailClient({
 }) {
   const router = useRouter();
   const { addItem } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const { toast } = useToast();
 
   const [selectedVariantId, setSelectedVariantId] = useState(
@@ -44,14 +53,15 @@ export function ProductDetailClient({
   const [quantity, setQuantity] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [show3D, setShow3D] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
   const [openAccordion, setOpenAccordion] = useState<string>("actives");
+  const mainImageRef = useRef<HTMLDivElement>(null);
 
-  // Pincode serviceability state
   const [pincode, setPincode] = useState("");
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
   const [checkingPin, setCheckingPin] = useState(false);
 
-  // Reviews & submission
   const reviews = initialReviews;
   const [revName, setRevName] = useState("");
   const [revTitle, setRevTitle] = useState("");
@@ -59,7 +69,6 @@ export function ProductDetailClient({
   const [revRating, setRevRating] = useState(5);
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  // Recently viewed
   const [recentlyViewed, setRecentlyViewed] = useState<
     Array<{ slug: string; name: string; imageUrl: string; pricePaise: number }>
   >([]);
@@ -99,6 +108,17 @@ export function ProductDetailClient({
     }
   }, [product, selectedVariant]);
 
+  useEffect(() => {
+    if (!prefersReducedMotion() && mainImageRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        mainImageRef.current,
+        { opacity: 0.65, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }
+      );
+    }
+  }, [activeImageIdx, show3D]);
+
   if (!selectedVariant) return null;
 
   const availableStock = selectedVariant.stockOnHand - selectedVariant.stockReserved;
@@ -106,6 +126,14 @@ export function ProductDetailClient({
   const hasDiscount =
     selectedVariant.compareAtPricePaise &&
     selectedVariant.compareAtPricePaise > selectedVariant.pricePaise;
+  const discountPercent = hasDiscount
+    ? Math.round(
+        ((selectedVariant.compareAtPricePaise! - selectedVariant.pricePaise) /
+          selectedVariant.compareAtPricePaise!) *
+          100
+      )
+    : 0;
+  const saved = isWishlisted(product.id);
 
   const gallery =
     product.gallery.length > 0 ? product.gallery : [product.image];
@@ -175,53 +203,62 @@ export function ProductDetailClient({
       title: "Key Actives & Formulation",
       content: (
         <div className="space-y-3">
-          {product.keyActives.map((act) => (
-            <div key={act.name} className="flex justify-between gap-4 border-b border-[var(--color-border-subtle)] pb-2 text-sm">
-              <div>
-                <p className="font-semibold text-[#121212]">{act.name}</p>
-                <p className="text-xs text-[var(--color-ink-secondary)]">{act.role}</p>
-              </div>
-              {act.percentage && (
-                <span className="shrink-0 font-mono text-xs font-semibold text-[#121212]">
-                  {act.percentage}
+          {product.keyActives.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {product.keyActives.map((act) => (
+                <span
+                  key={act.name}
+                  className="rounded-full bg-[var(--color-bg-lavender)] px-3.5 py-1 text-xs font-semibold text-[#121212]"
+                >
+                  {act.name}
                 </span>
-              )}
+              ))}
             </div>
-          ))}
-          <p className="pt-2 text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          )}
+          <p className="text-sm leading-relaxed text-[var(--color-ink-secondary)]">
             {product.description}
           </p>
         </div>
       ),
     },
-    {
-      id: "usage",
-      title: "How to Use & Warnings",
-      content: (
-        <div className="space-y-4 text-sm">
-          <ol className="list-decimal space-y-1.5 pl-5 text-[#121212]">
-            {product.usageInstructions.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-          {product.warnings.length > 0 && (
-            <div className="bg-[var(--color-bg-warm)] p-3 text-xs text-[var(--color-ink-secondary)]">
-              <strong className="uppercase tracking-wider text-[#121212]">Caution: </strong>
-              {product.warnings.join(" ")}
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      id: "inci",
-      title: "Full Ingredient List (INCI)",
-      content: (
-        <p className="text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-          {product.fullIngredients}
-        </p>
-      ),
-    },
+    ...(product.usageInstructions.length > 0 || product.warnings.length > 0
+      ? [
+          {
+            id: "usage",
+            title: "How to Use & Safety",
+            content: (
+              <div className="space-y-4 text-sm">
+                <ol className="list-decimal space-y-1.5 pl-5 text-[#121212]">
+                  {product.usageInstructions.map((step, i) => (
+                    <li key={i}>{step}</li>
+                  ))}
+                </ol>
+                {product.warnings.length > 0 && (
+                  <div className="rounded-xl bg-[var(--color-bg-warm)] p-3 text-xs text-[var(--color-ink-secondary)]">
+                    <strong className="uppercase tracking-wider text-[#121212]">
+                      Caution:{" "}
+                    </strong>
+                    {product.warnings.join(" ")}
+                  </div>
+                )}
+              </div>
+            ),
+          },
+        ]
+      : []),
+    ...(product.fullIngredients
+      ? [
+          {
+            id: "inci",
+            title: "Disclosed Ingredients",
+            content: (
+              <p className="text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                {product.fullIngredients}
+              </p>
+            ),
+          },
+        ]
+      : []),
     ...(product.faqs.length > 0
       ? [
           {
@@ -246,62 +283,125 @@ export function ProductDetailClient({
     <div className="pb-24 lg:pb-16">
       {/* Breadcrumbs */}
       <div className="border-b border-[var(--color-border-subtle)] bg-white py-3">
-        <nav aria-label="Breadcrumb" className="container-editorial text-xs text-[var(--color-ink-muted)]">
+        <nav
+          aria-label="Breadcrumb"
+          className="container-editorial text-xs text-[var(--color-ink-muted)]"
+        >
           <Link href="/" className="hover:underline">Home</Link> /{" "}
           <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
-          <span className="text-[#121212]">{product.name}</span>
+          <span className="font-medium text-[#121212]">{product.name}</span>
         </nav>
       </div>
 
       {/* Main 2-column Composition */}
       <section className="container-editorial pt-8 lg:pt-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Gallery & 3D */}
+          {/* Left: Gallery with Zoom & 3D */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/5] w-full overflow-hidden border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)]">
+            <div
+              ref={mainImageRef}
+              onMouseMove={(e) => {
+                if (!zoomed) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                setZoomOrigin(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
+              }}
+              onMouseLeave={() => setZoomed(false)}
+              className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] shadow-[var(--shadow-soft)]"
+            >
               {show3D ? (
                 <ProductBottle3D
                   modelType={product.threeDModelType}
                   accentHex={product.threeDAccentHex}
-                  fallbackImageUrl={product.image.url}
+                  fallbackImageUrl={assetPath(product.image.url)}
                   fallbackAlt={product.image.alt}
                 />
               ) : (
-                <ProductVisualFrame
-                  imageUrl={gallery[activeImageIdx]?.url ?? product.image.url}
-                  alt={gallery[activeImageIdx]?.alt ?? product.image.alt}
-                  productName={product.name}
-                  categoryName={product.subtitle}
-                  sku={selectedVariant.sku}
-                  size={selectedVariant.size}
-                  priority
-                />
+                <div
+                  className="h-full w-full transition-transform duration-200"
+                  style={{
+                    transform: zoomed ? "scale(1.65)" : "scale(1)",
+                    transformOrigin: zoomOrigin,
+                  }}
+                >
+                  <ProductVisualFrame
+                    imageUrl={gallery[activeImageIdx]?.url ?? product.image.url}
+                    alt={gallery[activeImageIdx]?.alt ?? product.image.alt}
+                    productName={product.name}
+                    categoryName={product.subtitle}
+                    sku={selectedVariant.sku}
+                    size={selectedVariant.size}
+                    priority
+                  />
+                </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => setShow3D((s) => !s)}
-                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 border border-[#121212]/20 bg-white/95 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#121212] shadow-sm hover:bg-[#121212] hover:text-white"
-              >
-                <Box className="h-3.5 w-3.5" />
-                {show3D ? "View 2D Photo" : "View 3D Model"}
-              </button>
+              {/* Controls Overlay */}
+              <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+                {!show3D && (
+                  <button
+                    type="button"
+                    onClick={() => setZoomed((z) => !z)}
+                    aria-label={zoomed ? "Zoom out" : "Zoom in"}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                  >
+                    {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
+                    {zoomed ? "Reset" : "Zoom"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoomed(false);
+                    setShow3D((s) => !s);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                >
+                  <Box className="h-3.5 w-3.5" />
+                  {show3D ? "2D Photo" : "3D View"}
+                </button>
+              </div>
+
+              {gallery.length > 1 && !show3D && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIdx((i) => (i - 1 + gallery.length) % gallery.length)
+                    }
+                    aria-label="Previous product image"
+                    className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIdx((i) => (i + 1) % gallery.length)}
+                    aria-label="Next product image"
+                    className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
             </div>
 
             {gallery.length > 1 && (
-              <div className="mt-3 flex gap-3 overflow-x-auto">
+              <div className="mt-3.5 flex gap-3 overflow-x-auto pb-1">
                 {gallery.map((media, idx) => (
                   <button
                     key={media.url + idx}
                     type="button"
                     onClick={() => {
                       setShow3D(false);
+                      setZoomed(false);
                       setActiveImageIdx(idx);
                     }}
-                    className={`relative h-20 w-20 shrink-0 border bg-[var(--color-bg-secondary)] ${
+                    className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--color-bg-well)] transition-all ${
                       !show3D && activeImageIdx === idx
-                        ? "border-[#121212]"
-                        : "border-[var(--color-border-subtle)]"
+                        ? "border-[#121212] shadow-xs"
+                        : "border-transparent opacity-75 hover:opacity-100"
                     }`}
                   >
                     <Image
@@ -318,16 +418,30 @@ export function ProductDetailClient({
 
           {/* Right: Purchase Panel */}
           <div className="lg:col-span-6">
-            <div className="lg:sticky lg:top-24">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-slate-dark)]">
-                {product.productType} • {product.subtitle}
-              </p>
+            <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8 lg:sticky lg:top-24">
+              <div className="flex items-start justify-between gap-4">
+                <span className="inline-block rounded-full bg-[var(--color-bg-clinical)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent-cobalt)]">
+                  {product.productType || product.subtitle}
+                </span>
 
-              <h1 className="mt-2 font-display text-[var(--text-h1)] font-medium leading-tight text-[#121212]">
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product.id, product.name)}
+                  aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] transition-colors hover:border-[#121212]"
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      saved ? "fill-[#e11d48] text-[#e11d48]" : "text-[#121212]"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold leading-tight text-[#121212]">
                 {product.name}
               </h1>
 
-              {/* Rating */}
               {product.reviewCount > 0 && (
                 <a
                   href="#reviews"
@@ -352,14 +466,19 @@ export function ProductDetailClient({
               )}
 
               {/* Price */}
-              <div className="mt-5 flex items-baseline gap-3">
-                <span className="text-2xl font-semibold tabular-nums text-[#121212]">
+              <div className="mt-5 flex flex-wrap items-baseline gap-3">
+                <span className="text-2xl font-bold tabular-nums text-[#121212]">
                   {formatINR(selectedVariant.pricePaise)}
                 </span>
                 {hasDiscount && (
-                  <span className="text-base text-[var(--color-ink-muted)] line-through tabular-nums">
-                    {formatINR(selectedVariant.compareAtPricePaise!)}
-                  </span>
+                  <>
+                    <span className="text-base text-[var(--color-ink-muted)] line-through tabular-nums">
+                      {formatINR(selectedVariant.compareAtPricePaise!)}
+                    </span>
+                    <span className="rounded-full bg-[var(--color-bg-pink)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-status-error)]">
+                      {discountPercent}% OFF
+                    </span>
+                  </>
                 )}
                 <span className="text-xs text-[var(--color-ink-muted)]">
                   (Incl. of all taxes)
@@ -371,19 +490,21 @@ export function ProductDetailClient({
               </p>
 
               {/* Benefits */}
-              <ul className="mt-4 space-y-1.5">
-                {product.benefits.map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-xs text-[#121212]">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--color-status-success)]" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
+              {product.benefits.length > 0 && (
+                <ul className="mt-4 space-y-1.5">
+                  {product.benefits.map((b) => (
+                    <li key={b} className="flex items-center gap-2 text-xs text-[#121212]">
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[var(--color-status-success)]" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {/* Variant Selector */}
               <div className="mt-6">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#121212]">
-                  Select Variant:{" "}
+                  Pack Size / Variant:{" "}
                   <span className="font-normal text-[var(--color-ink-secondary)]">
                     {selectedVariant.name}
                   </span>
@@ -396,7 +517,7 @@ export function ProductDetailClient({
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVariantId(v.id)}
-                        className={`inline-flex items-center gap-2 border px-4 py-2.5 text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                           active
                             ? "border-[#121212] bg-[#121212] text-white"
                             : "border-[var(--color-border-strong)] bg-white text-[#121212] hover:border-[#121212]"
@@ -416,37 +537,37 @@ export function ProductDetailClient({
               </div>
 
               {/* Availability */}
-              <p className="mt-4 text-xs font-medium">
+              <div className="mt-4">
                 {inStock ? (
-                  <span className="text-[var(--color-status-success)]">
-                    In Stock ({availableStock} units ready to dispatch)
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3 py-1 text-xs font-semibold text-[var(--color-status-success)]">
+                    <Check className="h-3.5 w-3.5" /> In Stock ({availableStock} ready to dispatch)
                   </span>
                 ) : (
-                  <span className="text-[var(--color-status-error)]">
+                  <span className="inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-[var(--color-status-error)]">
                     Currently Out of Stock
                   </span>
                 )}
-              </p>
+              </div>
 
               {/* Quantity & CTAs */}
-              <div className="mt-5 flex flex-wrap items-stretch gap-3">
-                <div className="inline-flex items-center border border-[var(--color-border-strong)]">
+              <div className="mt-6 flex flex-wrap items-stretch gap-3">
+                <div className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-well)] px-1">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="px-3.5 py-3 hover:bg-[var(--color-bg-secondary)]"
+                    className="p-3 text-[#121212]"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums">
+                  <span className="min-w-[2.25rem] text-center text-sm font-semibold tabular-nums">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(10, q + 1))}
                     aria-label="Increase quantity"
-                    className="px-3.5 py-3 hover:bg-[var(--color-bg-secondary)]"
+                    className="p-3 text-[#121212]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -457,7 +578,7 @@ export function ProductDetailClient({
                   disabled={!inStock}
                   onClick={handleAddToCart}
                   data-testid="pdp-add-to-cart"
-                  className="flex-1 bg-[#121212] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:bg-black/30"
+                  className="flex-1 rounded-full bg-[var(--color-accent-lime)] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:cursor-not-allowed disabled:bg-black/20"
                 >
                   {inStock ? "Add to Bag" : "Out of Stock"}
                 </button>
@@ -466,7 +587,7 @@ export function ProductDetailClient({
                   type="button"
                   disabled={!inStock}
                   onClick={handleBuyNow}
-                  className="border border-[#121212] bg-white px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#121212] hover:bg-[var(--color-bg-secondary)] disabled:opacity-40"
+                  className="rounded-full bg-[#121212] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[var(--color-accent-cobalt)] disabled:opacity-40"
                 >
                   Buy Now
                 </button>
@@ -475,15 +596,15 @@ export function ProductDetailClient({
               {/* Pincode Check */}
               <form
                 onSubmit={handleCheckPincode}
-                className="mt-6 border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-4"
+                className="mt-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-4"
               >
                 <label
                   htmlFor="pincode-input"
-                  className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121212]"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#121212]"
                 >
-                  <MapPin className="h-3.5 w-3.5" /> Check Delivery Serviceability
+                  <MapPin className="h-3.5 w-3.5 text-[var(--color-accent-cobalt)]" /> Check Delivery Serviceability
                 </label>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2.5 flex gap-2">
                   <input
                     id="pincode-input"
                     type="text"
@@ -492,12 +613,12 @@ export function ProductDetailClient({
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="Enter 6-digit PIN code"
-                    className="flex-1 border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs focus:outline-none"
+                    className="flex-1 rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-2 text-xs focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={checkingPin}
-                    className="bg-[#121212] px-4 py-2 text-xs font-medium uppercase tracking-wider text-white"
+                    className="rounded-full bg-[#121212] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-accent-cobalt)]"
                   >
                     Check
                   </button>
@@ -511,36 +632,39 @@ export function ProductDetailClient({
 
               {/* Trust Strip */}
               <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-[var(--color-ink-secondary)]">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-xl bg-[var(--color-bg-well)] p-3">
                   <Truck className="h-4 w-4 shrink-0 text-[#121212]" />
                   <span>Free shipping above ₹499</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-xl bg-[var(--color-bg-well)] p-3">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-[#121212]" />
-                  <span>100% Authentic & Sealed</span>
+                  <span>100% Vegan &amp; PETA Certified</span>
                 </div>
               </div>
 
               {/* Accordions */}
-              <div className="mt-8 divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
+              <div className="mt-7 space-y-2.5">
                 {accordions.map((acc) => {
                   const isOpen = openAccordion === acc.id;
                   return (
-                    <div key={acc.id}>
+                    <div
+                      key={acc.id}
+                      className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)]"
+                    >
                       <button
                         type="button"
                         onClick={() => setOpenAccordion(isOpen ? "" : acc.id)}
                         aria-expanded={isOpen}
-                        className="flex w-full items-center justify-between py-4 text-left font-display text-sm font-medium text-[#121212]"
+                        className="flex w-full items-center justify-between px-5 py-4 text-left font-display text-sm font-medium text-[#121212]"
                       >
                         {acc.title}
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform ${
+                          className={`h-4 w-4 transition-transform duration-200 ${
                             isOpen ? "rotate-180" : ""
                           }`}
                         />
                       </button>
-                      {isOpen && <div className="pb-5">{acc.content}</div>}
+                      {isOpen && <div className="px-5 pb-5">{acc.content}</div>}
                     </div>
                   );
                 })}
@@ -557,10 +681,10 @@ export function ProductDetailClient({
       >
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-slate-dark)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
               Customer Feedback
             </p>
-            <h2 className="mt-2 font-display text-2xl font-medium text-[#121212]">
+            <h2 className="mt-2 font-display text-2xl font-semibold text-[#121212]">
               Verified Reviews ({reviews.length})
             </h2>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
@@ -569,22 +693,22 @@ export function ProductDetailClient({
 
             <form
               onSubmit={handleReviewSubmit}
-              className="mt-6 space-y-3 border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-5"
+              className="mt-6 space-y-3 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)]"
             >
-              <h3 className="font-display text-sm font-medium">Write a Review</h3>
+              <h3 className="font-display text-sm font-semibold">Write a Review</h3>
               <input
                 type="text"
                 required
                 value={revName}
                 onChange={(e) => setRevName(e.target.value)}
                 placeholder="Your Name"
-                className="w-full border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-well)] px-3.5 py-2.5 text-xs"
               />
               <select
                 value={revRating}
                 onChange={(e) => setRevRating(Number(e.target.value))}
                 aria-label="Rating"
-                className="w-full border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-well)] px-3.5 py-2.5 text-xs"
               >
                 <option value={5}>5 Stars — Excellent</option>
                 <option value={4}>4 Stars — Good</option>
@@ -598,7 +722,7 @@ export function ProductDetailClient({
                 value={revTitle}
                 onChange={(e) => setRevTitle(e.target.value)}
                 placeholder="Review headline"
-                className="w-full border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-well)] px-3.5 py-2.5 text-xs"
               />
               <textarea
                 required
@@ -606,12 +730,12 @@ export function ProductDetailClient({
                 value={revBody}
                 onChange={(e) => setRevBody(e.target.value)}
                 placeholder="Share your experience with texture, absorption, and skin feel..."
-                className="w-full border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-well)] px-3.5 py-2.5 text-xs"
               />
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="w-full bg-[#121212] py-2.5 text-xs font-medium uppercase tracking-wider text-white disabled:opacity-50"
+                className="w-full rounded-full bg-[#121212] py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--color-accent-cobalt)] disabled:opacity-50"
               >
                 {submittingReview ? "Submitting..." : "Submit Review"}
               </button>
@@ -620,22 +744,22 @@ export function ProductDetailClient({
 
           <div className="space-y-4 lg:col-span-7">
             {reviews.length === 0 ? (
-              <p className="text-sm text-[var(--color-ink-muted)]">
-                No published reviews for this formula yet.
-              </p>
+              <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 text-sm text-[var(--color-ink-muted)]">
+                No published reviews for this formula yet. Submit a genuine review after trying it.
+              </div>
             ) : (
               reviews.map((rev) => (
                 <article
                   key={rev.id}
-                  className="border border-[var(--color-border-subtle)] bg-white p-5"
+                  className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#121212]">
+                      <span className="text-sm font-semibold text-[#121212]">
                         {rev.authorName}
                       </span>
                       {rev.verifiedPurchase && (
-                        <span className="bg-[var(--color-bg-sage)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-status-success)]">
+                        <span className="rounded-full bg-[var(--color-bg-sage)] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-status-success)]">
                           Verified
                         </span>
                       )}
@@ -654,7 +778,7 @@ export function ProductDetailClient({
                       />
                     ))}
                   </div>
-                  <h4 className="mt-2 font-display text-sm font-medium">{rev.title}</h4>
+                  <h4 className="mt-2 font-display text-sm font-semibold">{rev.title}</h4>
                   <p className="mt-1 text-sm text-[var(--color-ink-secondary)]">
                     {rev.body}
                   </p>
@@ -668,10 +792,10 @@ export function ProductDetailClient({
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="container-editorial mt-16 border-t border-[var(--color-border-subtle)] pt-14">
-          <h2 className="font-display text-2xl font-medium text-[#121212]">
+          <h2 className="font-display text-2xl font-semibold text-[#121212]">
             Pair It With
           </h2>
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {relatedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -682,7 +806,7 @@ export function ProductDetailClient({
       {/* Recently Viewed */}
       {recentlyViewed.length > 0 && (
         <section className="container-editorial mt-14 border-t border-[var(--color-border-subtle)] pt-10">
-          <h2 className="font-display text-lg font-medium text-[#121212]">
+          <h2 className="font-display text-lg font-semibold text-[#121212]">
             Recently Viewed
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -690,15 +814,15 @@ export function ProductDetailClient({
               <Link
                 key={item.slug}
                 href={`/products/${item.slug}`}
-                className="flex items-center gap-3 border border-[var(--color-border-subtle)] p-3 hover:border-[#121212]"
+                className="flex items-center gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-3 hover:border-[#121212]"
               >
-                <div className="relative h-14 w-12 shrink-0 bg-[var(--color-bg-secondary)]">
+                <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--color-bg-well)]">
                   {item.imageUrl ? (
                     <Image
                       src={assetPath(item.imageUrl)}
                       alt={item.name}
                       fill
-                      className="object-contain p-1"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-[9px] font-semibold uppercase text-[var(--color-ink-muted)]">
@@ -707,10 +831,10 @@ export function ProductDetailClient({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-[#121212]">
+                  <p className="truncate text-xs font-semibold text-[#121212]">
                     {item.name}
                   </p>
-                  <p className="text-xs font-semibold tabular-nums text-[var(--color-ink-secondary)]">
+                  <p className="text-xs font-semibold tabular-nums text-[var(--color-accent-cobalt)]">
                     {formatINR(item.pricePaise)}
                   </p>
                 </div>
@@ -721,12 +845,12 @@ export function ProductDetailClient({
       )}
 
       {/* Mobile Sticky Bottom Purchase Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-[var(--color-border-subtle)] bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg lg:hidden">
-        <div>
-          <p className="text-xs font-medium text-[#121212] line-clamp-1">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 rounded-t-2xl border-t border-[var(--color-border-subtle)] bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold text-[#121212]">
             {product.name}
           </p>
-          <p className="text-sm font-semibold tabular-nums">
+          <p className="text-sm font-bold tabular-nums">
             {formatINR(selectedVariant.pricePaise)}
           </p>
         </div>
@@ -734,7 +858,7 @@ export function ProductDetailClient({
           type="button"
           disabled={!inStock}
           onClick={handleAddToCart}
-          className="shrink-0 bg-[#121212] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white disabled:opacity-40"
+          className="shrink-0 rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] disabled:opacity-40"
         >
           {inStock ? "Add to Bag" : "Sold Out"}
         </button>

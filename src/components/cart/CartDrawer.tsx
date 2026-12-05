@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { getGsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { formatINR } from "@/lib/pricing/calculator";
 import { assetPath } from "@/lib/utils/paths";
 
@@ -24,6 +26,18 @@ export function CartDrawer() {
 
   const [codeInput, setCodeInput] = useState("");
   const [applying, setApplying] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (isOpen && !prefersReducedMotion() && drawerRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        drawerRef.current,
+        { x: 40, opacity: 0.7 },
+        { x: 0, opacity: 1, duration: 0.32, ease: "power3.out" }
+      );
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -51,14 +65,17 @@ export function CartDrawer() {
       aria-modal="true"
       aria-label="Shopping bag"
     >
-      <div className="fixed inset-0 bg-black/45" onClick={closeCart} />
+      <div className="fixed inset-0 bg-black/45 backdrop-blur-xs" onClick={closeCart} />
 
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+      <aside
+        ref={drawerRef}
+        className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#FFFDF8] shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-6 py-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] bg-white px-6 py-4">
+          <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-4 w-4" />
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em]">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.1em]">
               Your Bag ({items.reduce((s, i) => s + i.quantity, 0)})
             </h2>
           </div>
@@ -66,22 +83,22 @@ export function CartDrawer() {
             type="button"
             onClick={closeCart}
             aria-label="Close bag"
-            className="p-2 text-[var(--color-ink-muted)] hover:text-[#121212]"
+            className="rounded-full p-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-secondary)] hover:text-[#121212]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Free shipping progress */}
-        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] px-6 py-3">
+        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)] px-6 py-3">
           <p className="text-xs font-medium text-[#121212]">
             {totals.amountToFreeShippingPaise === 0
-              ? "You've unlocked complimentary shipping."
-              : `Add ${formatINR(totals.amountToFreeShippingPaise)} more for complimentary shipping.`}
+              ? "Complimentary shipping unlocked!"
+              : `Add ${formatINR(totals.amountToFreeShippingPaise)} more for free shipping.`}
           </p>
-          <div className="mt-2 h-1.5 w-full overflow-hidden bg-black/10">
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/10">
             <div
-              className="h-full bg-[#121212] transition-all duration-300"
+              className="h-full rounded-full bg-[#121212] transition-all duration-300"
               style={{ width: `${freeShipProgress}%` }}
             />
           </div>
@@ -91,36 +108,41 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <ShoppingBag className="h-10 w-10 text-[var(--color-ink-muted)]" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-bg-lavender)]">
+                <ShoppingBag className="h-7 w-7 text-[#121212]" />
+              </div>
               <p className="mt-4 font-display text-base font-medium">
                 Your bag is empty
               </p>
               <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Explore clinically calibrated serums, sunscreens, and barrier care.
+                Explore serums, sunscreens, lip care, and barrier essentials.
               </p>
               <Link
                 href="/shop"
                 onClick={closeCart}
-                className="mt-6 bg-[#121212] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#2a2a2a]"
+                className="mt-6 rounded-full bg-[var(--color-accent-lime)] px-7 py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
               >
                 Shop Bestsellers
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--color-border-subtle)]">
+            <ul className="space-y-3">
               {items.map((item) => (
-                <li key={item.variantId} className="flex gap-4 py-4">
+                <li
+                  key={item.variantId}
+                  className="flex gap-4 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-3"
+                >
                   <Link
                     href={`/products/${item.slug}`}
                     onClick={closeCart}
-                    className="relative flex h-24 w-20 shrink-0 items-center justify-center bg-[var(--color-bg-secondary)]"
+                    className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-bg-well)]"
                   >
                     {item.imageUrl ? (
                       <Image
                         src={assetPath(item.imageUrl)}
                         alt={item.name}
                         fill
-                        className="object-contain p-2"
+                        className="object-cover"
                       />
                     ) : (
                       <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)]">
@@ -146,30 +168,30 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => removeItem(item.variantId)}
                         aria-label={`Remove ${item.name}`}
-                        className="p-1 text-[var(--color-ink-muted)] hover:text-red-600"
+                        className="h-7 w-7 shrink-0 rounded-full p-1 text-[var(--color-ink-muted)] hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-[var(--color-border-strong)]">
+                      <div className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-well)]">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
                           aria-label="Decrease quantity"
-                          className="px-2.5 py-1 text-xs hover:bg-[var(--color-bg-secondary)]"
+                          className="px-2.5 py-1 text-xs hover:text-[#121212]"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="px-2.5 text-xs font-medium tabular-nums">
+                        <span className="px-2 text-xs font-semibold tabular-nums">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                           aria-label="Increase quantity"
-                          className="px-2.5 py-1 text-xs hover:bg-[var(--color-bg-secondary)]"
+                          className="px-2.5 py-1 text-xs hover:text-[#121212]"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
@@ -189,15 +211,15 @@ export function CartDrawer() {
         {items.length > 0 && (
           <div className="border-t border-[var(--color-border-subtle)] bg-white px-6 py-5">
             {coupon ? (
-              <div className="mb-3 flex items-center justify-between bg-[var(--color-bg-sage)] px-3 py-2 text-xs">
-                <span className="flex items-center gap-1.5 font-medium text-[var(--color-status-success)]">
+              <div className="mb-3 flex items-center justify-between rounded-xl bg-[var(--color-bg-sage)] px-3.5 py-2 text-xs">
+                <span className="flex items-center gap-1.5 font-semibold text-[var(--color-status-success)]">
                   <Tag className="h-3.5 w-3.5" /> {coupon.code} applied (
                   -{formatINR(totals.discountPaise)})
                 </span>
                 <button
                   type="button"
                   onClick={removeCoupon}
-                  className="text-[var(--color-ink-muted)] underline hover:text-[#121212]"
+                  className="font-medium text-[#121212] underline"
                 >
                   Remove
                 </button>
@@ -209,12 +231,12 @@ export function CartDrawer() {
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
                   placeholder="Promo code (e.g. GLOW10)"
-                  className="flex-1 border border-[var(--color-border-strong)] px-3 py-2 text-xs uppercase focus:outline-none"
+                  className="flex-1 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-xs uppercase focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={applying}
-                  className="border border-[#121212] px-4 py-2 text-xs font-medium uppercase tracking-wider hover:bg-[#121212] hover:text-white disabled:opacity-50"
+                  className="rounded-full border border-[#121212] px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-[#121212] hover:text-white disabled:opacity-50"
                 >
                   Apply
                 </button>
@@ -248,22 +270,22 @@ export function CartDrawer() {
                 <span className="tabular-nums">{formatINR(totals.totalPaise)}</span>
               </div>
               <p className="text-[11px] text-[var(--color-ink-muted)]">
-                Inclusive of all taxes (GST). Final total verified at checkout.
+                Inclusive of all taxes (GST). Verified server-side at checkout.
               </p>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
               <Link
                 href="/cart"
                 onClick={closeCart}
-                className="flex items-center justify-center border border-[#121212] py-3 text-xs font-medium uppercase tracking-wider text-[#121212] hover:bg-[var(--color-bg-secondary)]"
+                className="flex items-center justify-center rounded-full border border-[#121212] py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-bg-secondary)]"
               >
                 View Bag
               </Link>
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="flex items-center justify-center bg-[#121212] py-3 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#2a2a2a]"
+                className="flex items-center justify-center rounded-full bg-[var(--color-accent-lime)] py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
               >
                 Checkout
               </Link>

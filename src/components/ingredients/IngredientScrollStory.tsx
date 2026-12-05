@@ -16,15 +16,15 @@ export function IngredientScrollStory({
 
   const scopeRef = useGsapContext(({ gsap }) => {
     gsap.from(".ingredient-card-anim", {
-      y: 28,
+      y: 22,
       opacity: 0,
       duration: MOTION_TIMINGS.standard,
-      stagger: 0.1,
+      stagger: 0.08,
       ease: MOTION_EASINGS.editorialReveal,
       clearProps: "transform,opacity",
       scrollTrigger: {
         trigger: scopeRef.current,
-        start: "top 78%",
+        start: "top 80%",
         once: true,
       },
     });
@@ -35,29 +35,29 @@ export function IngredientScrollStory({
   return (
     <section
       ref={scopeRef}
-      className="border-y border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)] py-16 lg:py-24"
+      className="border-y border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] py-16 lg:py-22"
     >
       <div className="container-editorial">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-slate-dark)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-cobalt)]">
               Ingredient Transparency
             </p>
-            <h2 className="mt-2 font-display text-[var(--text-h1)] font-medium text-[#121212]">
+            <h2 className="mt-2 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
               Know Every Active Inside
             </h2>
           </div>
           <Link
             href="/ingredients/vitamin-c"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121212] underline"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#121212] bg-white px-5 py-2 text-xs font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
           >
-            Explore Ingredient Glossary <ArrowRight className="h-3.5 w-3.5" />
+            Ingredient Glossary <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Interactive Selector List */}
-          <div className="flex flex-col gap-2 lg:col-span-5">
+          <div className="flex flex-col gap-2.5 lg:col-span-5">
             {ingredients.map((ing) => {
               const isSelected = ing.id === active?.id;
               return (
@@ -65,9 +65,9 @@ export function IngredientScrollStory({
                   key={ing.id}
                   type="button"
                   onClick={() => setActiveId(ing.id)}
-                  className={`ingredient-card-anim flex items-center justify-between border p-4 text-left transition-colors ${
+                  className={`ingredient-card-anim flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
                     isSelected
-                      ? "border-[#121212] bg-[#121212] text-white"
+                      ? "border-[#121212] bg-[#121212] text-white shadow-[var(--shadow-soft)]"
                       : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]/40"
                   }`}
                 >
@@ -82,8 +82,10 @@ export function IngredientScrollStory({
                     </p>
                   </div>
                   <span
-                    className={`text-xs font-semibold uppercase tracking-wider ${
-                      isSelected ? "text-white" : "text-[var(--color-accent-slate-dark)]"
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+                      isSelected
+                        ? "bg-[var(--color-accent-lime)] text-[#121212]"
+                        : "bg-[var(--color-bg-secondary)] text-[#121212]"
                     }`}
                   >
                     {ing.concentrationRange}
@@ -95,28 +97,28 @@ export function IngredientScrollStory({
 
           {/* Detail Spotlight */}
           {active && (
-            <div className="flex flex-col justify-between border border-[var(--color-border-subtle)] bg-white p-8 lg:col-span-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)] lg:col-span-7">
               <div>
                 <div className="flex items-center gap-3">
                   <span
-                    className="h-3.5 w-3.5 rounded-full"
+                    className="h-4 w-4 rounded-full border border-black/15"
                     style={{ backgroundColor: active.accentColor }}
                   />
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                  <span className="rounded-full bg-[var(--color-bg-clinical)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-cobalt)]">
                     Active Concentration: {active.concentrationRange}
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-display text-2xl font-medium text-[#121212]">
+                <h3 className="mt-5 font-display text-2xl font-semibold text-[#121212]">
                   {active.name}
                 </h3>
                 <p className="mt-3 text-base leading-relaxed text-[var(--color-ink-secondary)]">
                   {active.summary}
                 </p>
 
-                <div className="mt-6 border-t border-[var(--color-border-subtle)] pt-6">
+                <div className="mt-6 rounded-2xl bg-[var(--color-bg-well)] p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                    Mechanism of Action
+                    How It Works
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[#121212]">
                     {active.howItWorks}
@@ -127,7 +129,7 @@ export function IngredientScrollStory({
                   {active.idealFor.map((tag) => (
                     <span
                       key={tag}
-                      className="bg-[var(--color-bg-secondary)] px-3 py-1 text-xs font-medium text-[#121212]"
+                      className="rounded-full bg-[var(--color-bg-pink)] px-3.5 py-1 text-xs font-medium text-[#121212]"
                     >
                       {tag}
                     </span>
@@ -138,7 +140,7 @@ export function IngredientScrollStory({
               <div className="mt-8">
                 <Link
                   href={`/ingredients/${active.slug}`}
-                  className="inline-flex items-center gap-2 bg-[#121212] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#2a2a2a]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-semibold text-[#121212] hover:bg-[var(--color-accent-lime-hover)]"
                 >
                   Shop {active.name.split(" ")[0]} Formulas <ArrowRight className="h-4 w-4" />
                 </Link>

@@ -45,12 +45,12 @@ export default async function IngredientPage({
 
   return (
     <div>
-      <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)] py-12 lg:py-16">
+      <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#FEF9DB]/75 via-[#FFFDF8] to-[#ECFCCB]/60 py-12 lg:py-16">
         <div className="container-editorial">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-slate-dark)]">
+          <span className="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)] shadow-xs">
             Ingredient Guide • {ingredient.concentrationRange}
-          </p>
-          <h1 className="mt-2 font-display text-[var(--text-h1)] font-medium text-[#121212]">
+          </span>
+          <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold text-[#121212]">
             {ingredient.name}
           </h1>
           <p className="mt-1 text-xs font-mono text-[var(--color-ink-muted)]">
@@ -61,7 +61,10 @@ export default async function IngredientPage({
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {ingredient.idealFor.map((tag) => (
-              <span key={tag} className="bg-white px-3 py-1 text-xs font-medium text-[#121212]">
+              <span
+                key={tag}
+                className="rounded-full bg-[var(--color-bg-pink)] px-3.5 py-1 text-xs font-semibold text-[#121212]"
+              >
                 {tag}
               </span>
             ))}
@@ -75,10 +78,10 @@ export default async function IngredientPage({
             <Link
               key={i.id}
               href={`/ingredients/${i.slug}`}
-              className={`border px-3.5 py-2 text-xs font-medium ${
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                 i.id === ingredient.id
                   ? "border-[#121212] bg-[#121212] text-white"
-                  : "border-[var(--color-border-subtle)] bg-white text-[#121212]"
+                  : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]"
               }`}
             >
               {i.name}
@@ -86,10 +89,10 @@ export default async function IngredientPage({
           ))}
         </div>
 
-        <h2 className="font-display text-xl font-medium">
-          Formulas Featuring {ingredient.name}
+        <h2 className="font-display text-xl font-semibold">
+          Formulas Featuring {ingredient.name} ({matching.length})
         </h2>
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {matching.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

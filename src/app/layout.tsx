@@ -3,6 +3,7 @@ import { Lexend_Exa, Poppins } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
@@ -74,21 +75,23 @@ export default function RootLayout({
         />
         <AuthProvider>
           <ToastProvider>
-            <CartProvider>
-              <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#121212] focus:px-4 focus:py-2 focus:text-xs focus:text-white"
-              >
-                Skip to main content
-              </a>
-              <AnnouncementBar />
-              <SiteHeader />
-              <CartDrawer />
-              <main id="main-content" className="flex-1">
-                {children}
-              </main>
-              <Footer />
-            </CartProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#121212] focus:px-4 focus:py-2 focus:text-xs focus:text-white"
+                >
+                  Skip to main content
+                </a>
+                <AnnouncementBar />
+                <SiteHeader />
+                <CartDrawer />
+                <main id="main-content" className="flex-1">
+                  {children}
+                </main>
+                <Footer />
+              </CartProvider>
+            </WishlistProvider>
           </ToastProvider>
         </AuthProvider>
       </body>
