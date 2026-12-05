@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -111,6 +112,7 @@ export default function RootLayout({
                 >
                   Skip to main content
                 </a>
+                <SmoothScrollProvider />
                 <AnnouncementBar />
                 <SiteHeader />
                 <CartDrawer />

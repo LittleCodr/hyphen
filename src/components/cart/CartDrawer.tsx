@@ -29,15 +29,21 @@ export function CartDrawer() {
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (isOpen && !prefersReducedMotion() && drawerRef.current) {
+    if (!isOpen) return;
+    if (!prefersReducedMotion() && drawerRef.current) {
       const { gsap } = getGsap();
       gsap.fromTo(
         drawerRef.current,
         { x: 40, opacity: 0.7 },
-        { x: 0, opacity: 1, duration: 0.32, ease: "power3.out" }
+        { x: 0, opacity: 1, duration: 0.32, ease: "power3.out", clearProps: "transform,opacity" }
       );
     }
-  }, [isOpen]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCart();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 

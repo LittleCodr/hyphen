@@ -24,6 +24,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
+import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { trackEvent } from "@/lib/analytics/events";
 import { getGsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
@@ -41,7 +42,7 @@ export function ProductDetailClient({
   relatedProducts: Product[];
 }) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, closeCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { toast } = useToast();
 
@@ -53,9 +54,17 @@ export function ProductDetailClient({
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
   const [openAccordion, setOpenAccordion] = useState<string>("actives");
-  const [showStickyBar, setShowStickyBar] = useState(false);
+  const [stickyElevated, setStickyElevated] = useState(false);
+  const [addedToBag, setAddedToBag] = useState(false);
+  const pdpScopeRef = useRef<HTMLDivElement>(null);
   const mainImageRef = useRef<HTMLDivElement>(null);
   const stickyBarRef = useRef<HTMLDivElement>(null);
+  const mainQtyRef = useRef<HTMLSpanElement>(null);
+  const stickyQtyRef = useRef<HTMLSpanElement>(null);
+  const wishlistBtnRef = useRef<HTMLButtonElement>(null);
+  const accordionBodyRef = useRef<HTMLDivElement>(null);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasQtyChangedRef = useRef(false);
 
   const [pincode, setPincode] = useState("");
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
@@ -146,33 +155,84 @@ export function ProductDetailClient({
   }, [product, selectedVariant]);
 
   useEffect(() => {
-    const onScroll = () => setShowStickyBar(window.scrollY > 260);
+    const onScroll = () => setStickyElevated(window.scrollY > 180);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
-    if (showStickyBar && !prefersReducedMotion() && stickyBarRef.current) {
-      const { gsap } = getGsap();
+    if (prefersReducedMotion()) return;
+    const { gsap } = getGsap();
+    const ctx = gsap.context(() => {
+      if (pdpScopeRef.current) {
+        gsap.from(".pdp-enter", {
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      }
+      if (stickyBarRef.current) {
+        gsap.fromTo(
+          stickyBarRef.current,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            delay: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      }
+    }, pdpScopeRef);
+    return () => ctx.revert();
+  }, [product.id]);
+
+  useEffect(() => {
+    if (!hasQtyChangedRef.current) {
+      hasQtyChangedRef.current = true;
+      return;
+    }
+    if (prefersReducedMotion()) return;
+    const { gsap } = getGsap();
+    const targets = [mainQtyRef.current, stickyQtyRef.current].filter(Boolean);
+    if (targets.length > 0) {
       gsap.fromTo(
-        stickyBarRef.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }
+        targets,
+        { scale: 1.24 },
+        { scale: 1, duration: 0.28, ease: "back.out(2.2)", clearProps: "transform" }
       );
     }
-  }, [showStickyBar]);
+  }, [quantity]);
 
   useEffect(() => {
     if (!prefersReducedMotion() && mainImageRef.current) {
       const { gsap } = getGsap();
       gsap.fromTo(
         mainImageRef.current,
-        { opacity: 0.65, scale: 0.985 },
-        { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }
+        { opacity: 0.72, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out", clearProps: "transform,opacity" }
       );
     }
   }, [activeImageIdx]);
+
+  useEffect(() => {
+    if (!openAccordion || prefersReducedMotion() || !accordionBodyRef.current) return;
+    const { gsap } = getGsap();
+    gsap.fromTo(
+      accordionBodyRef.current,
+      { opacity: 0, y: -6 },
+      { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", clearProps: "transform,opacity" }
+    );
+  }, [openAccordion]);
 
   if (!selectedVariant) return null;
 
@@ -196,12 +256,28 @@ export function ProductDetailClient({
   const handleAddToCart = () => {
     if (!inStock) return;
     addItem(product, selectedVariant, quantity);
+    setAddedToBag(true);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => setAddedToBag(false), 1400);
   };
 
   const handleBuyNow = () => {
     if (!inStock) return;
     addItem(product, selectedVariant, quantity);
+    closeCart();
     router.push("/checkout");
+  };
+
+  const handleWishlistToggle = () => {
+    toggleWishlist(product.id, product.name);
+    if (!prefersReducedMotion() && wishlistBtnRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        wishlistBtnRef.current,
+        { scale: 0.85 },
+        { scale: 1, duration: 0.4, ease: "back.out(2.6)", clearProps: "transform" }
+      );
+    }
   };
 
   const handleCheckPincode = async (e: React.FormEvent) => {
@@ -335,15 +411,15 @@ export function ProductDetailClient({
   ];
 
   return (
-    <div className="pb-24 lg:pb-16">
+    <div ref={pdpScopeRef} className="pb-32 lg:pb-28">
       {/* Breadcrumbs */}
       <div className="border-b border-[var(--color-border-subtle)] bg-white py-3">
         <nav
           aria-label="Breadcrumb"
           className="container-editorial text-xs text-[var(--color-ink-muted)]"
         >
-          <Link href="/" className="hover:underline">Home</Link> /{" "}
-          <Link href="/shop" className="hover:underline">Shop</Link> /{" "}
+          <Link href="/" className="transition-colors hover:text-[#121212] hover:underline">Home</Link> /{" "}
+          <Link href="/shop" className="transition-colors hover:text-[#121212] hover:underline">Shop</Link> /{" "}
           <span className="font-medium text-[#121212]">{product.name}</span>
         </nav>
       </div>
@@ -352,7 +428,7 @@ export function ProductDetailClient({
       <section className="container-editorial pt-8 lg:pt-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left: Gallery with Interactive Zoom */}
-          <div className="lg:col-span-6">
+          <div className="pdp-enter lg:col-span-6">
             <div
               ref={mainImageRef}
               onMouseMove={(e) => {
@@ -363,10 +439,16 @@ export function ProductDetailClient({
                 setZoomOrigin(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
               }}
               onMouseLeave={() => setZoomed(false)}
-              className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] shadow-[var(--shadow-soft)]"
+              className={`group relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] shadow-[var(--shadow-soft)] transition-shadow duration-300 hover:shadow-[var(--shadow-float)] ${
+                zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+              }`}
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("button")) return;
+                setZoomed((z) => !z);
+              }}
             >
               <div
-                className="h-full w-full transition-transform duration-200"
+                className="h-full w-full transition-transform duration-300 ease-out"
                 style={{
                   transform: zoomed ? "scale(1.65)" : "scale(1)",
                   transformOrigin: zoomOrigin,
@@ -389,7 +471,7 @@ export function ProductDetailClient({
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
                   aria-label={zoomed ? "Zoom out" : "Zoom in"}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-white/95 px-3.5 text-[11px] font-semibold text-[#121212] shadow-xs transition-all duration-200 hover:scale-105 hover:bg-[#121212] hover:text-white active:scale-95"
                 >
                   {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
                   {zoomed ? "Reset" : "Zoom"}
@@ -404,7 +486,7 @@ export function ProductDetailClient({
                       setActiveImageIdx((i) => (i - 1 + gallery.length) % gallery.length)
                     }
                     aria-label="Previous product image"
-                    className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                    className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs transition-all duration-200 hover:scale-110 hover:bg-[#121212] hover:text-white active:scale-95"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -412,7 +494,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setActiveImageIdx((i) => (i + 1) % gallery.length)}
                     aria-label="Next product image"
-                    className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs hover:bg-[#121212] hover:text-white"
+                    className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#121212] shadow-xs transition-all duration-200 hover:scale-110 hover:bg-[#121212] hover:text-white active:scale-95"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -430,10 +512,10 @@ export function ProductDetailClient({
                       setZoomed(false);
                       setActiveImageIdx(idx);
                     }}
-                    className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--color-bg-well)] transition-all ${
+                    className={`relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[var(--color-bg-well)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100 active:scale-95 ${
                       activeImageIdx === idx
-                        ? "border-[#121212] shadow-xs"
-                        : "border-transparent opacity-75 hover:opacity-100"
+                        ? "border-[#121212] ring-2 ring-[#121212]/15 shadow-xs"
+                        : "border-transparent opacity-70"
                     }`}
                   >
                     <Image
@@ -449,21 +531,22 @@ export function ProductDetailClient({
           </div>
 
           {/* Right: Purchase Panel */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8 lg:sticky lg:top-24">
+          <div className="pdp-enter lg:col-span-6">
+            <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] transition-shadow duration-300 hover:shadow-[var(--shadow-float)] sm:p-8 lg:sticky lg:top-24">
               <div className="flex items-start justify-between gap-4">
                 <span className="inline-block rounded-full bg-[var(--color-bg-clinical)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent-cobalt)]">
                   {product.productType || product.subtitle}
                 </span>
 
                 <button
+                  ref={wishlistBtnRef}
                   type="button"
-                  onClick={() => toggleWishlist(product.id, product.name)}
+                  onClick={handleWishlistToggle}
                   aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] transition-colors hover:border-[#121212]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] transition-all duration-200 hover:scale-105 hover:border-[#121212] hover:bg-rose-50 active:scale-90"
                 >
                   <Heart
-                    className={`h-4 w-4 ${
+                    className={`h-4 w-4 transition-colors duration-200 ${
                       saved ? "fill-[#e11d48] text-[#e11d48]" : "text-[#121212]"
                     }`}
                   />
@@ -549,10 +632,10 @@ export function ProductDetailClient({
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVariantId(v.id)}
-                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                        className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${
                           active
-                            ? "border-[#121212] bg-[#121212] text-white"
-                            : "border-[var(--color-border-strong)] bg-white text-[#121212] hover:border-[#121212]"
+                            ? "border-[#121212] bg-[#121212] text-white shadow-xs"
+                            : "border-[var(--color-border-strong)] bg-white text-[#121212] hover:border-[#121212] hover:bg-[var(--color-bg-well)]"
                         }`}
                       >
                         {v.colorHex && (
@@ -587,19 +670,24 @@ export function ProductDetailClient({
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1}
                     aria-label="Decrease quantity"
-                    className="p-3 text-[#121212]"
+                    className="cursor-pointer rounded-full p-3 text-[#121212] transition-all duration-150 hover:bg-white hover:shadow-xs active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="min-w-[2.25rem] text-center text-sm font-semibold tabular-nums">
+                  <span
+                    ref={mainQtyRef}
+                    className="min-w-[2.25rem] text-center text-sm font-semibold tabular-nums"
+                  >
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                    disabled={quantity >= 10}
                     aria-label="Increase quantity"
-                    className="p-3 text-[#121212]"
+                    className="cursor-pointer rounded-full p-3 text-[#121212] transition-all duration-150 hover:bg-white hover:shadow-xs active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -610,16 +698,26 @@ export function ProductDetailClient({
                   disabled={!inStock}
                   onClick={handleAddToCart}
                   data-testid="pdp-add-to-cart"
-                  className="flex-1 rounded-full bg-[var(--color-accent-lime)] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:cursor-not-allowed disabled:bg-black/20"
+                  className="flex-1 cursor-pointer rounded-full bg-[var(--color-accent-lime)] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-lime-hover)] hover:shadow-md active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-black/20"
                 >
-                  {inStock ? "Add to Bag" : "Out of Stock"}
+                  {inStock ? (
+                    addedToBag ? (
+                      <span className="inline-flex items-center justify-center gap-1.5">
+                        <Check className="h-3.5 w-3.5" /> Added to Bag
+                      </span>
+                    ) : (
+                      "Add to Bag"
+                    )
+                  ) : (
+                    "Out of Stock"
+                  )}
                 </button>
 
                 <button
                   type="button"
                   disabled={!inStock}
                   onClick={handleBuyNow}
-                  className="rounded-full bg-[#121212] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[var(--color-accent-cobalt)] disabled:opacity-40"
+                  className="cursor-pointer rounded-full bg-[#121212] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-cobalt)] hover:shadow-md active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Buy Now
                 </button>
@@ -650,7 +748,7 @@ export function ProductDetailClient({
                   <button
                     type="submit"
                     disabled={checkingPin}
-                    className="rounded-full bg-[#121212] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-accent-cobalt)]"
+                    className="cursor-pointer rounded-full bg-[#121212] px-5 py-2 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-cobalt)] hover:shadow-xs active:scale-95 disabled:opacity-50"
                   >
                     Check
                   </button>
@@ -664,11 +762,11 @@ export function ProductDetailClient({
 
               {/* Trust Strip */}
               <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-[var(--color-ink-secondary)]">
-                <div className="flex items-center gap-2 rounded-xl bg-[var(--color-bg-well)] p-3">
+                <div className="flex items-center gap-2 rounded-xl border border-transparent bg-[var(--color-bg-well)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-subtle)] hover:bg-white hover:shadow-xs">
                   <Truck className="h-4 w-4 shrink-0 text-[#121212]" />
                   <span>Free shipping above ₹499</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-[var(--color-bg-well)] p-3">
+                <div className="flex items-center gap-2 rounded-xl border border-transparent bg-[var(--color-bg-well)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-subtle)] hover:bg-white hover:shadow-xs">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-[#121212]" />
                   <span>100% Vegan &amp; PETA Certified</span>
                 </div>
@@ -681,22 +779,26 @@ export function ProductDetailClient({
                   return (
                     <div
                       key={acc.id}
-                      className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)]"
+                      className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] transition-colors duration-200 hover:border-[var(--color-border-strong)]"
                     >
                       <button
                         type="button"
                         onClick={() => setOpenAccordion(isOpen ? "" : acc.id)}
                         aria-expanded={isOpen}
-                        className="flex w-full items-center justify-between px-5 py-4 text-left font-display text-sm font-medium text-[#121212]"
+                        className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left font-display text-sm font-medium text-[#121212] transition-colors duration-200 hover:bg-white/60"
                       >
                         {acc.title}
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform duration-200 ${
+                          className={`h-4 w-4 transition-transform duration-300 ease-out ${
                             isOpen ? "rotate-180" : ""
                           }`}
                         />
                       </button>
-                      {isOpen && <div className="px-5 pb-5">{acc.content}</div>}
+                      {isOpen && (
+                        <div ref={accordionBodyRef} className="px-5 pb-5">
+                          {acc.content}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -819,9 +921,9 @@ export function ProductDetailClient({
                         void loadAllVerifiedReviews();
                       }
                     }}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${
                       ratingFilter === tab.key
-                        ? "border-[#121212] bg-[#121212] text-white"
+                        ? "border-[#121212] bg-[#121212] text-white shadow-xs"
                         : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]"
                     }`}
                   >
@@ -842,7 +944,7 @@ export function ProductDetailClient({
                 {shownReviews.map((rev) => (
                   <article
                     key={rev.id}
-                    className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)]"
+                    className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -886,7 +988,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => void loadAllVerifiedReviews()}
                     disabled={loadingMoreReviews}
-                    className="w-full rounded-full border border-[#121212] bg-white px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:bg-[#121212] hover:text-white disabled:opacity-50"
+                    className="w-full cursor-pointer rounded-full border border-[#121212] bg-white px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#121212] hover:text-white hover:shadow-sm active:scale-[0.98] disabled:opacity-50"
                   >
                     {loadingMoreReviews
                       ? "Loading Verified Reviews..."
@@ -903,8 +1005,8 @@ export function ProductDetailClient({
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="container-editorial mt-16 border-t border-[var(--color-border-subtle)] pt-14">
-          <h2 className="font-display text-2xl font-semibold text-[#121212]">
+        <ScrollRevealSection className="container-editorial mt-16 border-t border-[var(--color-border-subtle)] pt-14">
+          <h2 className="reveal-item font-display text-2xl font-semibold text-[#121212]">
             Pair It With
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -912,13 +1014,13 @@ export function ProductDetailClient({
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        </section>
+        </ScrollRevealSection>
       )}
 
       {/* Recently Viewed */}
       {recentlyViewed.length > 0 && (
-        <section className="container-editorial mt-14 border-t border-[var(--color-border-subtle)] pt-10">
-          <h2 className="font-display text-lg font-semibold text-[#121212]">
+        <ScrollRevealSection className="container-editorial mt-14 border-t border-[var(--color-border-subtle)] pt-10">
+          <h2 className="reveal-item font-display text-lg font-semibold text-[#121212]">
             Recently Viewed
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -926,7 +1028,7 @@ export function ProductDetailClient({
               <Link
                 key={item.slug}
                 href={`/products/${item.slug}`}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-3 hover:border-[#121212]"
+                className="reveal-item group flex items-center gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-3 transition-all duration-200 hover:-translate-y-1 hover:border-[#121212] hover:shadow-md active:scale-[0.98]"
               >
                 <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--color-bg-well)]">
                   {item.imageUrl ? (
@@ -934,7 +1036,7 @@ export function ProductDetailClient({
                       src={assetPath(item.imageUrl)}
                       alt={item.name}
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-[9px] font-semibold uppercase text-[var(--color-ink-muted)]">
@@ -953,17 +1055,22 @@ export function ProductDetailClient({
               </Link>
             ))}
           </div>
-        </section>
+        </ScrollRevealSection>
       )}
 
       {/* Desktop & Mobile Floating Sticky Purchase Capsule Bar */}
       <div
         ref={stickyBarRef}
-        className={`fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-opacity duration-200 sm:px-6 ${
-          showStickyBar ? "pointer-events-auto opacity-100" : "pointer-events-auto opacity-100 lg:pointer-events-none lg:opacity-0"
-        }`}
+        data-testid="pdp-sticky-bar"
+        className="pointer-events-auto fixed inset-x-0 bottom-0 z-[35] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] opacity-100 sm:px-6"
       >
-        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#121212]/12 bg-[#FFFDF8]/95 px-4 py-3 shadow-[0_12px_36px_rgba(18,18,18,0.14)] backdrop-blur-md sm:rounded-full sm:px-5">
+        <div
+          className={`mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 rounded-3xl border bg-[#FFFDF8]/95 px-4 py-3 backdrop-blur-md transition-all duration-300 sm:rounded-full sm:px-5 ${
+            stickyElevated
+              ? "border-[#121212]/15 shadow-[0_16px_42px_rgba(18,18,18,0.18)]"
+              : "border-[#121212]/10 shadow-[0_12px_36px_rgba(18,18,18,0.13)]"
+          }`}
+        >
           {/* Product Thumbnail + Name + Variant + Price */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="relative hidden h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] sm:block">
@@ -1003,19 +1110,27 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1}
                 aria-label="Sticky decrease quantity"
-                className="p-2 text-[#121212]"
+                data-testid="sticky-qty-minus"
+                className="cursor-pointer rounded-full p-2 text-[#121212] transition-all duration-150 hover:bg-[var(--color-bg-well)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Minus className="h-3 w-3" />
               </button>
-              <span className="min-w-[1.5rem] text-center text-xs font-bold tabular-nums">
+              <span
+                ref={stickyQtyRef}
+                data-testid="sticky-qty-value"
+                className="min-w-[1.5rem] text-center text-xs font-bold tabular-nums"
+              >
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                disabled={quantity >= 10}
                 aria-label="Sticky increase quantity"
-                className="p-2 text-[#121212]"
+                data-testid="sticky-qty-plus"
+                className="cursor-pointer rounded-full p-2 text-[#121212] transition-all duration-150 hover:bg-[var(--color-bg-well)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Plus className="h-3 w-3" />
               </button>
@@ -1025,16 +1140,28 @@ export function ProductDetailClient({
               type="button"
               disabled={!inStock}
               onClick={handleAddToCart}
-              className="rounded-full bg-[var(--color-accent-lime)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#121212] hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-40"
+              data-testid="sticky-add-to-cart"
+              className="cursor-pointer rounded-full bg-[var(--color-accent-lime)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-lime-hover)] hover:shadow-md active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {inStock ? "Add to Bag" : "Sold Out"}
+              {inStock ? (
+                addedToBag ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Check className="h-3.5 w-3.5" /> Added
+                  </span>
+                ) : (
+                  "Add to Bag"
+                )
+              ) : (
+                "Sold Out"
+              )}
             </button>
 
             <button
               type="button"
               disabled={!inStock}
               onClick={handleBuyNow}
-              className="hidden rounded-full bg-[#121212] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--color-accent-cobalt)] disabled:opacity-40 sm:inline-flex"
+              data-testid="sticky-buy-now"
+              className="hidden cursor-pointer rounded-full bg-[#121212] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-cobalt)] hover:shadow-md active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 sm:inline-flex"
             >
               Buy Now
             </button>

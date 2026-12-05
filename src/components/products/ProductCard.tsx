@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { Check, Heart, Plus, Star } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
+import { getGsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { formatINR } from "@/lib/pricing/calculator";
 import type { Product } from "@/types/commerce";
 
@@ -13,6 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [added, setAdded] = useState(false);
+  const wishlistBtnRef = useRef<HTMLButtonElement>(null);
 
   const primaryVariant = product.variants[0];
   if (!primaryVariant) return null;
@@ -40,6 +43,18 @@ export function ProductCard({ product }: { product: Product }) {
     setTimeout(() => setAdded(false), 1200);
   };
 
+  const handleWishlist = () => {
+    toggleWishlist(product.id, product.name);
+    if (!prefersReducedMotion() && wishlistBtnRef.current) {
+      const { gsap } = getGsap();
+      gsap.fromTo(
+        wishlistBtnRef.current,
+        { scale: 0.8 },
+        { scale: 1, duration: 0.35, ease: "back.out(2.5)", clearProps: "transform" }
+      );
+    }
+  };
+
   const badgeStyle =
     product.badge === "NEW"
       ? "bg-[var(--color-bg-pink)] text-[#121212]"
@@ -49,7 +64,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article
-      className="reveal-item group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-[#121212]/25 hover:shadow-[var(--shadow-elevated)]"
+      className="reveal-item group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#121212]/25 hover:shadow-[var(--shadow-float)]"
       data-testid={`product-card-${product.slug}`}
     >
       {/* Studio Image Well */}
@@ -62,7 +77,7 @@ export function ProductCard({ product }: { product: Product }) {
             categoryName={product.subtitle}
             sku={primaryVariant.sku}
             size={primaryVariant.size}
-            className="transition-transform duration-500 group-hover:scale-105"
+            className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
           />
         </Link>
 
@@ -75,10 +90,11 @@ export function ProductCard({ product }: { product: Product }) {
         )}
 
         <button
+          ref={wishlistBtnRef}
           type="button"
-          onClick={() => toggleWishlist(product.id, product.name)}
+          onClick={handleWishlist}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute right-2.5 top-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#121212] shadow-xs transition-transform hover:scale-105"
+          className="absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#121212] shadow-xs transition-all duration-200 hover:scale-110 hover:bg-rose-50 active:scale-90"
         >
           <Heart
             className={`h-4 w-4 ${
@@ -139,7 +155,7 @@ export function ProductCard({ product }: { product: Product }) {
               type="button"
               disabled={!inStock}
               onClick={handleQuickAdd}
-              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-black/40 ${
+              className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-black/40 ${
                 added
                   ? "bg-[var(--color-accent-lime)] text-[#121212]"
                   : "bg-[#0D2C54] text-white hover:bg-[var(--color-accent-cobalt)]"
@@ -160,7 +176,7 @@ export function ProductCard({ product }: { product: Product }) {
           ) : (
             <Link
               href={`/products/${product.slug}`}
-              className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#121212] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
+              className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#121212] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#121212] hover:text-white active:scale-95"
             >
               Select Option
             </Link>

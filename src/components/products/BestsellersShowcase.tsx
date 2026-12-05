@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/products/ProductCard";
+import { getGsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import type { Product } from "@/types/commerce";
 
 const FLAGSHIP_SLUGS = [
@@ -15,6 +17,8 @@ const FLAGSHIP_SLUGS = [
 
 export function BestsellersShowcase({ products }: { products: Product[] }) {
   const [page, setPage] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const hasPagedRef = useRef(false);
 
   const orderedProducts = useMemo(() => {
     const priorityMap = new Map(FLAGSHIP_SLUGS.map((slug, idx) => [slug, idx]));
@@ -31,6 +35,28 @@ export function BestsellersShowcase({ products }: { products: Product[] }) {
   const pageSize = 4;
   const totalPages = Math.max(1, Math.ceil(orderedProducts.length / pageSize));
   const visible = orderedProducts.slice(page * pageSize, page * pageSize + pageSize);
+
+  useEffect(() => {
+    if (!hasPagedRef.current) {
+      hasPagedRef.current = true;
+      return;
+    }
+    if (prefersReducedMotion() || !gridRef.current) return;
+    const { gsap } = getGsap();
+    gsap.fromTo(
+      gridRef.current.children,
+      { opacity: 0, y: 16, scale: 0.985 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.42,
+        stagger: 0.055,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      }
+    );
+  }, [page]);
 
   return (
     <section className="relative overflow-hidden py-14 lg:py-20">
@@ -75,7 +101,7 @@ export function BestsellersShowcase({ products }: { products: Product[] }) {
                   type="button"
                   onClick={() => setPage((p) => (p - 1 + totalPages) % totalPages)}
                   aria-label="Previous bestsellers"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-white text-[#121212] transition-colors hover:bg-[#121212] hover:text-white"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-white text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#121212] hover:text-white hover:shadow-xs active:scale-90"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -86,7 +112,7 @@ export function BestsellersShowcase({ products }: { products: Product[] }) {
                   type="button"
                   onClick={() => setPage((p) => (p + 1) % totalPages)}
                   aria-label="Next bestsellers"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-accent-lime)] text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--color-accent-lime)] text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-lime-hover)] hover:shadow-xs active:scale-90"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -95,7 +121,7 @@ export function BestsellersShowcase({ products }: { products: Product[] }) {
 
             <Link
               href="/collections/bestsellers"
-              className="inline-flex items-center gap-2 rounded-full border border-[#121212] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#121212] shadow-xs transition-colors hover:bg-[#121212] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-[#121212] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#121212] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#121212] hover:text-white hover:shadow-sm active:scale-95"
             >
               View All Bestsellers <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -103,7 +129,10 @@ export function BestsellersShowcase({ products }: { products: Product[] }) {
         </div>
 
         {/* Desktop (4-col) & Tablet (2-col) Grid */}
-        <div className="mt-8 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          ref={gridRef}
+          className="mt-8 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+        >
           {visible.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
