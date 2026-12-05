@@ -3,7 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Play, Sparkles } from "lucide-react";
 import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
+import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
+import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
+import { listActiveProducts } from "@/lib/firestore/repository";
 import { assetPath } from "@/lib/utils/paths";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "About us | Hyphen to HAVE IT ALL — HYPHEN",
@@ -100,7 +105,8 @@ const SKIN_CONCERNS = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const products = await listActiveProducts();
   return (
     <div className="bg-[var(--color-bg-primary)] pb-16">
       {/* 1. Editorial Intro & Top Bestseller Focus Poster */}
@@ -493,6 +499,10 @@ export default function AboutPage() {
               height={400}
               className="h-auto w-full object-cover"
             />
+          </div>
+
+          <div className="-mx-4 sm:-mx-6 lg:-mx-8">
+            <VideoTestimonialsCarousel videos={VIDEO_TESTIMONIALS} products={products} />
           </div>
 
           <div className="reveal-item overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)]">

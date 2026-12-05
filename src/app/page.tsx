@@ -15,6 +15,8 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { IngredientScrollStory } from "@/components/ingredients/IngredientScrollStory";
 import { RealProductSpotlight } from "@/components/products/RealProductSpotlight";
 import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
+import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
+import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { formatINR } from "@/lib/pricing/calculator";
 import { assetPath } from "@/lib/utils/paths";
 
@@ -242,6 +244,9 @@ export default async function HomePage() {
       <RealProductSpotlight
         products={spotlightProducts.length > 0 ? spotlightProducts : products.slice(0, 3)}
       />
+
+      {/* Shoppable Video Testimonials & Real Routines Carousel */}
+      <VideoTestimonialsCarousel videos={VIDEO_TESTIMONIALS} products={products} />
 
       {/* Interactive Ingredient Storytelling */}
       <IngredientScrollStory ingredients={ingredients} />
