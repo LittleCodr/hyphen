@@ -143,7 +143,7 @@ function buildProductVariantOffersAndReviews(
 
   const reviewNodes = reviews
     .filter((r) => r.status === "approved" && r.body.trim().length > 0)
-    .slice(0, 10)
+    .slice(0, 12)
     .map((r) => ({
       "@type": "Review",
       author: { "@type": "Person", name: r.authorName },
@@ -193,6 +193,7 @@ function buildProductVariantOffersAndReviews(
 
 export function buildProductGroupSchema(product: Product, reviews: Review[] = []) {
   const canonicalUrl = buildCanonicalUrl(`/products/${product.slug}`);
+  const firstBuilt = buildProductVariantOffersAndReviews(product, 0, reviews);
   return {
     "@context": "https://schema.org",
     "@type": "ProductGroup",
@@ -206,6 +207,8 @@ export function buildProductGroupSchema(product: Product, reviews: Review[] = []
       "@type": "Brand",
       name: product.brand,
     },
+    ...(firstBuilt.aggregateRating ? { aggregateRating: firstBuilt.aggregateRating } : {}),
+    ...(firstBuilt.review ? { review: firstBuilt.review } : {}),
     hasVariant: product.variants.map((variant, idx) => {
       const built = buildProductVariantOffersAndReviews(product, idx, reviews);
       return {

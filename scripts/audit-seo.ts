@@ -181,8 +181,21 @@ function main() {
       }
     }
 
-    if (indexable && route.startsWith("/products/") && !jsonLdTypes.some((t) => t.includes("Product"))) {
-      schemaErrors.push("Missing Product or ProductGroup JSON-LD on PDP");
+    if (indexable && route.startsWith("/products/")) {
+      if (!jsonLdTypes.some((t) => t.includes("Product"))) {
+        schemaErrors.push("Missing Product or ProductGroup JSON-LD on PDP");
+      }
+      const slugMatch = route.match(/^\/products\/([^/]+)\/$/);
+      const prod = slugMatch ? SEED_PRODUCTS.find((p) => p.slug === slugMatch[1]) : undefined;
+      if (prod && prod.reviewCount > 0 && prod.ratingAverage > 0) {
+        const joinedJsonLd = jsonLdMatches.map((m) => m[1]).join("\n");
+        if (!joinedJsonLd.includes('"AggregateRating"')) {
+          schemaErrors.push(`Rated PDP missing AggregateRating JSON-LD (${prod.reviewCount} reviews)`);
+        }
+        if (!joinedJsonLd.includes('"Review"')) {
+          schemaErrors.push(`Rated PDP missing Review JSON-LD (${prod.reviewCount} reviews)`);
+        }
+      }
     }
 
     schemaSummary.push({

@@ -1,4 +1,6 @@
 import { VERIFIED_PRODUCTS } from "@/data/verified-catalogue.generated";
+import { VERIFIED_PRODUCT_RATINGS } from "@/data/verified-ratings.generated";
+import { VERIFIED_SEED_REVIEWS } from "@/data/verified-reviews.generated";
 import type {
   Category,
   Collection,
@@ -11,7 +13,15 @@ import type {
   SkinConcern,
 } from "@/types/commerce";
 
-export const SEED_PRODUCTS: Product[] = VERIFIED_PRODUCTS;
+export const SEED_PRODUCTS: Product[] = VERIFIED_PRODUCTS.map((p) => {
+  const stats = VERIFIED_PRODUCT_RATINGS[p.id];
+  if (!stats) return p;
+  return {
+    ...p,
+    ratingAverage: stats.ratingAverage,
+    reviewCount: stats.reviewCount,
+  };
+});
 
 export const SEED_CATEGORIES: Category[] = [
   {
@@ -579,5 +589,5 @@ export const SEED_COUPONS: Coupon[] = [
   },
 ];
 
-// Genuine reviews only — never fabricate synthetic reviews.
-export const SEED_REVIEWS: Review[] = [];
+// Genuine verified customer reviews synced from https://letshyphen.com/ (Judge.me).
+export const SEED_REVIEWS: Review[] = VERIFIED_SEED_REVIEWS;

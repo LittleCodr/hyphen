@@ -21,6 +21,25 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
     expect(offers.shippingDetails).toBeDefined();
     expect(offers.hasMerchantReturnPolicy).toBeDefined();
     expect(ld.aggregateRating).toBeUndefined();
+
+    const rated = SEED_PRODUCTS.find((p) => p.reviewCount > 0)!;
+    const ratedLd = buildProductJsonLd(rated, [
+      {
+        id: "r1",
+        productId: rated.id,
+        authorName: "Ananya",
+        rating: 5,
+        title: "Barrier savior",
+        body: "Super soothing texture.",
+        verifiedPurchase: true,
+        status: "approved",
+        createdAt: "2026-12-01T00:00:00Z",
+      },
+    ]);
+    expect((ratedLd.aggregateRating as Record<string, unknown>).reviewCount).toBe(
+      rated.reviewCount
+    );
+    expect(Array.isArray(ratedLd.review)).toBe(true);
   });
 
   it("emits OnlineStore + Organization & WebSite SearchAction schemas consistently", () => {

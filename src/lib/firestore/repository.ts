@@ -47,7 +47,7 @@ const globalForStore = globalThis as unknown as {
   __hyphenStoreVersion?: string;
 };
 
-const STORE_VERSION = "verified-v3-606assets";
+const STORE_VERSION = "verified-v4-7384reviews";
 
 function getLocalStore(): LocalStore {
   if (!globalForStore.__hyphenStore || globalForStore.__hyphenStoreVersion !== STORE_VERSION) {

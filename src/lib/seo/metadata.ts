@@ -117,8 +117,8 @@ export function buildProductMetadata(product: Product): Metadata {
   // Construct unique, exact product title avoiding duplicates across variants/editions
   const titledProduct = `${cleanName}${differentiatorQualifier}`;
   const title = titledProduct.toLowerCase().includes("hyphen")
-    ? `${titledProduct} | Price, Ingredients & Details`
-    : `${titledProduct} | Price, Ingredients & Details – HYPHEN`;
+    ? `${titledProduct} | Price, Ingredients & Reviews`
+    : `${titledProduct} | Price, Ingredients & Reviews – HYPHEN`;
 
   const differentiator =
     product.shortDescription?.trim() && product.shortDescription.trim().length >= 35
@@ -126,16 +126,21 @@ export function buildProductMetadata(product: Product): Metadata {
       : `${product.productType || "Science-backed"} formulation`;
 
   const activeSnippet = product.keyActives.length
-    ? ` Key actives: ${product.keyActives
+    ? ` Actives: ${product.keyActives
         .slice(0, 2)
         .map((a) => a.name)
         .join(", ")}.`
     : "";
 
+  const ratingSnippet =
+    product.reviewCount > 0 && product.ratingAverage > 0
+      ? ` Rated ${product.ratingAverage.toFixed(1)}★ (${product.reviewCount} reviews).`
+      : "";
+
   const priceSizeSnippet = [sizeText, priceText].filter(Boolean).join(" at ");
-  const description = `Shop authentic HYPHEN ${titledProduct}${
+  const description = `Buy HYPHEN ${titledProduct}${
     priceSizeSnippet ? ` (${priceSizeSnippet})` : ""
-  }. ${differentiator}.${activeSnippet} 100% Vegan & PETA certified on shophyphen.in.`;
+  }.${ratingSnippet} ${differentiator}.${activeSnippet}`.replace(/\s+/g, " ").trim();
 
   return buildPageMetadata({
     title,

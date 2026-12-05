@@ -61,12 +61,50 @@ export function ProductDetailClient({
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
   const [checkingPin, setCheckingPin] = useState(false);
 
-  const reviews = initialReviews;
+  const [reviews, setReviews] = useState<Review[]>(initialReviews);
+  const [allReviewsLoaded, setAllReviewsLoaded] = useState(false);
+  const [loadingMoreReviews, setLoadingMoreReviews] = useState(false);
+  const [visibleReviewCount, setVisibleReviewCount] = useState(12);
+  const [ratingFilter, setRatingFilter] = useState<"all" | "5" | "4" | "low" | "verified">("all");
   const [revName, setRevName] = useState("");
   const [revTitle, setRevTitle] = useState("");
   const [revBody, setRevBody] = useState("");
   const [revRating, setRevRating] = useState(5);
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  const loadAllVerifiedReviews = async () => {
+    if (allReviewsLoaded || loadingMoreReviews) {
+      setVisibleReviewCount((c) => c + 24);
+      return;
+    }
+    setLoadingMoreReviews(true);
+    try {
+      const res = await fetch(assetPath(`/data/reviews/${product.slug}.json`));
+      if (res.ok) {
+        const loaded = (await res.json()) as Review[];
+        if (Array.isArray(loaded) && loaded.length > 0) {
+          setReviews(loaded);
+          setAllReviewsLoaded(true);
+          setVisibleReviewCount(36);
+          return;
+        }
+      }
+      setAllReviewsLoaded(true);
+    } catch {
+      // Keep initial SSR reviews intact
+    } finally {
+      setLoadingMoreReviews(false);
+    }
+  };
+
+  const filteredReviews = reviews.filter((rev) => {
+    if (ratingFilter === "5") return rev.rating === 5;
+    if (ratingFilter === "4") return rev.rating === 4;
+    if (ratingFilter === "low") return rev.rating <= 3;
+    if (ratingFilter === "verified") return rev.verifiedPurchase;
+    return true;
+  });
+  const shownReviews = filteredReviews.slice(0, visibleReviewCount);
 
   const [recentlyViewed, setRecentlyViewed] = useState<
     Array<{ slug: string; name: string; imageUrl: string; pricePaise: number }>
@@ -447,14 +485,14 @@ export function ProductDetailClient({
                         key={i}
                         className={`h-3.5 w-3.5 ${
                           i < Math.round(product.ratingAverage)
-                            ? "fill-[#121212] text-[#121212]"
+                            ? "fill-[#F59E0B] text-[#F59E0B]"
                             : "text-black/20"
                         }`}
                       />
                     ))}
                   </span>
                   <span>
-                    {product.ratingAverage.toFixed(1)} ({reviews.length || product.reviewCount} verified reviews)
+                    {product.ratingAverage.toFixed(1)} ({product.reviewCount} verified reviews)
                   </span>
                 </a>
               )}
@@ -676,13 +714,37 @@ export function ProductDetailClient({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
-              Customer Feedback
+              Verified Customer Reviews
             </p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-[#121212]">
-              Verified Reviews ({reviews.length})
+              Customer Reviews ({product.reviewCount > 0 ? product.reviewCount : reviews.length})
             </h2>
-            <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              All reviews are moderated before publication. No synthetic or incentivized ratings.
+            {product.reviewCount > 0 && product.ratingAverage > 0 && (
+              <div className="mt-3 inline-flex items-center gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-white px-4 py-2.5 shadow-xs">
+                <span className="font-display text-2xl font-bold text-[#121212]">
+                  {product.ratingAverage.toFixed(1)}
+                </span>
+                <div>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-3.5 w-3.5 ${
+                          i < Math.round(product.ratingAverage)
+                            ? "fill-[#F59E0B] text-[#F59E0B]"
+                            : "text-black/20"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-[var(--color-ink-muted)]">
+                    Based on {product.reviewCount} verified customer reviews
+                  </p>
+                </div>
+              </div>
+            )}
+            <p className="mt-3 text-sm text-[var(--color-ink-secondary)]">
+              Genuine verified buyer feedback synced from HYPHEN&apos;s customer review ledger.
             </p>
 
             <form
@@ -737,47 +799,103 @@ export function ProductDetailClient({
           </div>
 
           <div className="space-y-4 lg:col-span-7">
-            {reviews.length === 0 ? (
+            {reviews.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { key: "all", label: `All Loaded (${reviews.length})` },
+                    { key: "5", label: "5 ★" },
+                    { key: "4", label: "4 ★" },
+                    { key: "low", label: "≤ 3 ★" },
+                    { key: "verified", label: "Verified Buyers" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      setRatingFilter(tab.key);
+                      if (!allReviewsLoaded && tab.key !== "all") {
+                        void loadAllVerifiedReviews();
+                      }
+                    }}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      ratingFilter === tab.key
+                        ? "border-[#121212] bg-[#121212] text-white"
+                        : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {shownReviews.length === 0 ? (
               <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 text-sm text-[var(--color-ink-muted)]">
-                No published reviews for this formula yet. Submit a genuine review after trying it.
+                {reviews.length === 0
+                  ? "No published reviews for this formula yet. Submit a genuine review after trying it."
+                  : "No loaded reviews match this filter."}
               </div>
             ) : (
-              reviews.map((rev) => (
-                <article
-                  key={rev.id}
-                  className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#121212]">
-                        {rev.authorName}
-                      </span>
-                      {rev.verifiedPurchase && (
-                        <span className="rounded-full bg-[var(--color-bg-sage)] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-status-success)]">
-                          Verified
+              <>
+                {shownReviews.map((rev) => (
+                  <article
+                    key={rev.id}
+                    className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-[#121212]">
+                          {rev.authorName}
                         </span>
-                      )}
+                        {rev.verifiedPurchase && (
+                          <span className="rounded-full bg-[var(--color-bg-sage)] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-status-success)]">
+                            Verified Buyer
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-[var(--color-ink-muted)]">
+                        {new Date(rev.createdAt).toLocaleDateString("en-IN")}
+                      </span>
                     </div>
-                    <span className="text-xs text-[var(--color-ink-muted)]">
-                      {new Date(rev.createdAt).toLocaleDateString("en-IN")}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-3 w-3 ${
-                          i < rev.rating ? "fill-[#121212] text-[#121212]" : "text-black/20"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <h4 className="mt-2 font-display text-sm font-semibold">{rev.title}</h4>
-                  <p className="mt-1 text-sm text-[var(--color-ink-secondary)]">
-                    {rev.body}
-                  </p>
-                </article>
-              ))
+                    <div className="mt-1.5 flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-3 w-3 ${
+                            i < rev.rating
+                              ? "fill-[#F59E0B] text-[#F59E0B]"
+                              : "text-black/20"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    {rev.title && (
+                      <h4 className="mt-2 font-display text-sm font-semibold">{rev.title}</h4>
+                    )}
+                    <p className="mt-1 text-sm text-[var(--color-ink-secondary)]">
+                      {rev.body}
+                    </p>
+                  </article>
+                ))}
+
+                {(filteredReviews.length > visibleReviewCount ||
+                  (!allReviewsLoaded && product.reviewCount > reviews.length)) && (
+                  <button
+                    type="button"
+                    onClick={() => void loadAllVerifiedReviews()}
+                    disabled={loadingMoreReviews}
+                    className="w-full rounded-full border border-[#121212] bg-white px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:bg-[#121212] hover:text-white disabled:opacity-50"
+                  >
+                    {loadingMoreReviews
+                      ? "Loading Verified Reviews..."
+                      : !allReviewsLoaded
+                      ? `Load All Verified Reviews (${product.reviewCount} Total)`
+                      : `Show More Reviews (${filteredReviews.length - visibleReviewCount} remaining)`}
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
