@@ -124,7 +124,7 @@ export function Footer() {
                 <li><Link href="/orders" className="hover:text-[#d8f151]">Track Order</Link></li>
                 <li><Link href="/policies/shipping-policy" className="hover:text-[#d8f151]">Shipping &amp; Returns</Link></li>
                 <li><Link href="/policies/privacy-policy" className="hover:text-[#d8f151]">Privacy Policy</Link></li>
-                <li><Link href="/policies/terms" className="hover:text-[#d8f151]">Terms of Service</Link></li>
+                <li><Link href="/policies/terms-conditions" className="hover:text-[#d8f151]">Terms &amp; Conditions</Link></li>
               </ul>
             </div>
           </div>

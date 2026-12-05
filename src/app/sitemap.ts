@@ -23,7 +23,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       listPublishedArticles(),
     ]);
 
-  const staticRoutes = ["/", "/shop", "/editorial", "/about", "/contact"].map(
+  const staticRoutes = [
+    "/",
+    "/shop",
+    "/editorial",
+    "/about",
+    "/contact",
+    "/policies/privacy-policy",
+    "/policies/terms-conditions",
+    "/policies/shipping-policy",
+  ].map(
     (route) => ({
       url: `${SITE_URL}${route}`,
       lastModified: new Date(),

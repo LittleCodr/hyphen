@@ -63,8 +63,6 @@ export interface Product {
   variants: ProductVariant[];
   ratingAverage: number;
   reviewCount: number;
-  threeDModelType?: "dropper" | "tube" | "jar" | "mist" | "lipbalm";
-  threeDAccentHex?: string;
   sourceUrl?: string;
   verificationStatus?: string;
   seo: {
