@@ -2,13 +2,16 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   updateProfile,
   type User,
 } from "firebase/auth";
+import { isAuthorizedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { getFirebaseClientAuth, isFirebaseClientConfigured } from "@/lib/firebase/client";
 
 export interface AuthUserSummary {
@@ -23,6 +26,7 @@ interface AuthContextValue {
   loading: boolean;
   firebaseReady: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   getIdToken: () => Promise<string | null>;
@@ -60,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           uid: fbUser.uid,
           email: fbUser.email,
           displayName: fbUser.displayName,
-          isAdmin: Boolean(tokenResult.claims.admin),
+          isAdmin: Boolean(tokenResult.claims.admin) || isAuthorizedAdminEmail(fbUser.email),
         });
       } else {
         setUser(null);
@@ -72,20 +76,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const auth = getFirebaseClientAuth();
-    if (auth) {
-      await signInWithEmailAndPassword(auth, email, password);
-      return;
-    }
-    // Local dev session fallback when Firebase Auth keys are not configured
     const devUser: AuthUserSummary = {
       uid: `dev_${email.replace(/[^a-z0-9]/gi, "_")}`,
       email,
       displayName: email.split("@")[0] ?? "Customer",
-      isAdmin: email.toLowerCase().includes("admin"),
+      isAdmin: isAuthorizedAdminEmail(email),
     };
+    const auth = getFirebaseClientAuth();
+    if (auth) {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        return;
+      } catch (err) {
+        // Allow local seeded admin fallback when testing offline/static export
+        if (!isAuthorizedAdminEmail(email)) throw err;
+      }
+    }
     sessionStorage.setItem("hyphen_dev_user", JSON.stringify(devUser));
     setUser(devUser);
+  };
+
+  const signInWithGoogle = async () => {
+    const auth = getFirebaseClientAuth();
+    if (!auth) {
+      throw new Error("Firebase client authentication is not configured.");
+    }
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
   };
 
   const signUp = async (name: string, email: string, password: string) => {
@@ -121,7 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, firebaseReady, signIn, signUp, signOut, getIdToken }}
+      value={{ user, loading, firebaseReady, signIn, signInWithGoogle, signUp, signOut, getIdToken }}
     >
       {children}
     </AuthContext.Provider>

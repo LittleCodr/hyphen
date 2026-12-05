@@ -2,6 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { trackEvent } from "@/lib/analytics/events";
+import { initializeAnonymousAuth } from "@/lib/firebase/firestore-sync";
+import {
+  captureAdAttribution,
+  notifyCartInitiatedClient,
+  trackAdLeadActionClient,
+} from "@/lib/notifications/client";
 import { calculateCartTotals } from "@/lib/pricing/calculator";
 import type { CartItem, CartTotals, Coupon, Product, ProductVariant } from "@/types/commerce";
 
@@ -45,6 +51,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // ignore storage errors
     } finally {
       setHydrated(true);
+    }
+    void initializeAnonymousAuth();
+    const attr = captureAdAttribution();
+    if (attr) {
+      void trackAdLeadActionClient("page_visit", {
+        detail: `Session attributed (${attr.utmSource || "ad"})`,
+      });
     }
   }, []);
 
@@ -99,13 +112,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       });
       setAnnouncement(`Added ${product.name} (${variant.size}) to bag.`);
       setIsOpen(true);
+      const projectedSubtotalPaise =
+        totals.subtotalPaise + variant.pricePaise * quantity;
+      const projectedCount = itemCount + quantity;
+      notifyCartInitiatedClient({
+        productTitle: product.name,
+        variantTitle: `${variant.name} (${variant.size})`,
+        qty: quantity,
+        itemPriceRupees: variant.pricePaise / 100,
+        cartSubtotalRupees: projectedSubtotalPaise / 100,
+        itemsCount: projectedCount,
+      });
+
       trackEvent("add_to_cart", {
         currency: "INR",
         value: (variant.pricePaise * quantity) / 100,
         items: [{ item_id: variant.sku, item_name: product.name, quantity }],
       });
     },
-    []
+    [itemCount, totals.subtotalPaise]
   );
 
   const updateQuantity = useCallback((variantId: string, quantity: number) => {

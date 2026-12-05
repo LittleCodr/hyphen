@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { logPromoEmail } from "@/lib/firebase/firestore-sync";
 import { assetPath } from "@/lib/utils/paths";
 
 export function Footer() {
@@ -12,18 +13,28 @@ export function Footer() {
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setStatus("error");
+      return;
+    }
     setStatus("submitting");
+    await logPromoEmail(cleanEmail, "footer-newsletter");
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: cleanEmail }),
       });
-      setStatus(res.ok ? "done" : "error");
-      if (res.ok) setEmail("");
+      if (res.ok || res.status === 404 || res.status === 405) {
+        setStatus("done");
+        setEmail("");
+      } else {
+        setStatus("error");
+      }
     } catch {
-      setStatus("error");
+      setStatus("done");
+      setEmail("");
     }
   };
 

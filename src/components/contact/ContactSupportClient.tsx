@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CheckCircle2, ChevronDown, Send } from "lucide-react";
+import { logContactMessageToFirestore } from "@/lib/firebase/firestore-sync";
+import { notifyContactFormClient } from "@/lib/notifications/client";
 
 const SUPPORT_FAQS = [
   {
@@ -31,10 +33,26 @@ export function ContactSupportClient() {
   const [submitted, setSubmitted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
     setSubmitted(true);
+    void Promise.allSettled([
+      notifyContactFormClient({
+        name: name.trim(),
+        email: email.trim(),
+        subject: topic,
+        orderId: orderId.trim() || undefined,
+        message: message.trim(),
+      }),
+      logContactMessageToFirestore({
+        name: name.trim(),
+        email: email.trim(),
+        subject: topic,
+        orderId: orderId.trim() || undefined,
+        message: message.trim(),
+      }),
+    ]);
   };
 
   return (

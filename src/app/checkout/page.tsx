@@ -19,6 +19,19 @@ import {
   saveLocalOrder,
   verifyCashfreeWithHub,
 } from "@/lib/payments/cashfree-proxy";
+import {
+  createFirestoreOrder,
+  initializeAnonymousAuth,
+  logAbandonedCart,
+  markFirestoreOrderPaid,
+  saveUserCheckoutProfile,
+  updateAbandonedCartStatus,
+} from "@/lib/firebase/firestore-sync";
+import {
+  notifyPaymentInitiatedClient,
+  notifyPaymentSuccessClientFallback,
+  trackAdLeadActionClient,
+} from "@/lib/notifications/client";
 import { formatINR } from "@/lib/pricing/calculator";
 import { shippingAddressSchema } from "@/lib/validation/schemas";
 import type { Order } from "@/types/commerce";
@@ -61,7 +74,39 @@ export default function CheckoutPage() {
   });
 
   const watchedEmail = watch("email");
+  const watchedPhone = watch("phone");
+  const watchedName = watch("name");
   const adminTestActive = isAdminTestEmail(watchedEmail);
+
+  // Silent anonymous Firebase auth + ad funnel checkout ping on mount
+  useEffect(() => {
+    void initializeAnonymousAuth();
+    void trackAdLeadActionClient("checkout_step", {
+      amountRupees: totals.totalPaise / 100,
+      detail: `Opened Prepaid Checkout (${items.length} items)`,
+    });
+  }, [items.length, totals.totalPaise]);
+
+  // Debounced real-time abandoned cart capture to Cloud Firestore
+  useEffect(() => {
+    if (items.length === 0) return;
+    const hasEmail = Boolean(watchedEmail && watchedEmail.includes("@"));
+    const cleanPhone = (watchedPhone || "").replace(/\D/g, "");
+    if (!hasEmail && cleanPhone.length < 10) return;
+
+    const timer = setTimeout(() => {
+      void logAbandonedCart({
+        email: watchedEmail,
+        phone: watchedPhone,
+        name: watchedName,
+        items,
+        subtotalPaise: totals.totalPaise,
+        status: "active",
+      });
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [watchedEmail, watchedPhone, watchedName, items, totals.totalPaise]);
 
   // Mobile Safari & iOS body touch scroll lock while Cashfree iframe modal is open
   useEffect(() => {
@@ -132,16 +177,48 @@ export default function CheckoutPage() {
           resolvedPaymentId = hub.paymentId || resolvedPaymentId;
         }
 
-        // 3. Persist confirmed state locally so static export /orders & success page stay consistent
+        // 3. Persist confirmed state to Firestore + local storage + mark abandoned cart recovered
+        const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
         const localOrd =
           getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
         if (localOrd) {
           localOrd.status = "confirmed";
           localOrd.payment.status = "captured";
-          localOrd.payment.providerPaymentId =
-            resolvedPaymentId || `CF_${session.orderNumber}`;
+          localOrd.payment.providerPaymentId = finalPaymentId;
           localOrd.updatedAt = new Date().toISOString();
           saveLocalOrder(localOrd);
+        }
+
+        await Promise.allSettled([
+          markFirestoreOrderPaid(session.orderId, {
+            paymentId: finalPaymentId,
+            cfOrderId: payload.cfOrderId,
+            gatewayOrderId: session.gatewayOrderId,
+          }),
+          updateAbandonedCartStatus(
+            localOrd?.shippingAddressSnapshot.phone || watchedPhone,
+            localOrd?.shippingAddressSnapshot.email || watchedEmail,
+            "paid",
+            { orderId: session.orderId }
+          ),
+        ]);
+
+        if (!verifiedOnServer && localOrd) {
+          notifyPaymentSuccessClientFallback({
+            orderNumber: session.orderNumber,
+            paymentId: finalPaymentId,
+            customerName: localOrd.shippingAddressSnapshot.name,
+            phone: localOrd.shippingAddressSnapshot.phone,
+            email: localOrd.shippingAddressSnapshot.email,
+            address: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+            items: localOrd.items.map((i) => ({
+              name: i.productName,
+              size: i.size,
+              qty: i.quantity,
+              lineTotalRupees: i.lineTotalPaise / 100,
+            })),
+            totalRupees: session.amountPaise / 100,
+          });
         }
 
         trackEvent("purchase", {
@@ -174,7 +251,7 @@ export default function CheckoutPage() {
         setProcessing(false);
       }
     },
-    [clearCart, router, toast]
+    [clearCart, router, toast, watchedEmail, watchedPhone]
   );
 
   // Cross-Origin postMessage Listener strictly validated against himscience.shop
@@ -397,6 +474,55 @@ export default function CheckoutPage() {
       saveLocalOrder(localPendingOrder);
       activeSessionRef.current = session;
 
+      // Sync order & profile to Firestore + dispatch Telegram Prepaid Initiated alert non-blockingly
+      void Promise.allSettled([
+        createFirestoreOrder({
+          orderId: session.orderId,
+          orderNumber: session.orderNumber,
+          gatewayOrderId: session.gatewayOrderId,
+          shippingAddress: address,
+          items,
+          subtotalPaise: totals.subtotalPaise,
+          discountPaise: totals.discountPaise,
+          shippingPaise: totals.shippingPaise,
+          totalPaise: session.amountPaise,
+          couponCode:
+            coupon && totals.discountPaise > 0 ? coupon.code : undefined,
+        }),
+        logAbandonedCart({
+          email: address.email,
+          phone: address.phone,
+          name: address.name,
+          items,
+          subtotalPaise: session.amountPaise,
+          orderId: session.orderId,
+          status: "pending",
+        }),
+        saveUserCheckoutProfile(address),
+      ]);
+
+      notifyPaymentInitiatedClient({
+        orderNumber: session.orderNumber,
+        gatewayDomain: CASHFREE_PROXY_HOST,
+        customerName: address.name,
+        phone: address.phone,
+        email: address.email,
+        address: address.addressLine1,
+        city: address.city,
+        state: address.state,
+        postalCode: address.postalCode,
+        items: items.map((i) => ({
+          name: i.name,
+          size: i.size,
+          qty: i.quantity,
+          lineTotalRupees: (i.unitPricePaise * i.quantity) / 100,
+        })),
+        subtotalRupees: totals.subtotalPaise / 100,
+        discountRupees: totals.discountPaise / 100,
+        shippingRupees: totals.shippingPaise / 100,
+        totalRupees: session.amountPaise / 100,
+      });
+
       const productSummary =
         items.length === 1
           ? `${items[0]!.name} (${items[0]!.size})`
@@ -435,8 +561,8 @@ export default function CheckoutPage() {
           <h1 className="font-display text-[var(--text-h1)] font-medium text-[#121212]">
             Secure Checkout
           </h1>
-          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
-            <Lock className="h-3.5 w-3.5" /> Cashfree UPI, Cards &amp; NetBanking
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3.5 py-1 text-xs font-semibold text-[#15803d]">
+            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (Cashfree UPI, Cards &amp; NetBanking)
           </span>
         </div>
 

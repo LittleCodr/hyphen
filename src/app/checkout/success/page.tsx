@@ -10,6 +10,11 @@ import {
   saveLocalOrder,
   verifyCashfreeWithHub,
 } from "@/lib/payments/cashfree-proxy";
+import {
+  markFirestoreOrderPaid,
+  updateAbandonedCartStatus,
+} from "@/lib/firebase/firestore-sync";
+import { notifyPaymentSuccessClientFallback } from "@/lib/notifications/client";
 import { formatINR } from "@/lib/pricing/calculator";
 import type { Order } from "@/types/commerce";
 
@@ -120,6 +125,36 @@ function CheckoutSuccessContent() {
           localOrd.updatedAt = new Date().toISOString();
           saveLocalOrder(localOrd);
           setOrder(localOrd);
+
+          await Promise.allSettled([
+            markFirestoreOrderPaid(localOrd.id, {
+              paymentId: finalPaymentId,
+              cfOrderId: hub.cfOrderId || cfOrderId,
+              gatewayOrderId,
+            }),
+            updateAbandonedCartStatus(
+              localOrd.shippingAddressSnapshot.phone,
+              localOrd.shippingAddressSnapshot.email,
+              "paid",
+              { orderId: localOrd.id }
+            ),
+          ]);
+
+          notifyPaymentSuccessClientFallback({
+            orderNumber: localOrd.orderNumber,
+            paymentId: finalPaymentId,
+            customerName: localOrd.shippingAddressSnapshot.name,
+            phone: localOrd.shippingAddressSnapshot.phone,
+            email: localOrd.shippingAddressSnapshot.email,
+            address: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+            items: localOrd.items.map((i) => ({
+              name: i.productName,
+              size: i.size,
+              qty: i.quantity,
+              lineTotalRupees: i.lineTotalPaise / 100,
+            })),
+            totalRupees: localOrd.totals.totalPaise / 100,
+          });
         }
         clearCart();
         setResolvedPaymentId(finalPaymentId);

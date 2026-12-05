@@ -215,6 +215,7 @@ export type OrderStatus =
   | "shipped"
   | "out_for_delivery"
   | "delivered"
+  | "delivery_failed"
   | "cancelled"
   | "refund_pending"
   | "partially_refunded"

@@ -12,6 +12,15 @@ import {
   CASHFREE_PROXY_HOST,
   verifyCashfreeWithHub,
 } from "@/lib/payments/cashfree-proxy";
+import {
+  dispatchBrevoEmail,
+  dispatchTelegram,
+} from "@/lib/notifications/dispatch";
+import { resolveClientGeo } from "@/lib/notifications/geo";
+import {
+  buildOrderConfirmationEmail,
+  formatPaymentSuccessTelegram,
+} from "@/lib/notifications/templates";
 import { cashfreeVerifySchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
@@ -117,11 +126,66 @@ export async function POST(req: Request) {
       );
     }
 
+    // Fire Brevo order confirmation email + Telegram Paid alert non-blockingly
+    const geo = await resolveClientGeo(req);
+    const addr = order.shippingAddressSnapshot;
+    const addressText = `${addr.addressLine1}, ${addr.city}, ${addr.state} ${addr.postalCode}`;
+    const emailDoc = buildOrderConfirmationEmail({
+      orderNumber: order.orderNumber,
+      customerName: addr.name,
+      totalPaise: order.totals.totalPaise,
+      items: order.items.map((i) => ({
+        name: i.productName,
+        size: i.size,
+        quantity: i.quantity,
+        lineTotalPaise: i.lineTotalPaise,
+      })),
+      shippingAddress: addressText,
+      paymentId: resolvedPaymentId,
+      couponCode: order.couponCode,
+    });
+
+    const [emailRes] = await Promise.allSettled([
+      dispatchBrevoEmail({
+        to: [{ email: addr.email, name: addr.name }],
+        subject: emailDoc.subject,
+        htmlContent: emailDoc.htmlContent,
+        textContent: emailDoc.textContent,
+        tag: "order-confirmation",
+        entityRefId: order.orderNumber,
+      }),
+    ]);
+
+    const brevoDispatched =
+      emailRes.status === "fulfilled" && Boolean(emailRes.value);
+
+    void dispatchTelegram(
+      formatPaymentSuccessTelegram({
+        orderNumber: order.orderNumber,
+        paymentId: resolvedPaymentId,
+        customerName: addr.name,
+        phone: addr.phone,
+        email: addr.email,
+        address: addressText,
+        items: order.items.map((i) => ({
+          name: i.productName,
+          size: i.size,
+          qty: i.quantity,
+          lineTotalRupees: i.lineTotalPaise / 100,
+        })),
+        totalRupees: order.totals.totalPaise / 100,
+        brevoDispatched,
+        geo,
+      }),
+      false
+    );
+
     return NextResponse.json({
       verified: true,
       order,
       paymentId: resolvedPaymentId,
       cfOrderId: hubResult.cfOrderId,
+      brevoDispatched,
     });
   } catch (err) {
     return NextResponse.json(
