@@ -2,14 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Lock, ShieldCheck, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CheckCircle2,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { trackEvent } from "@/lib/analytics/events";
+import {
+  lookupIndianPincode,
+  type PincodeLookupResult,
+} from "@/lib/checkout/pincode-lookup";
 import {
   CASHFREE_PROXY_HOST,
   CASHFREE_PROXY_ORIGIN,
@@ -24,6 +34,7 @@ import {
   initializeAnonymousAuth,
   logAbandonedCart,
   markFirestoreOrderPaid,
+  markFirestoreThankYouReached,
   saveUserCheckoutProfile,
   updateAbandonedCartStatus,
 } from "@/lib/firebase/firestore-sync";
@@ -33,25 +44,100 @@ import {
   notifyPaymentSuccessClientFallback,
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
-import { formatINR } from "@/lib/pricing/calculator";
-import { shippingAddressSchema } from "@/lib/validation/schemas";
-import type { Order } from "@/types/commerce";
-import type { z } from "zod";
+import { formatINR, getFreeGiftsForCart } from "@/lib/pricing/calculator";
+import {
+  INDIAN_STATES,
+  cleanIndianPhone,
+  isValidOptionalEmail,
+  synthesizeFallbackEmail,
+} from "@/lib/validation/schemas";
+import type { Order, ShippingAddress } from "@/types/commerce";
 
-type AddressFormValues = z.infer<typeof shippingAddressSchema>;
+const CHECKOUT_DRAFT_KEY = "hyphen_checkout_data_v1";
 
 interface ActiveOrderSession {
   orderId: string;
   orderNumber: string;
   gatewayOrderId: string;
   amountPaise: number;
+  customerEmail: string;
+  customerPhone: string;
 }
+
+interface CheckoutFormState {
+  phone: string;
+  name: string;
+  email: string;
+  postalCode: string;
+  addressLine1: string;
+  landmark: string;
+  city: string;
+  state: string;
+}
+
+interface GstFormState {
+  companyName: string;
+  gstin: string;
+}
+
+type CheckoutFieldKey =
+  | "phone"
+  | "name"
+  | "email"
+  | "postalCode"
+  | "addressLine1"
+  | "city"
+  | "state"
+  | "companyName"
+  | "gstin";
+
+const FIELD_ORDER: CheckoutFieldKey[] = [
+  "phone",
+  "name",
+  "email",
+  "postalCode",
+  "addressLine1",
+  "city",
+  "state",
+  "companyName",
+  "gstin",
+];
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, coupon, totals, clearCart } = useCart();
+  const { items, coupon, couponError, totals, applyCoupon, removeCoupon, clearCart } =
+    useCart();
   const { user } = useAuth();
   const { toast } = useToast();
+
+  const [form, setForm] = useState<CheckoutFormState>({
+    phone: "",
+    name: user?.displayName ?? "",
+    email: user?.email ?? "",
+    postalCode: "",
+    addressLine1: "",
+    landmark: "",
+    city: "",
+    state: "",
+  });
+  const [hasGst, setHasGst] = useState(false);
+  const [gstDetails, setGstDetails] = useState<GstFormState>({
+    companyName: "",
+    gstin: "",
+  });
+  const [couponInput, setCouponInput] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [draftHydrated, setDraftHydrated] = useState(false);
+
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<CheckoutFieldKey, string>>
+  >({});
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeSuccess, setPincodeSuccess] = useState(false);
+  const pincodeCacheRef = useRef<Record<string, PincodeLookupResult>>({});
+  const latestPincodeRef = useRef<string>("");
+  const pincodeAbortRef = useRef<AbortController | null>(null);
+  const contactCompletedRef = useRef(false);
 
   const [processing, setProcessing] = useState(false);
   const [verifyingPayment, setVerifyingPayment] = useState(false);
@@ -60,46 +146,120 @@ export default function CheckoutPage() {
   const [iframeUrl, setIframeUrl] = useState<string | null>(null);
   const activeSessionRef = useRef<ActiveOrderSession | null>(null);
 
-  const {
-    register,
-    watch,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AddressFormValues>({
-    resolver: zodResolver(shippingAddressSchema),
-    defaultValues: {
-      name: user?.displayName ?? "",
-      email: user?.email ?? "",
-      country: "IN",
-    },
-  });
+  const adminTestActive = isAdminTestEmail(form.email);
+  const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
+  const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  const watchedEmail = watch("email");
-  const watchedPhone = watch("phone");
-  const watchedName = watch("name");
-  const adminTestActive = isAdminTestEmail(watchedEmail);
-
-  // Silent anonymous Firebase auth + ad funnel checkout ping on mount
+  // 1. Mount & Pre-Warm: Anonymous auth, dynamic imports, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
+    void import("@/lib/firebase/firestore-sync");
+    void import("@/lib/payments/cashfree-proxy");
+
+    try {
+      const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          form?: Partial<CheckoutFormState>;
+          hasGst?: boolean;
+          gstDetails?: Partial<GstFormState>;
+          couponCode?: string;
+        };
+        if (parsed.form) {
+          setForm((prev) => ({
+            ...prev,
+            ...parsed.form,
+            name: parsed.form?.name || prev.name,
+            email: parsed.form?.email || prev.email,
+          }));
+          if ((parsed.form.postalCode || "").length === 6 && parsed.form.city && parsed.form.state) {
+            pincodeCacheRef.current[parsed.form.postalCode!] = {
+              city: parsed.form.city,
+              state: parsed.form.state,
+            };
+            setPincodeSuccess(true);
+          }
+        }
+        if (typeof parsed.hasGst === "boolean") setHasGst(parsed.hasGst);
+        if (parsed.gstDetails) {
+          setGstDetails((prev) => ({ ...prev, ...parsed.gstDetails }));
+        }
+        if (parsed.couponCode) setCouponInput(parsed.couponCode);
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setDraftHydrated(true);
+    }
+  }, []);
+
+  // Apply ?coupon= query param or saved draft coupon once cart items & draft are ready
+  useEffect(() => {
+    if (!draftHydrated || items.length === 0 || coupon) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCoupon = params.get("coupon")?.trim().toUpperCase();
+      if (urlCoupon) {
+        setCouponInput(urlCoupon);
+        void applyCoupon(urlCoupon, form.email);
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }, [applyCoupon, coupon, draftHydrated, form.email, items.length]);
+
+  // Continuously persist form edits & coupon code to localStorage
+  useEffect(() => {
+    if (!draftHydrated) return;
+    try {
+      window.localStorage.setItem(
+        CHECKOUT_DRAFT_KEY,
+        JSON.stringify({
+          form,
+          hasGst,
+          gstDetails,
+          couponCode: coupon?.code || couponInput,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [coupon?.code, couponInput, draftHydrated, form, gstDetails, hasGst]);
+
+  // Analytics & Ad Lead tracking on checkout mount
+  useEffect(() => {
+    trackEvent("begin_checkout", {
+      currency: "INR",
+      value: totals.totalPaise / 100,
+    });
     void trackAdLeadActionClient("checkout_step", {
       amountRupees: totals.totalPaise / 100,
       detail: `Opened Prepaid Checkout (${items.length} items)`,
     });
   }, [items.length, totals.totalPaise]);
 
-  // Debounced real-time abandoned cart capture to Cloud Firestore
+  // Pre-fill auth email/name if user signs in after mount
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || user.displayName || "",
+      email: prev.email || user.email || "",
+    }));
+  }, [user]);
+
+  // Debounced real-time abandoned cart capture
   useEffect(() => {
     if (items.length === 0) return;
-    const hasEmail = Boolean(watchedEmail && watchedEmail.includes("@"));
-    const cleanPhone = (watchedPhone || "").replace(/\D/g, "");
-    if (!hasEmail && cleanPhone.length < 10) return;
+    const cleanPhone = cleanIndianPhone(form.phone);
+    const hasEmail = Boolean(form.email.trim() && isValidOptionalEmail(form.email));
+    if (cleanPhone.length < 10 && !hasEmail) return;
 
     const timer = setTimeout(() => {
       void logAbandonedCart({
-        email: watchedEmail,
-        phone: watchedPhone,
-        name: watchedName,
+        email: form.email.trim(),
+        phone: cleanPhone,
+        name: form.name.trim(),
         items,
         subtotalPaise: totals.totalPaise,
         status: "active",
@@ -107,7 +267,7 @@ export default function CheckoutPage() {
     }, 800);
 
     return () => clearTimeout(timer);
-  }, [watchedEmail, watchedPhone, watchedName, items, totals.totalPaise]);
+  }, [form.email, form.name, form.phone, items, totals.totalPaise]);
 
   // Mobile Safari & iOS body touch scroll lock while Cashfree iframe modal is open
   useEffect(() => {
@@ -124,6 +284,211 @@ export default function CheckoutPage() {
     };
   }, [isIframeOpen]);
 
+  const setFieldValue = (key: keyof CheckoutFormState, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => {
+      if (!prev[key as CheckoutFieldKey]) return prev;
+      const next = { ...prev };
+      delete next[key as CheckoutFieldKey];
+      return next;
+    });
+  };
+
+  // Progressive Blur Handlers
+  const handlePhoneBlur = () => {
+    const clean = cleanIndianPhone(form.phone);
+    if (clean.length !== 10 || !/^[6-9]\d{9}$/.test(clean)) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        phone: "Enter a valid 10-digit Indian mobile number",
+      }));
+      return;
+    }
+    setFieldValue("phone", clean);
+    if (items.length > 0) {
+      void logAbandonedCart({
+        phone: clean,
+        email: form.email.trim(),
+        name: form.name.trim(),
+        items,
+        subtotalPaise: totals.totalPaise,
+        status: "active",
+      });
+    }
+    if (form.name.trim().length >= 2 && !contactCompletedRef.current) {
+      contactCompletedRef.current = true;
+      trackEvent("contact_completed", { phone_entered: true });
+      void trackAdLeadActionClient("contact_completed", {
+        amountRupees: totals.totalPaise / 100,
+        detail: "Phone & Name completed",
+      });
+    }
+  };
+
+  const handleNameBlur = () => {
+    const trimmed = form.name.trim();
+    if (trimmed.length < 2) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        name: "Full name is required",
+      }));
+      return;
+    }
+    const clean = cleanIndianPhone(form.phone);
+    if (/^[6-9]\d{9}$/.test(clean) && !contactCompletedRef.current) {
+      contactCompletedRef.current = true;
+      trackEvent("contact_completed", { phone_entered: true });
+      void trackAdLeadActionClient("contact_completed", {
+        amountRupees: totals.totalPaise / 100,
+        detail: "Phone & Name completed",
+      });
+    }
+  };
+
+  const handleEmailBlur = () => {
+    const trimmed = form.email.trim();
+    if (!trimmed) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.email;
+        return next;
+      });
+      return;
+    }
+    if (!isValidOptionalEmail(trimmed)) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: "Enter a valid email address",
+      }));
+      return;
+    }
+    if (items.length > 0) {
+      void logAbandonedCart({
+        email: trimmed,
+        phone: cleanIndianPhone(form.phone),
+        name: form.name.trim(),
+        items,
+        subtotalPaise: totals.totalPaise,
+        status: "active",
+      });
+    }
+  };
+
+  // Auto PIN Code Resolution with Cache + 3.5s AbortController + Race Guard
+  const handlePincodeChange = async (rawVal: string) => {
+    const cleanPin = rawVal.replace(/\D/g, "").slice(0, 6);
+    latestPincodeRef.current = cleanPin;
+    setForm((prev) => ({ ...prev, postalCode: cleanPin }));
+    setPincodeSuccess(false);
+
+    if (cleanPin.length < 6) {
+      pincodeAbortRef.current?.abort();
+      setPincodeLoading(false);
+      return;
+    }
+
+    const cached = pincodeCacheRef.current[cleanPin];
+    if (cached) {
+      setForm((prev) => ({
+        ...prev,
+        postalCode: cleanPin,
+        city: cached.city,
+        state: cached.state,
+      }));
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.postalCode;
+        delete next.city;
+        delete next.state;
+        return next;
+      });
+      setPincodeSuccess(true);
+      return;
+    }
+
+    pincodeAbortRef.current?.abort();
+    const controller = new AbortController();
+    pincodeAbortRef.current = controller;
+    setPincodeLoading(true);
+
+    const resolved = await lookupIndianPincode(cleanPin, controller.signal);
+    if (latestPincodeRef.current !== cleanPin) return;
+
+    setPincodeLoading(false);
+    if (resolved) {
+      pincodeCacheRef.current[cleanPin] = resolved;
+      setForm((prev) => ({
+        ...prev,
+        postalCode: cleanPin,
+        city: resolved.city,
+        state: resolved.state,
+      }));
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.postalCode;
+        delete next.city;
+        delete next.state;
+        return next;
+      });
+      setPincodeSuccess(true);
+    }
+  };
+
+  const handlePincodeBlur = () => {
+    if (!/^\d{6}$/.test(form.postalCode.trim())) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        postalCode: "Enter a valid 6-digit Indian PIN code",
+      }));
+    }
+  };
+
+  const validateAndGetErrors = (): Partial<Record<CheckoutFieldKey, string>> => {
+    const errs: Partial<Record<CheckoutFieldKey, string>> = {};
+    const cleanPhone = cleanIndianPhone(form.phone);
+    if (cleanPhone.length !== 10 || !/^[6-9]\d{9}$/.test(cleanPhone)) {
+      errs.phone = "Enter a valid 10-digit Indian mobile number";
+    }
+    if (form.name.trim().length < 2) {
+      errs.name = "Full name is required (at least 2 characters)";
+    }
+    if (form.email.trim() && !isValidOptionalEmail(form.email)) {
+      errs.email = "Enter a valid email address";
+    }
+    if (!/^\d{6}$/.test(form.postalCode.trim())) {
+      errs.postalCode = "Enter a valid 6-digit PIN code";
+    }
+    if (form.addressLine1.trim().length < 4) {
+      errs.addressLine1 = "Street address is required (min 4 characters)";
+    }
+    if (!form.city.trim()) {
+      errs.city = "City is required";
+    }
+    if (!form.state.trim()) {
+      errs.state = "Please select your state";
+    }
+    if (hasGst) {
+      if (gstDetails.companyName.trim().length < 2) {
+        errs.companyName = "Registered company name is required for GST invoice";
+      }
+      if (gstDetails.gstin.trim().length < 15) {
+        errs.gstin = "Enter a valid 15-character GSTIN";
+      }
+    }
+    return errs;
+  };
+
+  const handleApplyCouponSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    setApplyingCoupon(true);
+    const ok = await applyCoupon(couponInput, form.email.trim());
+    setApplyingCoupon(false);
+    if (ok) {
+      toast(`Coupon ${couponInput.trim().toUpperCase()} applied!`, "success");
+    }
+  };
+
   const finalizeVerifiedOrder = useCallback(
     async (
       session: ActiveOrderSession,
@@ -135,7 +500,6 @@ export default function CheckoutPage() {
       setServerError(null);
 
       try {
-        // 1. Try server/Worker verification first (dispatches Brevo email + Telegram Ops/Ad Radar)
         let verifiedOnServer = false;
         let resolvedPaymentId = payload.paymentId;
         const localOrd =
@@ -183,7 +547,6 @@ export default function CheckoutPage() {
           // Expected when deployed without API runtime
         }
 
-        // 2. Fallback/Direct hub verification against himscience.shop (CORS enabled)
         if (!verifiedOnServer) {
           const hub = await verifyCashfreeWithHub(
             session.gatewayOrderId,
@@ -198,7 +561,6 @@ export default function CheckoutPage() {
           resolvedPaymentId = hub.paymentId || resolvedPaymentId;
         }
 
-        // 3. Persist confirmed state to Firestore + local storage + mark abandoned cart recovered
         const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
         if (localOrd) {
           localOrd.status = "confirmed";
@@ -209,14 +571,15 @@ export default function CheckoutPage() {
         }
 
         await Promise.allSettled([
+          markFirestoreThankYouReached(session.orderId),
           markFirestoreOrderPaid(session.orderId, {
             paymentId: finalPaymentId,
             cfOrderId: payload.cfOrderId,
             gatewayOrderId: session.gatewayOrderId,
           }),
           updateAbandonedCartStatus(
-            localOrd?.shippingAddressSnapshot.phone || watchedPhone,
-            localOrd?.shippingAddressSnapshot.email || watchedEmail,
+            session.customerPhone,
+            session.customerEmail,
             "paid",
             { orderId: session.orderId }
           ),
@@ -270,7 +633,36 @@ export default function CheckoutPage() {
         setProcessing(false);
       }
     },
-    [clearCart, router, toast, watchedEmail, watchedPhone]
+    [clearCart, router, toast]
+  );
+
+  const handleCancelledAttempt = useCallback(
+    (reason: string, errMessage?: string) => {
+      setIsIframeOpen(false);
+      setIframeUrl(null);
+      setProcessing(false);
+      const session = activeSessionRef.current;
+      const phone = session?.customerPhone || cleanIndianPhone(form.phone);
+      const email =
+        session?.customerEmail ||
+        form.email.trim() ||
+        (phone ? synthesizeFallbackEmail(phone) : "");
+      if (phone || email) {
+        void updateAbandonedCartStatus(phone, email, "failed", {
+          ...(session?.orderId ? { orderId: session.orderId } : {}),
+          failedReason: reason.slice(0, 280),
+        });
+      }
+      if (errMessage) {
+        setServerError(errMessage);
+      } else {
+        toast(
+          "Payment window closed. Complete your payment whenever you're ready.",
+          "info"
+        );
+      }
+    },
+    [form.email, form.phone, toast]
   );
 
   // Cross-Origin postMessage Listener strictly validated against himscience.shop
@@ -323,33 +715,24 @@ export default function CheckoutPage() {
         msgType === "RAZORPAY_DISMISSED" ||
         msgType === "SEAMLESS_PAYMENT_DISMISSED"
       ) {
-        setIsIframeOpen(false);
-        setIframeUrl(null);
-        setProcessing(false);
-        toast(
-          "Payment window closed. Complete your payment whenever you're ready.",
-          "info"
-        );
+        handleCancelledAttempt("Customer closed Cashfree payment modal");
       } else if (
         msgType === "CASHFREE_FAILED" ||
         msgType === "CASHFREE_ERROR" ||
         msgType === "SEAMLESS_PAYMENT_ERROR" ||
         msgType === "RAZORPAY_ERROR"
       ) {
-        setIsIframeOpen(false);
-        setIframeUrl(null);
-        setProcessing(false);
         const errMsg =
           typeof data.error === "string"
             ? data.error
             : "Payment was not completed. Please try again.";
-        setServerError(errMsg);
+        handleCancelledAttempt(errMsg, errMsg);
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [clearCart, finalizeVerifiedOrder, router, toast]);
+  }, [clearCart, finalizeVerifiedOrder, handleCancelledAttempt, router]);
 
   if (items.length === 0 && !verifyingPayment) {
     return (
@@ -368,7 +751,48 @@ export default function CheckoutPage() {
     );
   }
 
-  const onSubmit = async (address: AddressFormValues) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validateAndGetErrors();
+    setFieldErrors(errs);
+
+    const firstBadField = FIELD_ORDER.find((k) => Boolean(errs[k]));
+    if (firstBadField) {
+      const msg = errs[firstBadField] || "Please check the highlighted fields.";
+      toast(msg, "error");
+      const el = document.getElementById(`checkout-${firstBadField}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const cleanPhone = cleanIndianPhone(form.phone);
+    const effectiveEmail =
+      form.email.trim() || synthesizeFallbackEmail(cleanPhone);
+    const fullAddressLine = form.landmark.trim()
+      ? `${form.addressLine1.trim()}, Near ${form.landmark.trim()}`
+      : form.addressLine1.trim();
+
+    const address: ShippingAddress = {
+      name: form.name.trim(),
+      phone: cleanPhone,
+      email: effectiveEmail,
+      addressLine1: fullAddressLine,
+      landmark: form.landmark.trim() || undefined,
+      city: form.city.trim(),
+      state: form.state.trim(),
+      postalCode: form.postalCode.trim(),
+      country: "IN",
+      gstDetails: hasGst
+        ? {
+            companyName: gstDetails.companyName.trim(),
+            gstin: gstDetails.gstin.trim().toUpperCase(),
+          }
+        : null,
+    };
+
     setProcessing(true);
     setServerError(null);
     trackEvent("begin_checkout", {
@@ -379,7 +803,6 @@ export default function CheckoutPage() {
     try {
       let session: ActiveOrderSession | null = null;
 
-      // 1. Try authoritative Next.js API checkout route first
       try {
         const checkoutRes = await fetch("/api/checkout", {
           method: "POST",
@@ -409,6 +832,8 @@ export default function CheckoutPage() {
             orderNumber: checkoutData.orderNumber,
             gatewayOrderId: checkoutData.payment.providerOrderId,
             amountPaise: checkoutData.payment.amountPaise,
+            customerEmail: effectiveEmail,
+            customerPhone: cleanPhone,
           };
         } else if (checkoutRes.status >= 400 && checkoutRes.status < 404) {
           const errData = (await checkoutRes.json().catch(() => ({}))) as {
@@ -419,10 +844,9 @@ export default function CheckoutPage() {
           return;
         }
       } catch {
-        // Static export fallback below (e.g. GitHub Pages)
+        // Static export fallback below
       }
 
-      // 2. Fallback order creation when running on static hosting without API routes
       if (!session) {
         const rand = Math.floor(100000 + Math.random() * 900000);
         const orderId = `ord_${Date.now()}_${Math.random()
@@ -436,16 +860,17 @@ export default function CheckoutPage() {
           orderId,
           orderNumber,
           gatewayOrderId,
-          amountPaise: totals.totalPaise,
+          amountPaise: payablePreviewPaise,
+          customerEmail: effectiveEmail,
+          customerPhone: cleanPhone,
         };
       }
 
-      // Persist pending order locally so returnUrl redirects & /orders can hydrate seamlessly
       const now = new Date().toISOString();
       const localPendingOrder: Order = {
         id: session.orderId,
         orderNumber: session.orderNumber,
-        guestEmail: address.email,
+        guestEmail: effectiveEmail,
         status: "pending_payment",
         currency: "INR",
         couponCode:
@@ -481,9 +906,9 @@ export default function CheckoutPage() {
             id: `evt_${Date.now()}`,
             fromStatus: null,
             toStatus: "pending_payment",
-            actor: address.email,
+            actor: effectiveEmail,
             source: "checkout",
-            reason: `Initiated Cashfree payment via ${CASHFREE_PROXY_HOST}.`,
+            reason: `Initiated 100% Prepaid Cashfree checkout via ${CASHFREE_PROXY_HOST}.`,
             timestamp: now,
           },
         ],
@@ -493,7 +918,6 @@ export default function CheckoutPage() {
       saveLocalOrder(localPendingOrder);
       activeSessionRef.current = session;
 
-      // Sync order & profile to Firestore + dispatch Telegram Prepaid Initiated alert non-blockingly
       void Promise.allSettled([
         createFirestoreOrder({
           orderId: session.orderId,
@@ -501,16 +925,19 @@ export default function CheckoutPage() {
           gatewayOrderId: session.gatewayOrderId,
           shippingAddress: address,
           items,
+          freeGifts,
           subtotalPaise: totals.subtotalPaise,
           discountPaise: totals.discountPaise,
+          prepaidDiscountPaise: totals.prepaidDiscountPaise || 0,
           shippingPaise: totals.shippingPaise,
+          taxPaise: totals.taxPaise,
           totalPaise: session.amountPaise,
           couponCode:
             coupon && totals.discountPaise > 0 ? coupon.code : undefined,
         }),
         logAbandonedCart({
-          email: address.email,
-          phone: address.phone,
+          email: effectiveEmail,
+          phone: cleanPhone,
           name: address.name,
           items,
           subtotalPaise: session.amountPaise,
@@ -567,7 +994,6 @@ export default function CheckoutPage() {
 
   return (
     <>
-      {/* Pre-warm TLS/TCP handshake with the Cashfree gateway hub */}
       <link
         rel="preconnect"
         href={CASHFREE_PROXY_ORIGIN}
@@ -588,7 +1014,7 @@ export default function CheckoutPage() {
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <form
             id="checkout-form"
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleFormSubmit}
             className="space-y-5 lg:col-span-7"
             noValidate
           >
@@ -600,7 +1026,7 @@ export default function CheckoutPage() {
               <div className="flex items-center gap-2 rounded-2xl border border-[var(--color-accent-lime)] bg-[#F7FDE2] px-4 py-3 text-xs font-medium text-[#121212]">
                 <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-cobalt)]" />
                 <span>
-                  Admin Live Test Mode active for <strong>{watchedEmail}</strong>{" "}
+                  Admin Live Test Mode active for <strong>{form.email}</strong>{" "}
                   — Cashfree gateway will charge <strong>₹1.00</strong>.
                 </span>
               </div>
@@ -608,115 +1034,285 @@ export default function CheckoutPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
-                  Full Name *
-                </label>
-                <input
-                  {...register("name")}
-                  className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
-                />
-                {errors.name && (
-                  <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>
-                )}
-              </div>
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  {...register("email")}
-                  className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
-                />
-                {errors.email && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
+                <label
+                  htmlFor="checkout-phone"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
                   10-Digit Mobile *
                 </label>
                 <input
+                  id="checkout-phone"
                   type="tel"
-                  {...register("phone")}
+                  inputMode="numeric"
+                  maxLength={12}
+                  value={form.phone}
+                  onChange={(e) => setFieldValue("phone", e.target.value)}
+                  onBlur={handlePhoneBlur}
                   placeholder="9876543210"
+                  aria-invalid={Boolean(fieldErrors.phone)}
                   className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
                 />
-                {errors.phone && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {errors.phone.message}
-                  </p>
+                {fieldErrors.phone && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>
                 )}
               </div>
+
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
-                  6-Digit PIN Code *
+                <label
+                  htmlFor="checkout-name"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  Full Name *
                 </label>
                 <input
+                  id="checkout-name"
                   type="text"
-                  maxLength={6}
-                  {...register("postalCode")}
-                  placeholder="400001"
+                  value={form.name}
+                  onChange={(e) => setFieldValue("name", e.target.value)}
+                  onBlur={handleNameBlur}
+                  placeholder="Aarav Sharma"
+                  aria-invalid={Boolean(fieldErrors.name)}
                   className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
                 />
-                {errors.postalCode && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {errors.postalCode.message}
-                  </p>
+                {fieldErrors.name && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
                 )}
               </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium uppercase tracking-wider">
-                Address Line 1 *
-              </label>
-              <input
-                {...register("addressLine1")}
-                placeholder="Flat, building, street"
-                className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
-              />
-              {errors.addressLine1 && (
-                <p className="mt-1 text-xs text-red-600">
-                  {errors.addressLine1.message}
-                </p>
-              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
-                  City *
+                <label
+                  htmlFor="checkout-email"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  Email Address (Optional — for Order Updates)
                 </label>
                 <input
-                  {...register("city")}
+                  id="checkout-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setFieldValue("email", e.target.value)}
+                  onBlur={handleEmailBlur}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
                   className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
                 />
-                {errors.city && (
+                {fieldErrors.email && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-postalCode"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  6-Digit PIN Code *
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    id="checkout-postalCode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={form.postalCode}
+                    onChange={(e) => void handlePincodeChange(e.target.value)}
+                    onBlur={handlePincodeBlur}
+                    placeholder="400001"
+                    aria-invalid={Boolean(fieldErrors.postalCode)}
+                    className="w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 pr-9 text-sm"
+                  />
+                  {pincodeLoading && (
+                    <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-[var(--color-accent-cobalt)]" />
+                  )}
+                  {!pincodeLoading && pincodeSuccess && (
+                    <CheckCircle2 className="absolute right-3 top-3 h-4 w-4 text-[#15803d]" />
+                  )}
+                </div>
+                {pincodeSuccess && form.city && (
+                  <p className="mt-1 text-xs text-[#15803d]">
+                    Auto-filled {form.city}, {form.state}
+                  </p>
+                )}
+                {fieldErrors.postalCode && (
                   <p className="mt-1 text-xs text-red-600">
-                    {errors.city.message}
+                    {fieldErrors.postalCode}
                   </p>
                 )}
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider">
+                <label
+                  htmlFor="checkout-addressLine1"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  House / Flat / Street Address *
+                </label>
+                <input
+                  id="checkout-addressLine1"
+                  type="text"
+                  value={form.addressLine1}
+                  onChange={(e) => setFieldValue("addressLine1", e.target.value)}
+                  placeholder="Flat 402, Sea Breeze, Bandra West"
+                  aria-invalid={Boolean(fieldErrors.addressLine1)}
+                  className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
+                />
+                {fieldErrors.addressLine1 && (
+                  <p className="mt-1 text-xs text-red-600">
+                    {fieldErrors.addressLine1}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-landmark"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  Landmark (Optional)
+                </label>
+                <input
+                  id="checkout-landmark"
+                  type="text"
+                  value={form.landmark}
+                  onChange={(e) => setFieldValue("landmark", e.target.value)}
+                  placeholder="Near Linking Road"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="checkout-city"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
+                  City / District *
+                </label>
+                <input
+                  id="checkout-city"
+                  type="text"
+                  value={form.city}
+                  onChange={(e) => setFieldValue("city", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.city)}
+                  className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
+                />
+                {fieldErrors.city && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors.city}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-state"
+                  className="block text-xs font-medium uppercase tracking-wider"
+                >
                   State *
                 </label>
-                <input
-                  {...register("state")}
+                <select
+                  id="checkout-state"
+                  value={form.state}
+                  onChange={(e) => setFieldValue("state", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.state)}
                   className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
-                />
-                {errors.state && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {errors.state.message}
-                  </p>
+                >
+                  <option value="">Select Indian State / UT</option>
+                  {INDIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.state && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors.state}</p>
                 )}
               </div>
+            </div>
+
+            {/* Optional GST Invoice Toggle */}
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-4">
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[#121212]">
+                <input
+                  type="checkbox"
+                  checked={hasGst}
+                  onChange={(e) => setHasGst(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#121212]"
+                />
+                Use GST Invoice for Business Claim (Optional)
+              </label>
+
+              {hasGst && (
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="checkout-companyName"
+                      className="block text-xs font-medium uppercase tracking-wider"
+                    >
+                      Registered Company Name *
+                    </label>
+                    <input
+                      id="checkout-companyName"
+                      type="text"
+                      value={gstDetails.companyName}
+                      onChange={(e) => {
+                        setGstDetails((prev) => ({
+                          ...prev,
+                          companyName: e.target.value,
+                        }));
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.companyName;
+                          return next;
+                        });
+                      }}
+                      placeholder="HYPHEN Studios Pvt Ltd"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm"
+                    />
+                    {fieldErrors.companyName && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {fieldErrors.companyName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="checkout-gstin"
+                      className="block text-xs font-medium uppercase tracking-wider"
+                    >
+                      15-Char GSTIN *
+                    </label>
+                    <input
+                      id="checkout-gstin"
+                      type="text"
+                      maxLength={20}
+                      value={gstDetails.gstin}
+                      onChange={(e) => {
+                        setGstDetails((prev) => ({
+                          ...prev,
+                          gstin: e.target.value.toUpperCase(),
+                        }));
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.gstin;
+                          return next;
+                        });
+                      }}
+                      placeholder="27AABCU9603R1ZM"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm uppercase"
+                    />
+                    {fieldErrors.gstin && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {fieldErrors.gstin}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {serverError && (
@@ -737,12 +1333,12 @@ export default function CheckoutPage() {
                 ? "Opening Secure Gateway..."
                 : adminTestActive
                 ? `Pay ₹1.00 (Admin Test • Order Total ${formatINR(totals.totalPaise)})`
-                : `Pay ${formatINR(totals.totalPaise)}`}
+                : `Pay ${formatINR(totals.totalPaise)} (100% Prepaid)`}
             </button>
 
             <p className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
               <ShieldCheck className="h-4 w-4" />
-              256-bit TLS encrypted Cashfree gateway. No raw card details stored.
+              256-bit TLS encrypted Cashfree gateway. No COD — instant confirmation.
             </p>
           </form>
 
@@ -770,7 +1366,58 @@ export default function CheckoutPage() {
                   </span>
                 </li>
               ))}
+              {freeGifts.map((gift) => (
+                <li
+                  key={gift.variantId}
+                  className="flex justify-between py-3 text-sm text-[#15803d]"
+                >
+                  <div>
+                    <p className="font-medium">{gift.name} (Free Gift)</p>
+                    <p className="text-xs opacity-80">{gift.size} × 1</p>
+                  </div>
+                  <span className="font-semibold">FREE</span>
+                </li>
+              ))}
             </ul>
+
+            {/* Direct Promo / Voucher Code Input */}
+            <div className="mt-4 border-t border-[var(--color-border-subtle)] pt-4">
+              {coupon ? (
+                <div className="flex items-center justify-between rounded-xl bg-[var(--color-bg-sage)] px-3.5 py-2 text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold text-[#15803d]">
+                    <Tag className="h-3.5 w-3.5" /> {coupon.code} applied (-
+                    {formatINR(totals.discountPaise)})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    className="font-medium text-[#121212] underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCouponSubmit} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="Promo code (e.g. GLOW10)"
+                    className="flex-1 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-xs uppercase focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={applyingCoupon}
+                    className="rounded-full border border-[#121212] px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-[#121212] hover:text-white disabled:opacity-50"
+                  >
+                    {applyingCoupon ? "..." : "Apply"}
+                  </button>
+                </form>
+              )}
+              {couponError && (
+                <p className="mt-1.5 text-xs text-red-600">{couponError}</p>
+              )}
+            </div>
 
             <div className="mt-4 space-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-sm">
               <div className="flex justify-between">
@@ -800,7 +1447,7 @@ export default function CheckoutPage() {
                 <span className="tabular-nums">{formatINR(totals.taxPaise)}</span>
               </div>
               <div className="flex justify-between border-t border-[var(--color-border-subtle)] pt-3 text-base font-semibold">
-                <span>Total</span>
+                <span>Total (100% Prepaid)</span>
                 <span className="tabular-nums">
                   {formatINR(totals.totalPaise)}
                 </span>
@@ -865,15 +1512,9 @@ export default function CheckoutPage() {
         >
           <button
             type="button"
-            onClick={() => {
-              setIsIframeOpen(false);
-              setIframeUrl(null);
-              setProcessing(false);
-              toast(
-                "Payment window closed. Complete your order whenever you're ready.",
-                "info"
-              );
-            }}
+            onClick={() =>
+              handleCancelledAttempt("Customer clicked close payment modal")
+            }
             aria-label="Close payment modal"
             title="Close payment window"
             className="right-4 top-4 absolute z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white/95 text-[#121212] shadow-xl transition-transform hover:scale-105"
@@ -887,21 +1528,6 @@ export default function CheckoutPage() {
             className="h-full w-full border-0 bg-transparent"
             allow="payment *; clipboard-read *; clipboard-write *"
           />
-        </div>
-      )}
-
-      {/* Verifying Overlay */}
-      {verifyingPayment && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="flex max-w-sm flex-col items-center rounded-3xl bg-white p-8 text-center shadow-2xl">
-            <Loader2 className="h-9 w-9 animate-spin text-[var(--color-accent-cobalt)]" />
-            <h2 className="mt-4 font-display text-lg font-semibold text-[#121212]">
-              Verifying Payment...
-            </h2>
-            <p className="mt-1.5 text-xs text-[var(--color-ink-secondary)]">
-              Confirming transaction securely with Cashfree. Do not close this tab.
-            </p>
-          </div>
         </div>
       )}
     </>

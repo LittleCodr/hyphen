@@ -9,6 +9,7 @@ import {
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
 import { calculateCartTotals } from "@/lib/pricing/calculator";
+import { validateCouponClientOrServer } from "@/lib/coupons/validate-client";
 import type { CartItem, CartTotals, Coupon, Product, ProductVariant } from "@/types/commerce";
 
 interface CartContextValue {
@@ -24,7 +25,7 @@ interface CartContextValue {
   addItem: (product: Product, variant: ProductVariant, quantity?: number) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
-  applyCoupon: (code: string) => Promise<boolean>;
+  applyCoupon: (code: string, customerEmail?: string) => Promise<boolean>;
   removeCoupon: () => void;
   clearCart: () => void;
 }
@@ -163,38 +164,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const applyCoupon = useCallback(
-    async (code: string): Promise<boolean> => {
+    async (code: string, customerEmail?: string): Promise<boolean> => {
       setCouponError(null);
-      const trimmed = code.trim().toUpperCase();
-      if (!trimmed) {
-        setCouponError("Enter a coupon code.");
+      const outcome = await validateCouponClientOrServer(
+        code,
+        totals.subtotalPaise,
+        customerEmail
+      );
+      if (!outcome.valid || !outcome.coupon) {
+        setCouponError(outcome.error || "Invalid coupon code.");
         return false;
       }
-      try {
-        const res = await fetch("/api/coupons/validate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            code: trimmed,
-            subtotalPaise: totals.subtotalPaise,
-          }),
-        });
-        const data = (await res.json()) as {
-          valid: boolean;
-          coupon?: Coupon;
-          error?: string;
-        };
-        if (!res.ok || !data.valid || !data.coupon) {
-          setCouponError(data.error || "Invalid coupon code.");
-          return false;
-        }
-        setCoupon(data.coupon);
-        setAnnouncement(`Applied coupon ${data.coupon.code}.`);
-        return true;
-      } catch {
-        setCouponError("Unable to validate coupon right now.");
-        return false;
-      }
+      setCoupon(outcome.coupon);
+      setAnnouncement(`Applied coupon ${outcome.coupon.code}.`);
+      return true;
     },
     [totals.subtotalPaise]
   );

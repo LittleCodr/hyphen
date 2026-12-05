@@ -11,6 +11,7 @@ export type AnalyticsEventName =
   | "remove_from_cart"
   | "view_cart"
   | "begin_checkout"
+  | "contact_completed"
   | "add_shipping_info"
   | "add_payment_info"
   | "purchase"

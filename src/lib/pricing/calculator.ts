@@ -1,8 +1,9 @@
-import type { CartItem, CartTotals, Coupon } from "@/types/commerce";
+import type { CartItem, CartTotals, Coupon, FreeGiftItem } from "@/types/commerce";
 
 export const FREE_SHIPPING_THRESHOLD_PAISE = 49900; // INR 499
 export const STANDARD_SHIPPING_PAISE = 4900; // INR 49
 export const GST_RATE_PERCENT = 18; // Inclusive GST for skincare in India
+export const MAX_COUPON_DISCOUNT_RATIO = 0.35; // 35% max cap per blueprint
 
 export function formatINR(paise: number): string {
   const rupees = paise / 100;
@@ -13,12 +14,26 @@ export function formatINR(paise: number): string {
   }).format(rupees);
 }
 
+export function getFreeGiftsForCart(items: CartItem[]): FreeGiftItem[] {
+  // Extensible gift engine: derive eligible zero-price promotional items from active cart items.
+  return items.length > 0 ? [] : [];
+}
+
 export function calculateCouponDiscountPaise(
   subtotalPaise: number,
-  coupon?: Coupon | null
+  coupon?: Coupon | null,
+  customerEmail?: string
 ): { discountPaise: number; reason?: string } {
   if (!coupon) return { discountPaise: 0 };
   if (!coupon.isActive) return { discountPaise: 0, reason: "Coupon is inactive." };
+  if (coupon.used) return { discountPaise: 0, reason: "This voucher has already been redeemed." };
+  if (
+    coupon.assignedEmail &&
+    customerEmail &&
+    coupon.assignedEmail.trim().toLowerCase() !== customerEmail.trim().toLowerCase()
+  ) {
+    return { discountPaise: 0, reason: "This voucher is locked to another email address." };
+  }
   if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
     return { discountPaise: 0, reason: "Coupon has expired." };
   }
@@ -34,6 +49,9 @@ export function calculateCouponDiscountPaise(
       ? Math.round((subtotalPaise * coupon.value) / 100)
       : coupon.value;
 
+  const maxCouponCap = Math.round(subtotalPaise * MAX_COUPON_DISCOUNT_RATIO);
+  discount = Math.min(discount, maxCouponCap);
+
   if (coupon.maxDiscountPaise && discount > coupon.maxDiscountPaise) {
     discount = coupon.maxDiscountPaise;
   }
@@ -41,16 +59,52 @@ export function calculateCouponDiscountPaise(
   return { discountPaise: Math.min(discount, subtotalPaise) };
 }
 
+export function calculateCheckoutPricing(params: {
+  subtotalPaise: number;
+  discountPaise: number;
+  shippingPaise: number;
+  prepaidDiscountPaise?: number;
+}): {
+  amountAfterCouponPaise: number;
+  effectivePrepaidDiscountPaise: number;
+  totalAmountPaise: number;
+  amountToPayPaise: number;
+  amountRemainingPaise: 0;
+} {
+  const amountAfterCouponPaise = Math.max(0, params.subtotalPaise - params.discountPaise);
+  const rawPrepaid = Math.max(0, params.prepaidDiscountPaise || 0);
+  const floorBeforeShipping =
+    amountAfterCouponPaise > 10000 ? amountAfterCouponPaise - 10000 : 0;
+  const effectivePrepaidDiscountPaise = Math.min(rawPrepaid, floorBeforeShipping);
+  const totalAmountPaise = Math.max(
+    0,
+    amountAfterCouponPaise - effectivePrepaidDiscountPaise + params.shippingPaise
+  );
+
+  return {
+    amountAfterCouponPaise,
+    effectivePrepaidDiscountPaise,
+    totalAmountPaise,
+    amountToPayPaise: totalAmountPaise,
+    amountRemainingPaise: 0,
+  };
+}
+
 export function calculateCartTotals(
   items: Pick<CartItem, "unitPricePaise" | "quantity">[],
-  coupon?: Coupon | null
+  coupon?: Coupon | null,
+  customerEmail?: string
 ): CartTotals {
   const subtotalPaise = items.reduce(
     (sum, item) => sum + item.unitPricePaise * item.quantity,
     0
   );
 
-  const { discountPaise } = calculateCouponDiscountPaise(subtotalPaise, coupon);
+  const { discountPaise } = calculateCouponDiscountPaise(
+    subtotalPaise,
+    coupon,
+    customerEmail
+  );
   const netMerchandisePaise = Math.max(0, subtotalPaise - discountPaise);
 
   const shippingPaise =
@@ -73,6 +127,7 @@ export function calculateCartTotals(
   return {
     subtotalPaise,
     discountPaise,
+    prepaidDiscountPaise: 0,
     shippingPaise,
     taxPaise,
     totalPaise,

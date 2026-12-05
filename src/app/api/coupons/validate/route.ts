@@ -6,6 +6,7 @@ import { calculateCouponDiscountPaise } from "@/lib/pricing/calculator";
 const reqSchema = z.object({
   code: z.string().min(1),
   subtotalPaise: z.number().int().nonnegative(),
+  customerEmail: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -29,7 +30,8 @@ export async function POST(req: Request) {
 
     const { discountPaise, reason } = calculateCouponDiscountPaise(
       parsed.data.subtotalPaise,
-      coupon
+      coupon,
+      parsed.data.customerEmail
     );
 
     if (reason) {

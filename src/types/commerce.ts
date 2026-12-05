@@ -170,6 +170,23 @@ export interface Coupon {
   maxDiscountPaise?: number;
   isActive: boolean;
   expiresAt?: string;
+  used?: boolean;
+  assignedEmail?: string;
+}
+
+export interface GstDetails {
+  companyName: string;
+  gstin: string;
+}
+
+export interface FreeGiftItem {
+  productId: string;
+  variantId: string;
+  name: string;
+  size: string;
+  pricePaise: 0;
+  isGift: true;
+  imageUrl?: string;
 }
 
 export interface CartItem {
@@ -190,6 +207,7 @@ export interface CartItem {
 export interface CartTotals {
   subtotalPaise: number;
   discountPaise: number;
+  prepaidDiscountPaise?: number;
   shippingPaise: number;
   taxPaise: number;
   totalPaise: number;
@@ -228,10 +246,12 @@ export interface ShippingAddress {
   email: string;
   addressLine1: string;
   addressLine2?: string;
+  landmark?: string;
   city: string;
   state: string;
   postalCode: string;
   country: "IN";
+  gstDetails?: GstDetails | null;
 }
 
 export interface OrderItemSnapshot {

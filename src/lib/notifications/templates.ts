@@ -640,6 +640,7 @@ export function formatAdRadarTelegram(params: {
     | "pincode_checked"
     | "add_to_cart"
     | "checkout_step"
+    | "contact_completed"
     | "ad_sale_converted";
   visitorId?: string;
   utmSource?: string;
@@ -657,6 +658,7 @@ export function formatAdRadarTelegram(params: {
     pincode_checked: "📍 AD VISITOR CHECKED DELIVERY PIN 📍",
     add_to_cart: "🛒 AD VISITOR ADDED TO CART 🛒",
     checkout_step: "⚡ AD VISITOR AT CHECKOUT ⚡",
+    contact_completed: "📱 AD VISITOR COMPLETED CONTACT 📱",
     ad_sale_converted: "🚨💰 META ADS SALE CONVERTED! 💰🏆",
   };
 

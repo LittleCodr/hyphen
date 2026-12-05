@@ -287,6 +287,7 @@ export async function trackAdLeadActionClient(
     | "pincode_checked"
     | "add_to_cart"
     | "checkout_step"
+    | "contact_completed"
     | "ad_sale_converted",
   extra?: {
     detail?: string;

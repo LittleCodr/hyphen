@@ -29,25 +29,30 @@ service cloud.firestore {
     // Collection: users/{uid}
     //   - Subcollections: addresses/{addressId}, wishlist/{itemId}, recentlyViewed/{itemId}
     //   - Fields: uid, storeBrand, name, displayName, email, phone, photoURL,
-    //             defaultAddress (map), role ('customer' | 'admin'), createdAt, updatedAt
+    //             defaultAddress (map, optional landmark), gstDetails (null | map),
+    //             role ('customer' | 'admin'), createdAt, updatedAt
     //   - Owner read/create/update (no role self-escalation); admin read/write/delete.
     //
     // Collection: orders/{orderId}
     //   - Subcollections: items/{itemId}, statusHistory/{eventId}
     //   - Fields: storeBrand, storeDomain, orderId, orderNumber, gatewayOrderId,
     //             userId (immutable), customerUid (immutable), contactInfo (map),
-    //             shippingAddress (map), items (list <= 50), couponCode (string|null),
-    //             subtotal, discount, shipping, codFee (0), totalAmount, amountToPay,
-    //             amountRemaining (0), paymentMethod ('prepaid'), paymentStatus,
-    //             status, paymentDetails (map), courierPartner, trackingNumber,
-    //             statusHistory (list <= 50), createdAt (immutable), updatedAt
+    //             shippingAddress (map, optional landmark), billingAddress (map),
+    //             gstDetails (null | map), items (list <= 50), freeGifts (list <= 20),
+    //             couponCode (string|null), subtotal, discount, prepaidDiscount, tax,
+    //             shipping, codFee (0), totalAmount, amountToPay, amountRemaining (0),
+    //             paymentMethod ('prepaid'), paymentStatus, status, paymentDetails (map),
+    //             courierPartner, trackingNumber, statusHistory (list <= 50),
+    //             source, thankYouPageReached, notificationsSent,
+    //             createdAt (immutable), updatedAt
     //   - Customer create (authenticated, userId == request.auth.uid, prepaid pending);
-    //     owner or admin read; admin update; delete disallowed.
+    //     owner or admin read; admin update (or owner update limited strictly to
+    //     thankYouPageReached == true and updatedAt == request.time); delete disallowed.
     //
     // Collection: abandoned_carts/{cartKey}
     //   - Fields: storeBrand, storeDomain, email, phone, name, cartItems (list <= 50),
-    //             subtotal, orderId, status, recovered, notified, lastActive,
-    //             updatedAt, paidAt, userId
+    //             subtotal, orderId, status, failedReason, recovered, notified,
+    //             lastActive, updatedAt, paidAt, userId
     //   - Authenticated create/update with schema validation & request.time; admin read/delete.
     //
     // Collection: promo_emails/{docId}
@@ -56,7 +61,9 @@ service cloud.firestore {
     //
     // Collection: coupons/{couponId}
     //   - Fields: id, code, description, type ('percentage' | 'fixed_paise'), value,
-    //             minOrderPaise, maxDiscountPaise, isActive, expiresAt, createdAt, updatedAt
+    //             minOrderPaise, minimumOrderAmount, maxDiscountPaise, isActive,
+    //             used, usedAt, usedByOrderId, assignedEmail, customerEmail,
+    //             expiresAt, createdAt, updatedAt
     //   - Public read when isActive == true; admin create/update/delete.
     //
     // Collection: contact_messages/{messageId}
@@ -151,19 +158,30 @@ service cloud.firestore {
 
     function isValidUserAddressMap(addr) {
       return addr is map &&
-        addr.keys().hasOnly(['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country']) &&
+        addr.keys().hasOnly(['addressLine1', 'addressLine2', 'landmark', 'city', 'state', 'postalCode', 'country']) &&
         (!('addressLine1' in addr) || (addr.addressLine1 is string && addr.addressLine1.size() <= 250)) &&
         (!('addressLine2' in addr) || (addr.addressLine2 is string && addr.addressLine2.size() <= 250)) &&
+        (!('landmark' in addr) || (addr.landmark is string && addr.landmark.size() <= 200)) &&
         (!('city' in addr) || (addr.city is string && addr.city.size() <= 100)) &&
         (!('state' in addr) || (addr.state is string && addr.state.size() <= 100)) &&
         (!('postalCode' in addr) || (addr.postalCode is string && addr.postalCode.size() <= 20)) &&
         (!('country' in addr) || (addr.country is string && addr.country.size() <= 50));
     }
 
+    function isValidGstDetails(gst) {
+      return gst == null || (
+        gst is map &&
+        gst.keys().hasOnly(['companyName', 'gstin']) &&
+        gst.keys().hasAll(['companyName', 'gstin']) &&
+        gst.companyName is string && gst.companyName.size() >= 1 && gst.companyName.size() <= 160 &&
+        gst.gstin is string && gst.gstin.size() >= 15 && gst.gstin.size() <= 20
+      );
+    }
+
     function isValidUserFields(data, uid) {
       return hasOnlyAllowedFields([
           'uid', 'storeBrand', 'name', 'displayName', 'email', 'phone',
-          'photoURL', 'defaultAddress', 'role', 'createdAt', 'updatedAt'
+          'photoURL', 'defaultAddress', 'gstDetails', 'role', 'createdAt', 'updatedAt'
         ]) &&
         isValidOptionalString('uid', 1, 128) &&
         (!('uid' in data) || data.uid == uid) &&
@@ -174,6 +192,7 @@ service cloud.firestore {
         isValidOptionalString('phone', 0, 25) &&
         (!('photoURL' in data) || isValidUrl(data.photoURL)) &&
         (!('defaultAddress' in data) || isValidUserAddressMap(data.defaultAddress)) &&
+        (!('gstDetails' in data) || isValidGstDetails(data.gstDetails)) &&
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
@@ -212,11 +231,12 @@ service cloud.firestore {
 
     function isValidOrderShippingAddress(addr) {
       return addr is map &&
-        addr.keys().hasOnly(['name', 'address', 'addressLine2', 'city', 'state', 'pincode', 'country']) &&
+        addr.keys().hasOnly(['name', 'address', 'addressLine2', 'landmark', 'city', 'state', 'pincode', 'country']) &&
         addr.keys().hasAll(['name', 'address', 'city', 'state', 'pincode', 'country']) &&
         addr.name is string && addr.name.size() >= 1 && addr.name.size() <= 120 &&
         addr.address is string && addr.address.size() >= 1 && addr.address.size() <= 250 &&
         (!('addressLine2' in addr) || (addr.addressLine2 is string && addr.addressLine2.size() <= 250)) &&
+        (!('landmark' in addr) || (addr.landmark is string && addr.landmark.size() <= 200)) &&
         addr.city is string && addr.city.size() >= 1 && addr.city.size() <= 100 &&
         addr.state is string && addr.state.size() >= 1 && addr.state.size() <= 100 &&
         addr.pincode is string && addr.pincode.size() >= 4 && addr.pincode.size() <= 20 &&
@@ -226,11 +246,13 @@ service cloud.firestore {
     function isValidOrderBase(data) {
       return hasOnlyAllowedFields([
           'storeBrand', 'storeDomain', 'orderId', 'orderNumber', 'gatewayOrderId',
-          'userId', 'customerUid', 'contactInfo', 'shippingAddress', 'items',
-          'couponCode', 'subtotal', 'discount', 'shipping', 'codFee',
-          'totalAmount', 'amountToPay', 'amountRemaining', 'paymentMethod',
-          'paymentStatus', 'status', 'paymentDetails', 'courierPartner',
-          'trackingNumber', 'statusHistory', 'createdAt', 'updatedAt'
+          'userId', 'customerUid', 'contactInfo', 'shippingAddress', 'billingAddress',
+          'gstDetails', 'items', 'freeGifts', 'couponCode', 'subtotal', 'discount',
+          'prepaidDiscount', 'tax', 'shipping', 'codFee', 'totalAmount',
+          'amountToPay', 'amountRemaining', 'paymentMethod', 'paymentStatus',
+          'status', 'paymentDetails', 'courierPartner', 'trackingNumber',
+          'statusHistory', 'source', 'thankYouPageReached', 'notificationsSent',
+          'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'storeBrand', 'orderId', 'orderNumber', 'userId',
@@ -248,10 +270,15 @@ service cloud.firestore {
         isValidOptionalString('customerUid', 1, 128) &&
         isValidOrderContactInfo(data.contactInfo) &&
         isValidOrderShippingAddress(data.shippingAddress) &&
+        (!('billingAddress' in data) || isValidOrderShippingAddress(data.billingAddress)) &&
+        (!('gstDetails' in data) || isValidGstDetails(data.gstDetails)) &&
         data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        (!('freeGifts' in data) || isValidList(data.freeGifts, 20)) &&
         (!('couponCode' in data) || data.couponCode == null || (data.couponCode is string && data.couponCode.size() <= 40)) &&
         isNonNegativeBoundedNumber(data.subtotal, 100000000) &&
         isNonNegativeBoundedNumber(data.discount, 100000000) &&
+        (!('prepaidDiscount' in data) || isNonNegativeBoundedNumber(data.prepaidDiscount, 100000000)) &&
+        (!('tax' in data) || isNonNegativeBoundedNumber(data.tax, 100000000)) &&
         isNonNegativeBoundedNumber(data.shipping, 10000000) &&
         data.codFee == 0 &&
         isNonNegativeBoundedNumber(data.totalAmount, 100000000) &&
@@ -269,6 +296,9 @@ service cloud.firestore {
         isValidOptionalString('courierPartner', 1, 100) &&
         isValidOptionalString('trackingNumber', 1, 120) &&
         (!('statusHistory' in data) || isValidList(data.statusHistory, 50)) &&
+        isValidOptionalString('source', 0, 60) &&
+        (!('thankYouPageReached' in data) || data.thankYouPageReached is bool) &&
+        (!('notificationsSent' in data) || data.notificationsSent is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -276,6 +306,9 @@ service cloud.firestore {
     function isValidPrepaidOrderCreate(data) {
       return isValidOrderBase(data) &&
         data.userId == request.auth.uid &&
+        data.paymentMethod == 'prepaid' &&
+        data.codFee == 0 &&
+        data.amountRemaining == 0 &&
         data.paymentStatus == 'pending' &&
         data.status in ['pending', 'pending_payment'] &&
         data.createdAt == request.time &&
@@ -287,11 +320,26 @@ service cloud.firestore {
         areImmutableFieldsUnchanged(['orderId', 'orderNumber', 'userId', 'customerUid', 'createdAt']);
     }
 
+    function isOrderOwner() {
+      return isAuthenticated() && (
+        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+        ('customerUid' in resource.data && resource.data.customerUid == request.auth.uid)
+      );
+    }
+
+    function isValidOrderOwnerThankYouUpdate(data) {
+      return isValidOrderUpdate(data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['thankYouPageReached', 'updatedAt']) &&
+        'thankYouPageReached' in data &&
+        data.thankYouPageReached == true &&
+        data.updatedAt == request.time;
+    }
+
     function isValidAbandonedCart(data) {
       return hasOnlyAllowedFields([
           'storeBrand', 'storeDomain', 'email', 'phone', 'name',
-          'cartItems', 'subtotal', 'orderId', 'status', 'recovered',
-          'notified', 'lastActive', 'updatedAt', 'paidAt', 'userId'
+          'cartItems', 'subtotal', 'orderId', 'status', 'failedReason',
+          'recovered', 'notified', 'lastActive', 'updatedAt', 'paidAt', 'userId'
         ]) &&
         hasRequiredFields(['storeBrand', 'status', 'updatedAt']) &&
         data.storeBrand is string && data.storeBrand == 'hyphen' &&
@@ -303,6 +351,7 @@ service cloud.firestore {
         (!('subtotal' in data) || isNonNegativeBoundedNumber(data.subtotal, 100000000)) &&
         (!('orderId' in data) || data.orderId == null || (data.orderId is string && data.orderId.size() <= 120)) &&
         data.status in ['active', 'pending', 'failed', 'abandoned', 'recovered', 'paid'] &&
+        isValidOptionalString('failedReason', 0, 300) &&
         (!('recovered' in data) || data.recovered is bool) &&
         (!('notified' in data) || data.notified is bool) &&
         (!('lastActive' in data) || data.lastActive is timestamp) &&
@@ -324,7 +373,9 @@ service cloud.firestore {
     function isValidCoupon(data) {
       return hasOnlyAllowedFields([
           'id', 'code', 'description', 'type', 'value', 'minOrderPaise',
-          'maxDiscountPaise', 'isActive', 'expiresAt', 'createdAt', 'updatedAt'
+          'minimumOrderAmount', 'maxDiscountPaise', 'isActive', 'used',
+          'usedAt', 'usedByOrderId', 'assignedEmail', 'customerEmail',
+          'expiresAt', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields(['code', 'type', 'value', 'isActive']) &&
         isValidOptionalString('id', 1, 80) &&
@@ -333,11 +384,17 @@ service cloud.firestore {
         data.type in ['percentage', 'fixed_paise'] &&
         (data.value is int || data.value is float) && data.value > 0 && data.value <= 10000000 &&
         (!('minOrderPaise' in data) || isNonNegativeBoundedNumber(data.minOrderPaise, 100000000)) &&
+        (!('minimumOrderAmount' in data) || isNonNegativeBoundedNumber(data.minimumOrderAmount, 100000000)) &&
         (!('maxDiscountPaise' in data) || isNonNegativeBoundedNumber(data.maxDiscountPaise, 100000000)) &&
         data.isActive is bool &&
-        (!('expiresAt' in data) || data.expiresAt is string || data.expiresAt is timestamp) &&
-        (!('createdAt' in data) || data.createdAt is string || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || data.updatedAt is string || data.updatedAt is timestamp);
+        (!('used' in data) || data.used is bool) &&
+        (!('usedAt' in data) || (data.usedAt is string && data.usedAt.size() <= 64) || data.usedAt is timestamp) &&
+        isValidOptionalString('usedByOrderId', 0, 120) &&
+        isValidOptionalString('assignedEmail', 0, 254) &&
+        isValidOptionalString('customerEmail', 0, 254) &&
+        (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 64) || data.expiresAt is timestamp) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
     }
 
     function isValidContactMessage(data) {
@@ -455,17 +512,14 @@ service cloud.firestore {
     // ===============================================================
 
     // Prepaid Orders: authenticated customers create own pending prepaid order;
-    // owner or admin read; admin-only updates; no client deletes
+    // owner or admin read; admin updates (or owner update limited to
+    // thankYouPageReached == true and updatedAt == request.time); no client deletes
     match /orders/{orderId} {
-      allow read: if (
-        isAuthenticated() && (
-          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
-          ('customerUid' in resource.data && resource.data.customerUid == request.auth.uid)
-        )
-      ) || isAdmin();
+      allow read: if isOrderOwner() || isAdmin();
       allow create: if (isAuthenticated() && isValidPrepaidOrderCreate(request.resource.data)) ||
         (isAdmin() && isValidOrderBase(request.resource.data));
-      allow update: if isAdmin() && isValidOrderUpdate(request.resource.data);
+      allow update: if (isAdmin() && isValidOrderUpdate(request.resource.data)) ||
+        (isOrderOwner() && isValidOrderOwnerThankYouUpdate(request.resource.data));
       allow delete: if false;
 
       match /items/{itemId} {

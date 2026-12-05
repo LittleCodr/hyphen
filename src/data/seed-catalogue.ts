@@ -346,6 +346,26 @@ export const SEED_COUPONS: Coupon[] = [
     minOrderPaise: 99900,
     isActive: true,
   },
+  {
+    id: "cpn-welcome5",
+    code: "WELCOME",
+    description: "5% off welcome treat on all prepaid orders",
+    type: "percentage",
+    value: 5,
+    minOrderPaise: 0,
+    maxDiscountPaise: 20000,
+    isActive: true,
+  },
+  {
+    id: "cpn-hyphen15",
+    code: "HYPHEN15",
+    description: "15% off on orders above INR 1,499",
+    type: "percentage",
+    value: 15,
+    minOrderPaise: 149900,
+    maxDiscountPaise: 45000,
+    isActive: true,
+  },
 ];
 
 // Genuine reviews only — never fabricate synthetic reviews.

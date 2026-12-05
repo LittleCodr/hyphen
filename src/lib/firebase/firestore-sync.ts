@@ -5,6 +5,7 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -18,10 +19,38 @@ import {
   getFirebaseClientAuth,
   getFirebaseClientDb,
 } from "@/lib/firebase/client";
-import type { CartItem, OrderStatus, ShippingAddress } from "@/types/commerce";
+import type {
+  CartItem,
+  Coupon,
+  FreeGiftItem,
+  Order,
+  OrderStatus,
+  ShippingAddress,
+} from "@/types/commerce";
 
 const STORE_BRAND = "hyphen";
 const STORE_DOMAIN = "shophyphen.in";
+
+export function sanitizeForFirestore<T>(input: T): T {
+  if (input === undefined) return null as unknown as T;
+  if (Array.isArray(input)) {
+    return input.map((item) => sanitizeForFirestore(item)) as unknown as T;
+  }
+  if (
+    input !== null &&
+    typeof input === "object" &&
+    Object.getPrototypeOf(input) === Object.prototype
+  ) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = sanitizeForFirestore(v);
+      }
+    }
+    return out as T;
+  }
+  return input;
+}
 
 export function normalizeCartKeys(phone?: string, email?: string): string[] {
   const keys: string[] = [];
@@ -61,12 +90,13 @@ export async function logAbandonedCart(params: {
 
   const primaryKey = keys[0]!;
   try {
-    await initializeAnonymousAuth();
+    const uid = await initializeAnonymousAuth();
     await setDoc(
       doc(db, "abandoned_carts", primaryKey),
-      {
+      sanitizeForFirestore({
         storeBrand: STORE_BRAND,
         storeDomain: STORE_DOMAIN,
+        ...(uid ? { userId: uid } : {}),
         email: (params.email || "").trim().toLowerCase(),
         phone: (params.phone || "").replace(/\D/g, "").slice(-10),
         name: (params.name || "").trim(),
@@ -87,7 +117,7 @@ export async function logAbandonedCart(params: {
         notified: false,
         lastActive: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      },
+      }),
       { merge: true }
     );
   } catch {
@@ -98,26 +128,27 @@ export async function logAbandonedCart(params: {
 export async function updateAbandonedCartStatus(
   phone?: string,
   email?: string,
-  status: "paid" | "recovered" | "failed" = "paid",
+  status: "paid" | "recovered" | "failed" | "pending" = "paid",
   extra?: Record<string, unknown>
 ): Promise<void> {
   const db = getFirebaseClientDb();
   if (!db) return;
   const keys = normalizeCartKeys(phone, email);
   if (keys.length === 0) return;
+  await initializeAnonymousAuth();
 
   await Promise.allSettled(
     keys.map((key) =>
       setDoc(
         doc(db, "abandoned_carts", key),
-        {
+        sanitizeForFirestore({
           storeBrand: STORE_BRAND,
           status,
           recovered: status === "paid" || status === "recovered",
           updatedAt: serverTimestamp(),
           ...(status === "paid" ? { paidAt: serverTimestamp() } : {}),
           ...(extra || {}),
-        },
+        }),
         { merge: true }
       )
     )
@@ -130,9 +161,12 @@ export async function createFirestoreOrder(params: {
   gatewayOrderId: string;
   shippingAddress: ShippingAddress;
   items: CartItem[];
+  freeGifts?: FreeGiftItem[];
   subtotalPaise: number;
   discountPaise: number;
+  prepaidDiscountPaise?: number;
   shippingPaise: number;
+  taxPaise?: number;
   totalPaise: number;
   couponCode?: string;
 }): Promise<void> {
@@ -140,27 +174,27 @@ export async function createFirestoreOrder(params: {
   if (!db) return;
   try {
     const uid = (await initializeAnonymousAuth()) || `guest_${Date.now()}`;
-    await setDoc(doc(db, "orders", params.orderId), {
-      storeBrand: STORE_BRAND,
-      storeDomain: STORE_DOMAIN,
-      orderId: params.orderId,
-      orderNumber: params.orderNumber,
-      gatewayOrderId: params.gatewayOrderId,
-      userId: uid,
-      contactInfo: {
-        name: params.shippingAddress.name,
-        phone: params.shippingAddress.phone,
-        email: params.shippingAddress.email,
-      },
-      shippingAddress: {
-        name: params.shippingAddress.name,
-        address: params.shippingAddress.addressLine1,
-        city: params.shippingAddress.city,
-        state: params.shippingAddress.state,
-        pincode: params.shippingAddress.postalCode,
-        country: params.shippingAddress.country,
-      },
-      items: params.items.map((i) => ({
+    const fullAddress = params.shippingAddress.landmark?.trim()
+      ? `${params.shippingAddress.addressLine1}, Near ${params.shippingAddress.landmark.trim()}`
+      : params.shippingAddress.addressLine1;
+
+    const shippingMap = sanitizeForFirestore({
+      name: params.shippingAddress.name,
+      address: fullAddress,
+      ...(params.shippingAddress.addressLine2
+        ? { addressLine2: params.shippingAddress.addressLine2 }
+        : {}),
+      ...(params.shippingAddress.landmark
+        ? { landmark: params.shippingAddress.landmark }
+        : {}),
+      city: params.shippingAddress.city,
+      state: params.shippingAddress.state,
+      pincode: params.shippingAddress.postalCode,
+      country: params.shippingAddress.country,
+    });
+
+    const mappedItems = [
+      ...params.items.map((i) => ({
         productId: i.productId,
         variantId: i.variantId,
         slug: i.slug,
@@ -171,30 +205,181 @@ export async function createFirestoreOrder(params: {
         price: i.unitPricePaise,
         image: i.imageUrl,
         quantity: i.quantity,
+        isGift: false,
       })),
-      couponCode: params.couponCode || null,
-      subtotal: params.subtotalPaise,
-      discount: params.discountPaise,
-      shipping: params.shippingPaise,
-      codFee: 0,
-      totalAmount: params.totalPaise,
-      amountToPay: params.totalPaise,
-      amountRemaining: 0,
-      paymentMethod: "prepaid",
-      paymentStatus: "pending",
-      status: "pending",
-      statusHistory: [
-        {
-          status: "pending",
-          timestamp: new Date().toISOString(),
-          notified: false,
+      ...(params.freeGifts || []).map((g) => ({
+        productId: g.productId,
+        variantId: g.variantId,
+        name: g.name,
+        title: g.name,
+        size: g.size,
+        price: 0,
+        image: g.imageUrl || "",
+        quantity: 1,
+        isGift: true,
+      })),
+    ];
+
+    await setDoc(
+      doc(db, "orders", params.orderId),
+      sanitizeForFirestore({
+        storeBrand: STORE_BRAND,
+        storeDomain: STORE_DOMAIN,
+        orderId: params.orderId,
+        orderNumber: params.orderNumber,
+        gatewayOrderId: params.gatewayOrderId,
+        userId: uid,
+        contactInfo: {
+          name: params.shippingAddress.name,
+          phone: params.shippingAddress.phone,
+          email: params.shippingAddress.email,
         },
-      ],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+        shippingAddress: shippingMap,
+        billingAddress: shippingMap,
+        gstDetails: params.shippingAddress.gstDetails || null,
+        items: mappedItems,
+        freeGifts: params.freeGifts || [],
+        couponCode: params.couponCode || null,
+        subtotal: params.subtotalPaise,
+        discount: params.discountPaise,
+        prepaidDiscount: params.prepaidDiscountPaise || 0,
+        tax: params.taxPaise || 0,
+        shipping: params.shippingPaise,
+        codFee: 0,
+        totalAmount: params.totalPaise,
+        amountToPay: params.totalPaise,
+        amountRemaining: 0,
+        paymentMethod: "prepaid",
+        paymentStatus: "pending",
+        status: "pending",
+        source: "web_checkout",
+        thankYouPageReached: false,
+        notificationsSent: false,
+        statusHistory: [
+          {
+            status: "pending",
+            timestamp: new Date().toISOString(),
+            notified: false,
+          },
+        ],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
   } catch {
     // Non-blocking Firestore sync
+  }
+}
+
+export async function getFirestoreOrderById(orderId: string): Promise<Order | null> {
+  const db = getFirebaseClientDb();
+  if (!db || !orderId) return null;
+  try {
+    await initializeAnonymousAuth();
+    const snap = await getDoc(doc(db, "orders", orderId));
+    if (!snap.exists()) return null;
+    const d = snap.data() as Record<string, unknown>;
+    const contact = (d.contactInfo || {}) as Record<string, unknown>;
+    const addr = (d.shippingAddress || {}) as Record<string, unknown>;
+    const pay = (d.paymentDetails || {}) as Record<string, unknown>;
+    const rawItems = Array.isArray(d.items) ? (d.items as Array<Record<string, unknown>>) : [];
+
+    return {
+      id: snap.id,
+      orderNumber: String(d.orderNumber || d.orderId || snap.id),
+      customerUid: typeof d.userId === "string" ? d.userId : undefined,
+      guestEmail: String(contact.email || ""),
+      status: String(d.status || "pending") as OrderStatus,
+      currency: "INR",
+      couponCode: typeof d.couponCode === "string" ? d.couponCode : undefined,
+      items: rawItems.map((i, idx) => {
+        const qty = Number(i.quantity || 1);
+        const unit = Number(i.price || 0);
+        return {
+          productId: String(i.productId || `p_${idx}`),
+          variantId: String(i.variantId || `v_${idx}`),
+          sku: String(i.sku || i.variantId || ""),
+          productName: String(i.name || i.title || "HYPHEN Product"),
+          variantName: String(i.variantTitle || i.size || ""),
+          size: String(i.size || ""),
+          imageUrl: String(i.image || ""),
+          unitPricePaise: unit,
+          quantity: qty,
+          lineTotalPaise: unit * qty,
+        };
+      }),
+      totals: {
+        subtotalPaise: Number(d.subtotal || 0),
+        discountPaise: Number(d.discount || 0),
+        shippingPaise: Number(d.shipping || 0),
+        taxPaise: Number(d.tax || 0),
+        totalPaise: Number(d.totalAmount || 0),
+      },
+      shippingAddressSnapshot: {
+        name: String(addr.name || contact.name || ""),
+        phone: String(contact.phone || ""),
+        email: String(contact.email || ""),
+        addressLine1: String(addr.address || ""),
+        landmark: typeof addr.landmark === "string" ? addr.landmark : undefined,
+        city: String(addr.city || ""),
+        state: String(addr.state || ""),
+        postalCode: String(addr.pincode || ""),
+        country: "IN",
+      },
+      payment: {
+        provider: "cashfree_proxy",
+        proxyDomain: String(pay.proxyDomain || "himscience.shop"),
+        providerOrderId:
+          typeof d.gatewayOrderId === "string" ? d.gatewayOrderId : undefined,
+        providerPaymentId:
+          typeof pay.payment_id === "string" ? pay.payment_id : undefined,
+        status: d.paymentStatus === "paid" ? "captured" : "pending",
+      },
+      statusHistory: [],
+      createdAt: parseAnyTimestamp(d.createdAt),
+      updatedAt: parseAnyTimestamp(d.updatedAt),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function validateFirestoreCoupon(code: string): Promise<Coupon | null> {
+  const db = getFirebaseClientDb();
+  const normalized = code.trim().toUpperCase();
+  if (!db || !normalized) return null;
+  try {
+    const directSnap = await getDoc(doc(db, "coupons", normalized));
+    const docData = directSnap.exists()
+      ? directSnap.data()
+      : (
+          await getDocs(
+            query(collection(db, "coupons"), where("code", "==", normalized), limit(1))
+          )
+        ).docs[0]?.data();
+    if (!docData) return null;
+    const d = docData as Record<string, unknown>;
+    return {
+      id: String(d.id || normalized),
+      code: String(d.code || normalized).toUpperCase(),
+      description: String(d.description || `${normalized} discount`),
+      type: d.type === "fixed_paise" ? "fixed_paise" : "percentage",
+      value: Number(d.value || 0),
+      minOrderPaise: Number(d.minOrderPaise ?? d.minimumOrderAmount ?? 0),
+      maxDiscountPaise:
+        d.maxDiscountPaise !== undefined ? Number(d.maxDiscountPaise) : undefined,
+      isActive: Boolean(d.isActive ?? true),
+      expiresAt: typeof d.expiresAt === "string" ? d.expiresAt : undefined,
+      used: Boolean(d.used),
+      assignedEmail:
+        typeof d.assignedEmail === "string"
+          ? d.assignedEmail
+          : typeof d.customerEmail === "string"
+          ? d.customerEmail
+          : undefined,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -214,6 +399,7 @@ export async function markFirestoreOrderPaid(
       status: "processing",
       paymentMethod: "prepaid",
       amountRemaining: 0,
+      thankYouPageReached: true,
       paymentDetails: {
         gateway: "cashfree_proxy",
         proxyDomain: "himscience.shop",
@@ -225,7 +411,21 @@ export async function markFirestoreOrderPaid(
       updatedAt: serverTimestamp(),
     });
   } catch {
-    // Ignore if order doc was offline-only
+    // Ignore if order doc was offline-only or requires admin rule
+  }
+}
+
+export async function markFirestoreThankYouReached(orderId: string): Promise<void> {
+  const db = getFirebaseClientDb();
+  if (!db || !orderId) return;
+  try {
+    await initializeAnonymousAuth();
+    await updateDoc(doc(db, "orders", orderId), {
+      thankYouPageReached: true,
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking telemetry marker
   }
 }
 
@@ -235,24 +435,26 @@ export async function saveUserCheckoutProfile(
   const db = getFirebaseClientDb();
   const auth = getFirebaseClientAuth();
   const uid = auth?.currentUser?.uid;
-  if (!db || !uid) return;
+  if (!db || !uid || uid.startsWith("guest_")) return;
   try {
     await setDoc(
       doc(db, "users", uid),
-      {
+      sanitizeForFirestore({
         storeBrand: STORE_BRAND,
         name: address.name,
         email: address.email,
         phone: address.phone,
         defaultAddress: {
           addressLine1: address.addressLine1,
+          ...(address.landmark ? { landmark: address.landmark } : {}),
           city: address.city,
           state: address.state,
           postalCode: address.postalCode,
           country: address.country,
         },
+        ...(address.gstDetails ? { gstDetails: address.gstDetails } : {}),
         updatedAt: serverTimestamp(),
-      },
+      }),
       { merge: true }
     );
   } catch {

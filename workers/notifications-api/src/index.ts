@@ -36,6 +36,93 @@ const ADMIN_EMAILS = new Set([
   "admin@shophyphen.in",
 ]);
 
+interface WorkerCoupon {
+  id: string;
+  code: string;
+  description: string;
+  type: "percentage" | "fixed_paise";
+  value: number;
+  minOrderPaise: number;
+  maxDiscountPaise?: number;
+  isActive: boolean;
+  expiresAt?: string;
+  used?: boolean;
+  assignedEmail?: string;
+}
+
+const BUILTIN_COUPONS: WorkerCoupon[] = [
+  {
+    id: "cpn-welcome10",
+    code: "GLOW10",
+    description: "10% off on orders above INR 699",
+    type: "percentage",
+    value: 10,
+    minOrderPaise: 69900,
+    maxDiscountPaise: 30000,
+    isActive: true,
+  },
+  {
+    id: "cpn-flat100",
+    code: "HYPHEN100",
+    description: "Flat INR 100 off on orders above INR 999",
+    type: "fixed_paise",
+    value: 10000,
+    minOrderPaise: 99900,
+    isActive: true,
+  },
+  {
+    id: "cpn-welcome5",
+    code: "WELCOME",
+    description: "5% off welcome treat on all prepaid orders",
+    type: "percentage",
+    value: 5,
+    minOrderPaise: 0,
+    maxDiscountPaise: 20000,
+    isActive: true,
+  },
+  {
+    id: "cpn-hyphen15",
+    code: "HYPHEN15",
+    description: "15% off on orders above INR 1,499",
+    type: "percentage",
+    value: 15,
+    minOrderPaise: 149900,
+    maxDiscountPaise: 45000,
+    isActive: true,
+  },
+];
+
+async function fetchPublicFirestoreCoupon(env: Env, code: string): Promise<WorkerCoupon | null> {
+  const projectId = env.FIREBASE_PROJECT_ID || "namonarayanaghee";
+  try {
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/coupons/${encodeURIComponent(code)}`
+    );
+    if (!res.ok) return null;
+    const doc = (await res.json()) as {
+      fields?: Record<string, { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean }>;
+    };
+    if (!doc.fields) return null;
+    const f = doc.fields;
+    return {
+      id: f.id?.stringValue || code,
+      code: (f.code?.stringValue || code).toUpperCase(),
+      description: f.description?.stringValue || `${code} discount`,
+      type: f.type?.stringValue === "fixed_paise" ? "fixed_paise" : "percentage",
+      value: Number(f.value?.integerValue ?? f.value?.doubleValue ?? 0),
+      minOrderPaise: Number(f.minOrderPaise?.integerValue ?? f.minimumOrderAmount?.integerValue ?? 0),
+      maxDiscountPaise:
+        f.maxDiscountPaise?.integerValue !== undefined ? Number(f.maxDiscountPaise.integerValue) : undefined,
+      isActive: f.isActive?.booleanValue !== false,
+      expiresAt: f.expiresAt?.stringValue,
+      used: Boolean(f.used?.booleanValue),
+      assignedEmail: f.assignedEmail?.stringValue || f.customerEmail?.stringValue,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
@@ -636,6 +723,28 @@ const handler = {
       const candidate = body.gatewayOrderId || body.cfOrderId || body.orderId || "";
       if (!candidate) return json({ verified: false, error: "Missing orderId" }, 400);
 
+      const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+      const idemUrl = `https://shophyphen.in/__idempotency/cashfree-verify/${encodeURIComponent(candidate)}`;
+      if (edgeCache) {
+        const existingHit = await edgeCache.match(idemUrl).catch(() => undefined);
+        if (existingHit) {
+          const cachedPayload = (await existingHit.json().catch(() => null)) as {
+            paymentId?: string;
+            cfOrderId?: string;
+          } | null;
+          if (cachedPayload?.paymentId) {
+            return json({
+              verified: true,
+              alreadyConfirmed: true,
+              paymentId: cachedPayload.paymentId,
+              cfOrderId: cachedPayload.cfOrderId,
+              brevoDispatched: false,
+              telegramDispatched: false,
+            });
+          }
+        }
+      }
+
       const cfRes = await fetch(
         `https://himscience.shop/api/cashfree/verify?order_id=${encodeURIComponent(candidate)}`
       );
@@ -654,6 +763,20 @@ const handler = {
       }
 
       const finalPaymentId = cfData.payment_id || body.paymentId || `CF_${candidate}`;
+      if (edgeCache) {
+        ctx.waitUntil(
+          edgeCache.put(
+            idemUrl,
+            new Response(
+              JSON.stringify({
+                paymentId: finalPaymentId,
+                cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
+              }),
+              { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
+            )
+          )
+        );
+      }
       const snap = body.orderSnapshot;
       let brevoSent = false;
       let telegramSent = false;
@@ -727,6 +850,57 @@ const handler = {
         brevoDispatched: brevoSent,
         telegramDispatched: telegramSent,
       });
+    }
+
+    if (pathname === "/api/coupons/validate" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        code?: string;
+        subtotalPaise?: number;
+        customerEmail?: string;
+      };
+      const cleanCode = (body.code || "").trim().toUpperCase();
+      const subtotalPaise = Math.max(0, Number(body.subtotalPaise || 0));
+      if (!cleanCode) return json({ valid: false, error: "Enter a coupon code." }, 400);
+
+      const fsCoupon = await fetchPublicFirestoreCoupon(env, cleanCode);
+      const coupon = fsCoupon || BUILTIN_COUPONS.find((c) => c.code === cleanCode) || null;
+      if (!coupon) {
+        return json({ valid: false, error: "Coupon code not found." }, 404);
+      }
+      if (!coupon.isActive) {
+        return json({ valid: false, error: "Coupon is inactive." }, 400);
+      }
+      if (coupon.used) {
+        return json({ valid: false, error: "This voucher has already been redeemed." }, 400);
+      }
+      if (
+        coupon.assignedEmail &&
+        body.customerEmail &&
+        coupon.assignedEmail.trim().toLowerCase() !== body.customerEmail.trim().toLowerCase()
+      ) {
+        return json({ valid: false, error: "This voucher is locked to another email address." }, 400);
+      }
+      if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
+        return json({ valid: false, error: "Coupon has expired." }, 400);
+      }
+      if (subtotalPaise < coupon.minOrderPaise) {
+        return json(
+          { valid: false, error: `Minimum order of ${formatINR(coupon.minOrderPaise)} required.` },
+          400
+        );
+      }
+
+      let discountPaise =
+        coupon.type === "percentage"
+          ? Math.round((subtotalPaise * coupon.value) / 100)
+          : coupon.value;
+      discountPaise = Math.min(discountPaise, Math.round(subtotalPaise * 0.35));
+      if (coupon.maxDiscountPaise && discountPaise > coupon.maxDiscountPaise) {
+        discountPaise = coupon.maxDiscountPaise;
+      }
+      discountPaise = Math.min(discountPaise, subtotalPaise);
+
+      return json({ valid: true, coupon, discountPaise });
     }
 
     if (pathname === "/api/newsletter" && request.method === "POST") {
