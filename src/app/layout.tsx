@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lexend_Exa, Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
@@ -11,16 +11,23 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonld";
 
-const lexendExa = Lexend_Exa({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const lexendExa = localFont({
+  src: [
+    { path: "./fonts/lexend-exa-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/lexend-exa-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/lexend-exa-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-lexend-exa",
   display: "swap",
 });
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-poppins",
   display: "swap",
 });
