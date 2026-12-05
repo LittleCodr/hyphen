@@ -34,6 +34,13 @@ export const paymentVerifySchema = z.object({
   razorpaySignature: z.string().min(1),
 });
 
+export const cashfreeVerifySchema = z.object({
+  orderId: z.string().min(1),
+  gatewayOrderId: z.string().optional(),
+  cfOrderId: z.union([z.string(), z.number()]).optional(),
+  paymentId: z.string().optional(),
+});
+
 export const reviewInputSchema = z.object({
   productId: z.string().min(1),
   authorName: z.string().min(2).max(60),

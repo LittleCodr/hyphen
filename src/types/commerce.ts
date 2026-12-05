@@ -274,7 +274,8 @@ export interface Order {
   };
   shippingAddressSnapshot: ShippingAddress;
   payment: {
-    provider: "razorpay" | "razorpay_sandbox";
+    provider: "cashfree_proxy" | "razorpay" | "razorpay_sandbox";
+    proxyDomain?: string;
     providerOrderId?: string;
     providerPaymentId?: string;
     status: "pending" | "authorized" | "captured" | "failed" | "refunded";

@@ -6,7 +6,7 @@ import {
   saveOrder,
 } from "@/lib/firestore/repository";
 import { createOrderStatusEvent } from "@/lib/commerce/order-state-machine";
-import { createRazorpayOrder } from "@/lib/payments/razorpay";
+import { CASHFREE_PROXY_HOST } from "@/lib/payments/cashfree-proxy";
 import { calculateCartTotals } from "@/lib/pricing/calculator";
 import { checkoutRequestSchema } from "@/lib/validation/schemas";
 import type { Order, OrderItemSnapshot } from "@/types/commerce";
@@ -77,10 +77,7 @@ export async function POST(req: Request) {
 
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const orderNumber = `HYP-${Math.floor(100000 + Math.random() * 900000)}`;
-    const rzpOrder = await createRazorpayOrder({
-      amountPaise: totals.totalPaise,
-      receipt: orderNumber,
-    });
+    const gatewayOrderId = `HYP_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
     const now = new Date().toISOString();
     const order: Order = {
@@ -100,8 +97,9 @@ export async function POST(req: Request) {
       },
       shippingAddressSnapshot: shippingAddress,
       payment: {
-        provider: rzpOrder.provider,
-        providerOrderId: rzpOrder.providerOrderId,
+        provider: "cashfree_proxy",
+        proxyDomain: CASHFREE_PROXY_HOST,
+        providerOrderId: gatewayOrderId,
         status: "pending",
       },
       statusHistory: [
@@ -110,7 +108,7 @@ export async function POST(req: Request) {
           toStatus: "pending_payment",
           actor: shippingAddress.email,
           source: "checkout",
-          reason: "Order created and inventory reserved.",
+          reason: `Order created; inventory reserved for ${CASHFREE_PROXY_HOST} Cashfree checkout.`,
         }),
       ],
       createdAt: now,
@@ -124,10 +122,10 @@ export async function POST(req: Request) {
       orderNumber: order.orderNumber,
       totals: order.totals,
       payment: {
-        provider: rzpOrder.provider,
-        providerOrderId: rzpOrder.providerOrderId,
-        keyId: rzpOrder.keyId,
-        amountPaise: rzpOrder.amountPaise,
+        provider: "cashfree_proxy",
+        proxyDomain: CASHFREE_PROXY_HOST,
+        providerOrderId: gatewayOrderId,
+        amountPaise: totals.totalPaise,
         currency: "INR",
       },
     });
