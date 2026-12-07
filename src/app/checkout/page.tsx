@@ -896,7 +896,9 @@ export default function CheckoutPage() {
           email: effectiveEmail,
           phone: cleanPhone,
           productinfo: productSummary,
-          callbackUrl: `${window.location.origin}/api/payments/payu-callback`,
+          callbackUrl: `${window.location.origin}/api/payments/payu-callback?orderId=${encodeURIComponent(
+            session.orderId
+          )}`,
         }),
       });
 
@@ -913,28 +915,27 @@ export default function CheckoutPage() {
         return;
       }
 
+      const callbackWithOrder = `${window.location.origin}/api/payments/payu-callback?orderId=${encodeURIComponent(
+        session.orderId
+      )}`;
       const payload: PayuHashPayload = {
         action: hashData.action,
         key: hashData.key,
         txnid: hashData.txnid || session.gatewayOrderId,
         hash: hashData.hash,
-        amount: hashData.amount || "1.00",
-        firstname: hashData.firstname || address.name,
-        email: hashData.email || effectiveEmail,
-        phone: hashData.phone || cleanPhone,
-        productinfo: hashData.productinfo || productSummary,
-        surl:
-          hashData.surl ||
-          `${window.location.origin}/api/payments/payu-callback`,
-        furl:
-          hashData.furl ||
-          `${window.location.origin}/api/payments/payu-callback`,
-        udf1: hashData.udf1 || "hyphen",
-        udf2: hashData.udf2 || session.orderId,
-        udf3: hashData.udf3 || session.orderNumber,
-        udf4: hashData.udf4 || "shophyphen",
-        udf5: hashData.udf5 || "",
-        service_provider: hashData.service_provider || "payu_paisa",
+        amount: hashData.amount ?? "1.00",
+        firstname: hashData.firstname ?? address.name,
+        email: hashData.email ?? effectiveEmail,
+        phone: hashData.phone ?? cleanPhone,
+        productinfo: hashData.productinfo ?? productSummary,
+        surl: hashData.surl || callbackWithOrder,
+        furl: hashData.furl || callbackWithOrder,
+        udf1: hashData.udf1 ?? "",
+        udf2: hashData.udf2 ?? "",
+        udf3: hashData.udf3 ?? "",
+        udf4: hashData.udf4 ?? "",
+        udf5: hashData.udf5 ?? "",
+        service_provider: hashData.service_provider ?? "payu_paisa",
       };
 
       await launchPayuBoltOrRedirect(payload, {

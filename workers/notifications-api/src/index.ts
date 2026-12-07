@@ -814,7 +814,7 @@ const handler = {
       const rawStatus = (params.status || params.txnStatus || "").toLowerCase();
       const isSuccess = rawStatus === "success" || rawStatus === "paid" || rawStatus === "captured";
       const txnid = params.txnid || params.order_id || params.orderId || "";
-      const orderId = params.udf2 || txnid;
+      const orderId = params.udf2 || url.searchParams.get("orderId") || txnid;
       const mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
       const errMsg = params.error_Message || params.error || "";
 
