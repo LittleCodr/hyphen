@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     } else if (type === "payment_initiated") {
       text = formatPaymentInitiatedTelegram({
         orderNumber: String(body.orderNumber || ""),
-        gatewayDomain: String(body.gatewayDomain || "himscience.shop"),
+        gatewayDomain: String(body.gatewayDomain || "octopusperfume.in (PayU)"),
         customerName: String(body.customerName || "Customer"),
         phone: String(body.phone || ""),
         email: String(body.email || ""),

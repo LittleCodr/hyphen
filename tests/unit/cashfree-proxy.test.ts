@@ -6,10 +6,11 @@ import {
   resolveCashfreeAmountRupees,
 } from "@/lib/payments/cashfree-proxy";
 import {
-  resolveCashfreeApiBase,
-  resolveCashfreeOrderAmountNumber,
-  sanitizeCashfreeOrderId,
-} from "@/lib/payments/cashfree-server";
+  PAYU_HASH_ENDPOINT,
+  PAYU_PROXY_HOST,
+  PAYU_PROXY_ORIGIN,
+  resolvePayuAmountRupees,
+} from "@/lib/payments/payu-proxy";
 
 describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
   it("detects admin test emails case-insensitively and overrides amount to ₹1", () => {
@@ -50,17 +51,11 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
     expect(parsed.searchParams.get("returnUrl")).toContain("/checkout/success");
   });
 
-  it("formats direct Cashfree PG endpoints, order IDs, and ₹1 admin test amounts", () => {
-    expect(resolveCashfreeApiBase("production")).toBe(
-      "https://api.cashfree.com/pg"
-    );
-    expect(resolveCashfreeApiBase("sandbox")).toBe(
-      "https://sandbox.cashfree.com/pg"
-    );
-    expect(resolveCashfreeOrderAmountNumber(149900, "littlecodr@gmail.com")).toBe(1);
-    expect(resolveCashfreeOrderAmountNumber(149950, "buyer@example.com")).toBe(
-      1499.5
-    );
-    expect(sanitizeCashfreeOrderId("HYP 123#456!abc")).toBe("HYP_123_456_abc");
+  it("configures PayU proxy via octopusperfume.in (lawda-bcc) with admin ₹1.00 override", () => {
+    expect(PAYU_PROXY_ORIGIN).toBe("https://octopusperfume.in");
+    expect(PAYU_PROXY_HOST).toBe("octopusperfume.in");
+    expect(PAYU_HASH_ENDPOINT).toBe("https://octopusperfume.in/api/payu/hash");
+    expect(resolvePayuAmountRupees(149900, "littlecodr@gmail.com")).toBe("1.00");
+    expect(resolvePayuAmountRupees(149950, "buyer@example.com")).toBe("1499.50");
   });
 });

@@ -9,9 +9,6 @@
       "enabled": true
     }
   },
-  "vars": {
-    "CASHFREE_ENV": "production"
-  },
   "routes": [
     {
       "pattern": "shophyphen.in/api/*",

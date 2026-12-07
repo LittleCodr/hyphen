@@ -5,15 +5,17 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import {
-  CASHFREE_PROXY_HOST,
-  CASHFREE_PROXY_ORIGIN,
-  buildCashfreeProxyUrl,
-} from "@/lib/payments/cashfree-proxy";
+  PAYU_PROXY_ORIGIN,
+  launchPayuBoltOrRedirect,
+  resolvePayuAmountRupees,
+  type PayuHashPayload,
+} from "@/lib/payments/payu-proxy";
+import { assetPath } from "@/lib/utils/paths";
 
 function PayProxyContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [proxyUrl, setProxyUrl] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
 
   const orderId =
     searchParams.get("orderId") || searchParams.get("order_id") || "";
@@ -29,63 +31,87 @@ function PayProxyContent() {
 
   useEffect(() => {
     if (!orderId || amountPaise < 100) return;
-    setProxyUrl(
-      buildCashfreeProxyUrl({
-        orderId,
-        amountPaise,
-        customerName: name,
-        customerEmail: email,
-        customerPhone: phone,
-        productInfo,
-        embed: true,
-      })
-    );
-  }, [orderId, amountPaise, name, email, phone, productInfo]);
+    let cancelled = false;
 
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.includes(CASHFREE_PROXY_HOST)) return;
-      const data = event.data as Record<string, unknown> | null;
-      if (!data || typeof data !== "object") return;
-      const msgType = typeof data.type === "string" ? data.type : "";
+    async function initiate() {
+      try {
+        const callbackUrl = `${window.location.origin}${assetPath(
+          "/api/payments/payu-callback"
+        )}`;
+        const res = await fetch("/api/payments/payu-hash", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            txnid: orderId,
+            amount: resolvePayuAmountRupees(amountPaise, email),
+            firstname: name,
+            email,
+            phone,
+            productinfo: productInfo,
+            callbackUrl,
+          }),
+        });
+        const payload = (await res.json().catch(() => null)) as
+          | (PayuHashPayload & { error?: string })
+          | null;
 
-      if (
-        msgType === "CASHFREE_SUCCESS" ||
-        msgType === "SEAMLESS_PAYMENT_SUCCESS" ||
-        msgType === "RAZORPAY_SUCCESS"
-      ) {
-        const targetId =
-          (typeof data.orderId === "string" && data.orderId) || orderId;
-        router.push(
-          `/checkout/success?orderId=${encodeURIComponent(
-            targetId
-          )}&gatewayOrderId=${encodeURIComponent(
-            targetId
-          )}&gateway=cashfree&status=success`
+        if (!res.ok || !payload?.hash || !payload?.key) {
+          if (!cancelled) {
+            setError(payload?.error || "Unable to launch PayU proxy gateway.");
+          }
+          return;
+        }
+
+        await launchPayuBoltOrRedirect(
+          { ...payload, surl: callbackUrl, furl: callbackUrl },
+          {
+            onSuccess: (tx) => {
+              router.push(
+                `/checkout/success?orderId=${encodeURIComponent(
+                  orderId
+                )}&gatewayOrderId=${encodeURIComponent(
+                  tx.txnid
+                )}&txnid=${encodeURIComponent(
+                  tx.txnid
+                )}&gateway=payu&status=success&payment_id=${encodeURIComponent(
+                  tx.paymentId
+                )}`
+              );
+            },
+            onCancel: () => {
+              router.push("/checkout");
+            },
+            onError: (reason) => {
+              if (!cancelled) setError(reason);
+            },
+          }
         );
-      } else if (
-        msgType === "CASHFREE_DISMISSED" ||
-        msgType === "SEAMLESS_PAYMENT_DISMISSED" ||
-        msgType === "CASHFREE_ERROR" ||
-        msgType === "SEAMLESS_PAYMENT_ERROR"
-      ) {
-        router.push("/checkout");
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to initialize PayU."
+          );
+        }
       }
+    }
+
+    void initiate();
+    return () => {
+      cancelled = true;
     };
+  }, [orderId, amountPaise, name, email, phone, productInfo, router]);
 
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, [orderId, router]);
-
-  if (!orderId || amountPaise < 100) {
+  if (!orderId || amountPaise < 100 || error) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center p-6 text-center">
         <div className="max-w-md rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)]">
           <h1 className="font-display text-xl font-semibold text-[#121212]">
-            Invalid Payment Link
+            {error ? "Payment Initialization Error" : "Invalid Payment Link"}
           </h1>
           <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-            Missing order reference or payable amount. Return to checkout to generate a fresh session.
+            {error ||
+              "Missing order reference or payable amount. Return to checkout to generate a fresh session."}
           </p>
           <Link
             href="/checkout"
@@ -102,26 +128,18 @@ function PayProxyContent() {
     <>
       <link
         rel="preconnect"
-        href={CASHFREE_PROXY_ORIGIN}
+        href={PAYU_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={CASHFREE_PROXY_ORIGIN} />
+      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
 
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#FFFDF8]">
         <div className="pointer-events-none flex flex-col items-center gap-3 text-center">
           <Loader2 className="h-8 w-8 animate-spin text-[var(--color-accent-cobalt)]" />
           <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-[#121212]">
-            <Lock className="h-3.5 w-3.5" /> Connecting HYPHEN Secure Cashfree Gateway
+            <Lock className="h-3.5 w-3.5" /> Connecting HYPHEN Secure PayU Gateway
           </p>
         </div>
-        {proxyUrl && (
-          <iframe
-            src={proxyUrl}
-            title="HYPHEN Secure Payment Gateway"
-            className="inset-0 absolute h-full w-full border-0 bg-transparent"
-            allow="payment *; clipboard-read *; clipboard-write *"
-          />
-        )}
       </div>
     </>
   );

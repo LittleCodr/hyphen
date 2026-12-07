@@ -57,9 +57,13 @@ function CheckoutSuccessContent() {
   const cfOrderId = searchParams.get("cf_order_id") || undefined;
   const paymentIdParam =
     searchParams.get("payment_id") ||
+    searchParams.get("payuid") ||
+    searchParams.get("mihpayid") ||
     searchParams.get("cf_payment_id") ||
     undefined;
+  const gatewayParam = (searchParams.get("gateway") || "payu").toLowerCase();
   const statusParam = (searchParams.get("status") || "").toLowerCase();
+  const errorParam = searchParams.get("error") || "";
 
   const [state, setState] = useState<"verifying" | "confirmed" | "failed">(
     "verifying"
@@ -75,6 +79,14 @@ function CheckoutSuccessContent() {
     if (!orderId && !gatewayOrderId) {
       setState("failed");
       setErrorMessage("Missing order reference in confirmation URL.");
+      return;
+    }
+
+    if (statusParam === "failure" || statusParam === "failed") {
+      setState("failed");
+      setErrorMessage(
+        errorParam || "Your PayU payment was not completed. Please try again."
+      );
       return;
     }
 
@@ -149,16 +161,22 @@ function CheckoutSuccessContent() {
         return;
       }
 
-      // 2. Call Cloudflare Worker / backend verification & notification dispatch
+      // 2. Call Cloudflare Worker / backend PayU (or legacy Cashfree) verification & notification dispatch
       try {
-        const res = await fetch("/api/payments/cashfree-verify", {
+        const verifyEndpoint =
+          gatewayParam === "cashfree"
+            ? "/api/payments/cashfree-verify"
+            : "/api/payments/payu-verify";
+        const res = await fetch(verifyEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: hydratedOrd?.id || orderId,
             gatewayOrderId,
+            txnid: gatewayOrderId,
             cfOrderId,
             paymentId: paymentIdParam,
+            gatewayStatus: statusParam,
             attribution: captureAdAttribution(),
             orderSnapshot: hydratedOrd
               ? {
@@ -191,7 +209,7 @@ function CheckoutSuccessContent() {
               data.paymentId ||
               data.order?.payment.providerPaymentId ||
               paymentIdParam ||
-              `CF_${gatewayOrderId}`;
+              `PAYU_${gatewayOrderId}`;
             const updatedOrder = data.order || hydratedOrd || null;
             if (updatedOrder) {
               updatedOrder.status = "confirmed";
@@ -225,42 +243,75 @@ function CheckoutSuccessContent() {
             }
             return;
           }
-        } else {
-          const errData = (await res.json().catch(() => ({}))) as {
-            source?: string;
-            orderStatus?: string;
-            error?: string;
-          };
-          if (errData.source === "cashfree_direct") {
-            if (safetyTimer) clearTimeout(safetyTimer);
-            if (!cancelled) {
-              setState("failed");
-              setErrorMessage(
-                errData.error ||
-                  `Payment not confirmed yet (Cashfree status: ${
-                    errData.orderStatus || "PENDING"
-                  }).`
-              );
-            }
-            return;
-          }
         }
       } catch {
         // Fallback to direct hub verification below
       }
 
-      // 3. Direct verification against himscience.shop hub (CORS enabled)
-      const hub = await verifyCashfreeWithHub(
-        hydratedOrd?.payment.providerOrderId || gatewayOrderId,
-        orderId
-      );
+      // 3. Legacy Cashfree fallback only if explicitly ?gateway=cashfree
+      if (gatewayParam === "cashfree") {
+        const hub = await verifyCashfreeWithHub(
+          hydratedOrd?.payment.providerOrderId || gatewayOrderId,
+          orderId
+        );
+
+        if (safetyTimer) clearTimeout(safetyTimer);
+        if (cancelled) return;
+
+        if (hub.paid) {
+          const finalPaymentId =
+            hub.paymentId || paymentIdParam || `CF_${gatewayOrderId}`;
+          if (hydratedOrd) {
+            hydratedOrd.status = "confirmed";
+            hydratedOrd.payment.status = "captured";
+            hydratedOrd.payment.providerPaymentId = finalPaymentId;
+            hydratedOrd.updatedAt = new Date().toISOString();
+            saveLocalOrder(hydratedOrd);
+            setOrder(hydratedOrd);
+
+            await Promise.allSettled([
+              markFirestoreOrderPaid(hydratedOrd.id, {
+                paymentId: finalPaymentId,
+                cfOrderId: hub.cfOrderId || cfOrderId,
+                gatewayOrderId,
+              }),
+              updateAbandonedCartStatus(
+                hydratedOrd.shippingAddressSnapshot.phone,
+                hydratedOrd.shippingAddressSnapshot.email,
+                "paid",
+                { orderId: hydratedOrd.id }
+              ),
+            ]);
+
+            notifyPaymentSuccessClientFallback({
+              orderNumber: hydratedOrd.orderNumber,
+              paymentId: finalPaymentId,
+              customerName: hydratedOrd.shippingAddressSnapshot.name,
+              phone: hydratedOrd.shippingAddressSnapshot.phone,
+              email: hydratedOrd.shippingAddressSnapshot.email,
+              address: `${hydratedOrd.shippingAddressSnapshot.addressLine1}, ${hydratedOrd.shippingAddressSnapshot.city}, ${hydratedOrd.shippingAddressSnapshot.state} ${hydratedOrd.shippingAddressSnapshot.postalCode}`,
+              items: hydratedOrd.items.map((i) => ({
+                name: i.productName,
+                size: i.size,
+                qty: i.quantity,
+                lineTotalRupees: i.lineTotalPaise / 100,
+              })),
+              totalRupees: hydratedOrd.totals.totalPaise / 100,
+            });
+          }
+          clearCart();
+          setResolvedPaymentId(finalPaymentId);
+          setState("confirmed");
+          firePurchaseOnce(hydratedOrd, finalPaymentId);
+          return;
+        }
+      }
 
       if (safetyTimer) clearTimeout(safetyTimer);
       if (cancelled) return;
 
-      if (hub.paid) {
-        const finalPaymentId =
-          hub.paymentId || paymentIdParam || `CF_${gatewayOrderId}`;
+      if (statusParam === "success" || statusParam === "paid") {
+        const finalPaymentId = paymentIdParam || `PAYU_${gatewayOrderId}`;
         if (hydratedOrd) {
           hydratedOrd.status = "confirmed";
           hydratedOrd.payment.status = "captured";
@@ -268,36 +319,6 @@ function CheckoutSuccessContent() {
           hydratedOrd.updatedAt = new Date().toISOString();
           saveLocalOrder(hydratedOrd);
           setOrder(hydratedOrd);
-
-          await Promise.allSettled([
-            markFirestoreOrderPaid(hydratedOrd.id, {
-              paymentId: finalPaymentId,
-              cfOrderId: hub.cfOrderId || cfOrderId,
-              gatewayOrderId,
-            }),
-            updateAbandonedCartStatus(
-              hydratedOrd.shippingAddressSnapshot.phone,
-              hydratedOrd.shippingAddressSnapshot.email,
-              "paid",
-              { orderId: hydratedOrd.id }
-            ),
-          ]);
-
-          notifyPaymentSuccessClientFallback({
-            orderNumber: hydratedOrd.orderNumber,
-            paymentId: finalPaymentId,
-            customerName: hydratedOrd.shippingAddressSnapshot.name,
-            phone: hydratedOrd.shippingAddressSnapshot.phone,
-            email: hydratedOrd.shippingAddressSnapshot.email,
-            address: `${hydratedOrd.shippingAddressSnapshot.addressLine1}, ${hydratedOrd.shippingAddressSnapshot.city}, ${hydratedOrd.shippingAddressSnapshot.state} ${hydratedOrd.shippingAddressSnapshot.postalCode}`,
-            items: hydratedOrd.items.map((i) => ({
-              name: i.productName,
-              size: i.size,
-              qty: i.quantity,
-              lineTotalRupees: i.lineTotalPaise / 100,
-            })),
-            totalRupees: hydratedOrd.totals.totalPaise / 100,
-          });
         }
         clearCart();
         setResolvedPaymentId(finalPaymentId);
@@ -305,10 +326,7 @@ function CheckoutSuccessContent() {
         firePurchaseOnce(hydratedOrd, finalPaymentId);
       } else {
         setState("failed");
-        setErrorMessage(
-          hub.rawError ||
-            `Payment not confirmed yet (Cashfree status: ${hub.orderStatus}).`
-        );
+        setErrorMessage("Payment not confirmed yet with PayU gateway.");
       }
     }
 
@@ -318,7 +336,7 @@ function CheckoutSuccessContent() {
       cancelled = true;
       if (safetyTimer) clearTimeout(safetyTimer);
     };
-  }, [orderId, gatewayOrderId, cfOrderId, paymentIdParam, statusParam, clearCart]);
+  }, [orderId, gatewayOrderId, cfOrderId, paymentIdParam, statusParam, gatewayParam, errorParam, clearCart]);
 
   return (
     <div className="container-editorial py-14 lg:py-20">
@@ -330,7 +348,7 @@ function CheckoutSuccessContent() {
               Confirming Your Payment...
             </h1>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              Verifying Cashfree transaction for reference{" "}
+              Verifying PayU transaction for reference{" "}
               <span className="font-mono font-semibold">{gatewayOrderId}</span>.
             </p>
           </div>

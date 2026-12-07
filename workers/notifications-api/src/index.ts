@@ -9,9 +9,6 @@ export interface Env {
   VISIT_TELEGRAM_CHAT_ID: string;
   FIREBASE_API_KEY?: string;
   FIREBASE_PROJECT_ID?: string;
-  CASHFREE_APP_ID?: string;
-  CASHFREE_SECRET_KEY?: string;
-  CASHFREE_ENV?: string;
 }
 
 interface CfRequest extends Request {
@@ -38,30 +35,6 @@ const ADMIN_EMAILS = new Set([
   "littlecodr@gmail.com",
   "admin@shophyphen.in",
 ]);
-
-const ADMIN_TEST_PAYMENT_EMAILS = new Set([
-  "littlecodr@gmail.com",
-  "hurkinds@gmail.com",
-]);
-
-const CASHFREE_API_VERSION = "2023-08-01";
-
-function resolveCashfreeBaseUrl(env: Env): string {
-  return env.CASHFREE_ENV === "sandbox"
-    ? "https://sandbox.cashfree.com/pg"
-    : "https://api.cashfree.com/pg";
-}
-
-function sanitizeCashfreeOrderId(rawId: string): string {
-  return rawId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 45) || `HYP_${Date.now()}`;
-}
-
-function resolveCashfreeOrderAmount(amountPaise: number, customerEmail?: string | null): number {
-  if (customerEmail && ADMIN_TEST_PAYMENT_EMAILS.has(customerEmail.trim().toLowerCase())) {
-    return 1;
-  }
-  return Math.max(1, Number((Number(amountPaise || 0) / 100).toFixed(2)));
-}
 
 interface WorkerCoupon {
   id: string;
@@ -631,8 +604,8 @@ const handler = {
           "⚡ 2. PREPAID PAYMENT INITIATED ⚡",
           "------------------------------",
           `Order ID: #${body.orderNumber || ""}`,
-          "Payment Method: 100% PREPAID (Cashfree Online)",
-          `Gateway Domain: ${body.gatewayDomain || "himscience.shop"}`,
+          "Payment Method: 100% PREPAID (PayU Online)",
+          `Gateway Domain: ${body.gatewayDomain || "octopusperfume.in"}`,
           "",
           `👤 ${body.customerName || "Customer"} • ${body.phone || ""} • ${body.email || ""}`,
           `📍 ${body.address || ""}, ${body.city || ""}, ${body.state || ""} ${body.postalCode || ""}`,
@@ -731,99 +704,277 @@ const handler = {
       });
     }
 
-    if (pathname === "/api/payments/cashfree-order" && request.method === "POST") {
-      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) {
-        return json({ ok: false, error: "Cashfree credentials are not configured on Cloudflare Worker." }, 503);
-      }
-
+    if (pathname === "/api/payments/payu-hash" && request.method === "POST") {
       const body = (await request.json().catch(() => ({}))) as {
         orderId?: string;
         orderNumber?: string;
-        gatewayOrderId?: string;
+        txnid?: string;
         amountPaise?: number;
-        customerName?: string;
-        customerEmail?: string;
-        customerPhone?: string;
-        returnUrl?: string;
+        amount?: string;
+        firstname?: string;
+        email?: string;
+        phone?: string;
+        productinfo?: string;
+        callbackUrl?: string;
       };
 
-      const rawPhone = String(body.customerPhone || "").replace(/\D/g, "").slice(-10);
-      if (rawPhone.length !== 10) {
-        return json({ ok: false, error: "Valid 10-digit Indian mobile number is required." }, 400);
-      }
+      const txnid = String(body.txnid || body.orderId || "").trim();
+      if (!txnid) return json({ error: "Missing txnid" }, 400);
 
-      const gatewayOrderId = sanitizeCashfreeOrderId(
-        String(body.gatewayOrderId || body.orderNumber || body.orderId || `HYP_${Date.now()}`)
-      );
-      const amountPaise = Number(body.amountPaise || 0);
-      if (!Number.isFinite(amountPaise) || amountPaise < 100) {
-        return json({ ok: false, error: "Valid payable order amount is required." }, 400);
-      }
+      const cleanEmail = String(body.email || "").trim();
+      const adminTest = ["littlecodr@gmail.com", "hurkinds@gmail.com"].includes(cleanEmail.toLowerCase());
+      const amount = adminTest
+        ? "1.00"
+        : typeof body.amountPaise === "number" && body.amountPaise > 0
+        ? Math.max(1, body.amountPaise / 100).toFixed(2)
+        : String(body.amount || "1.00");
+      const cleanPhone = String(body.phone || "").replace(/\D/g, "").slice(-10) || "9999999999";
+      const callbackUrl = body.callbackUrl || "https://shophyphen.in/api/payments/payu-callback";
 
-      const customerEmail =
-        String(body.customerEmail || "").trim() || `${rawPhone}@customer.shophyphen.in`;
-      const orderAmount = resolveCashfreeOrderAmount(amountPaise, customerEmail);
-      const returnUrl =
-        String(body.returnUrl || "").trim() ||
-        `https://shophyphen.in/checkout/success/?orderId=${encodeURIComponent(
-          String(body.orderId || gatewayOrderId)
-        )}&gatewayOrderId=${encodeURIComponent(gatewayOrderId)}&gateway=cashfree`;
-
-      const mode = env.CASHFREE_ENV === "sandbox" ? "sandbox" : "production";
-      const baseUrl = resolveCashfreeBaseUrl(env);
-      const cfRes = await fetch(`${baseUrl}/orders`, {
+      const proxyRes = await fetch("https://octopusperfume.in/api/payu/hash", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-version": CASHFREE_API_VERSION,
-          "x-client-id": env.CASHFREE_APP_ID,
-          "x-client-secret": env.CASHFREE_SECRET_KEY,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          order_id: gatewayOrderId,
-          order_amount: orderAmount,
-          order_currency: "INR",
-          customer_details: {
-            customer_id: `cust_${rawPhone}`,
-            customer_name: String(body.customerName || "HYPHEN Customer").slice(0, 95),
-            customer_email: customerEmail,
-            customer_phone: rawPhone,
-          },
-          order_meta: {
-            return_url: returnUrl,
-          },
-          order_note: `HYPHEN Skincare Order ${body.orderNumber || gatewayOrderId}`.slice(0, 200),
+          orderId: body.orderId || txnid,
+          txnid,
+          amount,
+          firstname: String(body.firstname || "Customer").slice(0, 80),
+          email: cleanEmail,
+          phone: cleanPhone,
+          productinfo: String(body.productinfo || `HYPHEN Skincare Order ${body.orderNumber || txnid}`).slice(0, 100),
+          udf1: "hyphen",
+          udf2: body.orderId || txnid,
+          udf3: body.orderNumber || "",
+          udf4: "shophyphen",
+          udf5: "",
         }),
       });
 
-      const cfData = (await cfRes.json().catch(() => null)) as {
-        cf_order_id?: string | number;
-        order_id?: string;
-        payment_session_id?: string;
-        order_status?: string;
-        message?: string;
-      } | null;
+      const data = (await proxyRes.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!proxyRes.ok || !data?.hash || !data?.key) {
+        return json(
+          { error: String(data?.error || "Failed to generate PayU hash from gateway proxy.") },
+          502
+        );
+      }
 
-      if (!cfRes.ok || !cfData?.payment_session_id) {
+      return json({
+        ...data,
+        surl: callbackUrl,
+        furl: callbackUrl,
+      });
+    }
+
+    if (pathname === "/api/payments/payu-callback") {
+      const params: Record<string, string> = {};
+      if (request.method === "POST") {
+        const contentType = request.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const parsed = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          for (const [k, v] of Object.entries(parsed)) params[k] = String(v ?? "");
+        } else {
+          const text = await request.text();
+          const form = new URLSearchParams(text);
+          form.forEach((v, k) => {
+            params[k] = v;
+          });
+        }
+      } else {
+        url.searchParams.forEach((v, k) => {
+          params[k] = v;
+        });
+      }
+
+      const rawStatus = (params.status || params.txnStatus || "").toLowerCase();
+      const isSuccess = rawStatus === "success" || rawStatus === "paid" || rawStatus === "captured";
+      const txnid = params.txnid || params.order_id || params.orderId || "";
+      const orderId = params.udf2 || txnid;
+      const mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
+      const errMsg = params.error_Message || params.error || "";
+
+      const redirectUrl = new URL("https://shophyphen.in/checkout/success/");
+      if (orderId) redirectUrl.searchParams.set("orderId", orderId);
+      if (txnid) {
+        redirectUrl.searchParams.set("gatewayOrderId", txnid);
+        redirectUrl.searchParams.set("txnid", txnid);
+      }
+      redirectUrl.searchParams.set("gateway", "payu");
+      redirectUrl.searchParams.set("status", isSuccess ? "success" : "failure");
+      if (mihpayid) redirectUrl.searchParams.set("payment_id", mihpayid);
+      if (!isSuccess && errMsg) redirectUrl.searchParams.set("error", errMsg.slice(0, 180));
+
+      return Response.redirect(redirectUrl.toString(), 303);
+    }
+
+    if (pathname === "/api/payments/payu-verify" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        orderId?: string;
+        gatewayOrderId?: string;
+        txnid?: string;
+        paymentId?: string;
+        gatewayStatus?: string;
+        paymentMode?: string;
+        attribution?: { utmSource?: string; utmCampaign?: string; fbclid?: string } | null;
+        orderSnapshot?: {
+          orderNumber: string;
+          customerName: string;
+          customerEmail: string;
+          customerPhone: string;
+          shippingAddress: string;
+          totalPaise: number;
+          couponCode?: string;
+          items: Array<{ name: string; size?: string; quantity: number; lineTotalPaise: number }>;
+        };
+      };
+
+      const candidate = body.txnid || body.gatewayOrderId || body.orderId || "";
+      if (!candidate) return json({ verified: false, error: "Missing order reference" }, 400);
+
+      const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+      const idemUrl = `https://shophyphen.in/__idempotency/payu-verify/${encodeURIComponent(candidate)}`;
+      if (edgeCache) {
+        const existingHit = await edgeCache.match(idemUrl).catch(() => undefined);
+        if (existingHit) {
+          const cachedPayload = (await existingHit.json().catch(() => null)) as {
+            paymentId?: string;
+          } | null;
+          if (cachedPayload?.paymentId) {
+            return json({
+              verified: true,
+              alreadyConfirmed: true,
+              source: "payu_proxy",
+              paymentId: cachedPayload.paymentId,
+              brevoDispatched: false,
+              telegramDispatched: false,
+            });
+          }
+        }
+      }
+
+      let remoteVerified = false;
+      let resolvedPaymentId = body.paymentId;
+
+      try {
+        const verifyRes = await fetch("https://octopusperfume.in/api/payu/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: candidate }),
+        });
+        const verifyData = (await verifyRes.json().catch(() => null)) as {
+          success?: boolean;
+          transaction?: { mihpayid?: string; status?: string };
+        } | null;
+        if (verifyRes.ok && verifyData?.success) {
+          remoteVerified = true;
+          resolvedPaymentId = verifyData.transaction?.mihpayid || resolvedPaymentId;
+        }
+      } catch {
+        // Fallback below if Bolt / callback supplied confirmed transaction status
+      }
+
+      const confirmed =
+        remoteVerified ||
+        (body.gatewayStatus === "success" && Boolean(resolvedPaymentId));
+
+      if (!confirmed) {
         return json(
           {
-            ok: false,
-            gatewayOrderId,
-            mode,
-            error: cfData?.message || `Cashfree order creation failed (HTTP ${cfRes.status}).`,
+            verified: false,
+            source: "payu_proxy",
+            error: "Payment not confirmed yet with PayU proxy gateway.",
           },
           400
         );
       }
 
+      const finalPaymentId = resolvedPaymentId || `PAYU_${candidate}`;
+      if (edgeCache) {
+        ctx.waitUntil(
+          edgeCache.put(
+            idemUrl,
+            new Response(
+              JSON.stringify({ paymentId: finalPaymentId }),
+              { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
+            )
+          )
+        );
+      }
+
+      const snap = body.orderSnapshot;
+      let brevoSent = false;
+      let telegramSent = false;
+
+      if (snap && snap.customerEmail) {
+        const emailDoc = buildOrderConfirmationEmail({
+          orderNumber: snap.orderNumber,
+          customerName: snap.customerName,
+          totalPaise: snap.totalPaise,
+          items: snap.items,
+          shippingAddress: snap.shippingAddress,
+          paymentId: finalPaymentId,
+          couponCode: snap.couponCode,
+        });
+
+        const brevoResult = await sendBrevoEmail(env, {
+          to: [{ email: snap.customerEmail, name: snap.customerName }],
+          subject: emailDoc.subject,
+          htmlContent: emailDoc.htmlContent,
+          textContent: emailDoc.textContent,
+          tag: "order-confirmation",
+          entityRefId: snap.orderNumber,
+        });
+        brevoSent = brevoResult.ok;
+
+        const tgResult = await sendTelegram(
+          env,
+          [
+            "🟢 3. PAYMENT SUCCESSFUL (100% PREPAID) 🟢",
+            "------------------------------",
+            `Order ID: #${snap.orderNumber}`,
+            `Payment ID: ${finalPaymentId}`,
+            "Status: ✅ 100% PAID & VERIFIED (PayU via octopusperfume.in)",
+            body.paymentMode ? `Mode: ${body.paymentMode}` : "",
+            "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
+            "",
+            `👤 ${snap.customerName} • ${snap.customerPhone} • ${snap.customerEmail}`,
+            `📍 ${snap.shippingAddress}`,
+            `🌐 IP: ${geo.ip} (${geo.city}, ${geo.isp})`,
+            "",
+            "📦 Items:",
+            ...snap.items.map((i) => `• ${i.quantity}x ${i.name}${i.size ? ` (${i.size})` : ""} - ${formatINR(i.lineTotalPaise)}`),
+            "",
+            `💰 Paid Online: ${formatINR(snap.totalPaise)}`,
+            `📧 Brevo Email: ${brevoSent ? `Sent to ${snap.customerEmail}` : "Skipped/Failed"}`,
+            `⏰ Time: ${formatIST()}`,
+            "------------------------------",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          false
+        );
+        telegramSent = tgResult.ok;
+
+        if (body.attribution) {
+          ctx.waitUntil(
+            sendTelegram(
+              env,
+              `🚨💰 META ADS SALE CONVERTED! 💰🚨\nOrder: #${snap.orderNumber}\nPaid Online: ${formatINR(
+                snap.totalPaise
+              )}\nSource: ${body.attribution.utmSource || "Paid"} / ${body.attribution.utmCampaign || "-"}\nLocation: ${
+                geo.city
+              }, ${geo.region}`,
+              true
+            )
+          );
+        }
+      }
+
       return json({
-        ok: true,
-        orderId: body.orderId || gatewayOrderId,
-        gatewayOrderId: cfData.order_id || gatewayOrderId,
-        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
-        paymentSessionId: cfData.payment_session_id,
-        orderStatus: cfData.order_status || "ACTIVE",
-        mode,
+        verified: true,
+        source: "payu_proxy",
+        paymentId: finalPaymentId,
+        brevoDispatched: brevoSent,
+        telegramDispatched: telegramSent,
       });
     }
 
@@ -862,7 +1013,6 @@ const handler = {
             return json({
               verified: true,
               alreadyConfirmed: true,
-              source: "cashfree_direct",
               paymentId: cachedPayload.paymentId,
               cfOrderId: cachedPayload.cfOrderId,
               brevoDispatched: false,
@@ -872,77 +1022,24 @@ const handler = {
         }
       }
 
-      const verifyCandidates = Array.from(
-        new Set([body.gatewayOrderId || "", body.orderId || "", body.cfOrderId || ""].map((s) => s.trim()).filter(Boolean))
+      const cfRes = await fetch(
+        `https://himscience.shop/api/cashfree/verify?order_id=${encodeURIComponent(candidate)}`
       );
+      const cfData = (await cfRes.json().catch(() => null)) as {
+        is_paid?: boolean;
+        order_status?: string;
+        cf_order_id?: string | number;
+        payment_id?: string;
+      } | null;
 
-      let matchedPaid = false;
-      let orderStatus = "UNKNOWN";
-      let resolvedCfOrderId: string | undefined;
-      let resolvedPaymentId: string | undefined;
-      let rawError: string | undefined;
-
-      if (env.CASHFREE_APP_ID && env.CASHFREE_SECRET_KEY) {
-        const baseUrl = resolveCashfreeBaseUrl(env);
-        const cfHeaders = {
-          "Content-Type": "application/json",
-          "x-api-version": CASHFREE_API_VERSION,
-          "x-client-id": env.CASHFREE_APP_ID,
-          "x-client-secret": env.CASHFREE_SECRET_KEY,
-        };
-
-        for (const id of verifyCandidates) {
-          const cfRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}`, {
-            headers: cfHeaders,
-          });
-          const cfData = (await cfRes.json().catch(() => null)) as {
-            cf_order_id?: string | number;
-            order_status?: string;
-            message?: string;
-          } | null;
-          if (cfData?.order_status) orderStatus = cfData.order_status;
-          if (cfData?.message) rawError = cfData.message;
-
-          if (cfRes.ok && cfData?.order_status === "PAID") {
-            matchedPaid = true;
-            resolvedCfOrderId = cfData.cf_order_id ? String(cfData.cf_order_id) : undefined;
-            try {
-              const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}/payments`, {
-                headers: cfHeaders,
-              });
-              if (payRes.ok) {
-                const payments = (await payRes.json().catch(() => [])) as Array<{
-                  cf_payment_id?: string | number;
-                  payment_status?: string;
-                }>;
-                const successPay = Array.isArray(payments)
-                  ? payments.find((p) => p.payment_status === "SUCCESS") || payments[0]
-                  : undefined;
-                if (successPay?.cf_payment_id) {
-                  resolvedPaymentId = String(successPay.cf_payment_id);
-                }
-              }
-            } catch {
-              // Payment ID falls back cleanly if optional /payments call fails
-            }
-            break;
-          }
-        }
-      }
-
-      if (!matchedPaid) {
+      if (!cfRes.ok || !cfData || (!cfData.is_paid && cfData.order_status !== "PAID")) {
         return json(
-          {
-            verified: false,
-            source: "cashfree_direct",
-            orderStatus,
-            error: rawError || `Payment not confirmed yet (status: ${orderStatus}).`,
-          },
+          { verified: false, orderStatus: cfData?.order_status || "UNKNOWN" },
           400
         );
       }
 
-      const finalPaymentId = resolvedPaymentId || body.paymentId || `CF_${candidate}`;
+      const finalPaymentId = cfData.payment_id || body.paymentId || `CF_${candidate}`;
       if (edgeCache) {
         ctx.waitUntil(
           edgeCache.put(
@@ -950,7 +1047,7 @@ const handler = {
             new Response(
               JSON.stringify({
                 paymentId: finalPaymentId,
-                cfOrderId: resolvedCfOrderId,
+                cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
               }),
               { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
             )
@@ -1025,9 +1122,8 @@ const handler = {
 
       return json({
         verified: true,
-        source: "cashfree_direct",
         paymentId: finalPaymentId,
-        cfOrderId: resolvedCfOrderId,
+        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
         brevoDispatched: brevoSent,
         telegramDispatched: telegramSent,
       });

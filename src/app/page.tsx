@@ -475,7 +475,7 @@ export default async function HomePage() {
                 How do pan-India shipping &amp; prepaid orders work?
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                All orders on shophyphen.in are 100% prepaid via Cashfree. Shipping is complimentary on orders ₹499 and above (₹49 standard shipping below ₹499) with 5–7 working day delivery across India.
+                All orders on shophyphen.in are 100% prepaid via PayU. Shipping is complimentary on orders ₹499 and above (₹49 standard shipping below ₹499) with 5–7 working day delivery across India.
               </p>
             </div>
           </div>

@@ -20,15 +20,15 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
+  PAYU_PROXY_HOST,
+  PAYU_PROXY_ORIGIN,
   getLocalOrder,
   isAdminTestEmail,
+  launchPayuBoltOrRedirect,
+  preloadPayuBoltSdk,
   saveLocalOrder,
-} from "@/lib/payments/cashfree-proxy";
-import {
-  openCashfreeCheckoutModal,
-  preloadCashfreeSdk,
-  type CashfreeMode,
-} from "@/lib/payments/cashfree-sdk";
+  type PayuHashPayload,
+} from "@/lib/payments/payu-proxy";
 import {
   createFirestoreOrder,
   initializeAnonymousAuth,
@@ -45,7 +45,6 @@ import {
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
 import { formatINR, getFreeGiftsForCart } from "@/lib/pricing/calculator";
-import { assetPath } from "@/lib/utils/paths";
 import {
   INDIAN_STATES,
   cleanIndianPhone,
@@ -149,11 +148,11 @@ export default function CheckoutPage() {
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
   const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  // 1. Mount & Pre-Warm: Anonymous auth, Cashfree JS SDK v3, draft hydration
+  // 1. Mount & Pre-Warm: Anonymous auth, PayU Bolt SDK, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
     void import("@/lib/firebase/firestore-sync");
-    void preloadCashfreeSdk().catch(() => {});
+    void preloadPayuBoltSdk();
 
     try {
       const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -476,7 +475,12 @@ export default function CheckoutPage() {
   const finalizeVerifiedOrder = useCallback(
     async (
       session: ActiveOrderSession,
-      payload: { paymentId?: string; cfOrderId?: string }
+      payload: {
+        paymentId?: string;
+        txnid?: string;
+        gatewayStatus?: string;
+        paymentMode?: string;
+      }
     ) => {
       setVerifyingPayment(true);
       setServerError(null);
@@ -487,14 +491,16 @@ export default function CheckoutPage() {
         const localOrd =
           getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
 
-        const serverVerifyRes = await fetch("/api/payments/cashfree-verify", {
+        const serverVerifyRes = await fetch("/api/payments/payu-verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: session.orderId,
             gatewayOrderId: session.gatewayOrderId,
-            cfOrderId: payload.cfOrderId,
+            txnid: payload.txnid || session.gatewayOrderId,
             paymentId: payload.paymentId,
+            gatewayStatus: payload.gatewayStatus || "success",
+            paymentMode: payload.paymentMode,
             attribution: captureAdAttribution(),
             orderSnapshot: localOrd
               ? {
@@ -518,22 +524,20 @@ export default function CheckoutPage() {
 
         const data = (await serverVerifyRes.json().catch(() => ({}))) as {
           verified?: boolean;
-          orderStatus?: string;
           paymentId?: string;
           error?: string;
         };
 
         if (!serverVerifyRes.ok || !data.verified) {
           throw new Error(
-            data.error ||
-              `Payment verification pending (status: ${data.orderStatus || "UNKNOWN"}).`
+            data.error || "Payment verification pending with PayU gateway."
           );
         }
 
         verifiedOnServer = true;
         if (data.paymentId) resolvedPaymentId = data.paymentId;
 
-        const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
+        const finalPaymentId = resolvedPaymentId || `PAYU_${session.orderNumber}`;
         if (localOrd) {
           localOrd.status = "confirmed";
           localOrd.payment.status = "captured";
@@ -546,7 +550,6 @@ export default function CheckoutPage() {
           markFirestoreThankYouReached(session.orderId),
           markFirestoreOrderPaid(session.orderId, {
             paymentId: finalPaymentId,
-            cfOrderId: payload.cfOrderId,
             gatewayOrderId: session.gatewayOrderId,
           }),
           updateAbandonedCartStatus(
@@ -582,15 +585,20 @@ export default function CheckoutPage() {
         });
 
         clearCart();
+        try {
+          window.localStorage.removeItem(CHECKOUT_DRAFT_KEY);
+        } catch {
+          // ignore
+        }
         toast(`Order ${session.orderNumber} confirmed!`, "success");
         router.push(
           `/checkout/success?orderId=${encodeURIComponent(
             session.orderId
           )}&gatewayOrderId=${encodeURIComponent(
             session.gatewayOrderId
-          )}&gateway=cashfree&status=success${
-            resolvedPaymentId
-              ? `&payment_id=${encodeURIComponent(resolvedPaymentId)}`
+          )}&gateway=payu&status=success${
+            finalPaymentId
+              ? `&payment_id=${encodeURIComponent(finalPaymentId)}`
               : ""
           }`
         );
@@ -797,8 +805,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "cashfree",
-          proxyDomain: "api.cashfree.com",
+          provider: "payu_proxy",
+          proxyDomain: PAYU_PROXY_HOST,
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -809,7 +817,7 @@ export default function CheckoutPage() {
             toStatus: "pending_payment",
             actor: effectiveEmail,
             source: "checkout",
-            reason: "Initiated 100% Prepaid Cashfree Payment Gateway checkout.",
+            reason: `Initiated 100% Prepaid PayU checkout via ${PAYU_PROXY_HOST}.`,
             timestamp: now,
           },
         ],
@@ -850,7 +858,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: "api.cashfree.com (Direct)",
+        gatewayDomain: `${PAYU_PROXY_HOST} (PayU)`,
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -870,103 +878,83 @@ export default function CheckoutPage() {
         totalRupees: session.amountPaise / 100,
       });
 
-      const returnUrl = `${window.location.origin}${assetPath(
-        "/checkout/success"
-      )}?orderId=${encodeURIComponent(
-        session.orderId
-      )}&gatewayOrderId=${encodeURIComponent(
-        session.gatewayOrderId
-      )}&gateway=cashfree`;
+      const productSummary =
+        items.length === 1
+          ? `${items[0]!.name} (${items[0]!.size})`
+          : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
 
-      const cfOrderRes = await fetch("/api/payments/cashfree-order", {
+      const hashRes = await fetch("/api/payments/payu-hash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: session.orderId,
           orderNumber: session.orderNumber,
-          gatewayOrderId: session.gatewayOrderId,
+          txnid: session.gatewayOrderId,
           amountPaise: session.amountPaise,
-          customerName: address.name,
-          customerEmail: effectiveEmail,
-          customerPhone: cleanPhone,
-          returnUrl,
+          firstname: address.name,
+          email: effectiveEmail,
+          phone: cleanPhone,
+          productinfo: productSummary,
+          callbackUrl: `${window.location.origin}/api/payments/payu-callback`,
         }),
       });
 
-      const cfOrderData = (await cfOrderRes.json().catch(() => ({}))) as {
-        ok?: boolean;
-        paymentSessionId?: string;
-        gatewayOrderId?: string;
-        cfOrderId?: string;
-        mode?: CashfreeMode;
+      const hashData = (await hashRes.json().catch(() => ({}))) as Partial<PayuHashPayload> & {
         error?: string;
       };
 
-      if (!cfOrderRes.ok || !cfOrderData.ok || !cfOrderData.paymentSessionId) {
+      if (!hashRes.ok || !hashData.hash || !hashData.key) {
         setServerError(
-          cfOrderData.error ||
-            "Unable to initialize Cashfree payment session. Please try again."
+          hashData.error ||
+            "Unable to initialize PayU gateway hash. Please try again."
         );
         setProcessing(false);
         return;
       }
 
-      if (cfOrderData.gatewayOrderId) {
-        session.gatewayOrderId = cfOrderData.gatewayOrderId;
-        activeSessionRef.current = session;
-      }
+      const payload: PayuHashPayload = {
+        action: hashData.action,
+        key: hashData.key,
+        txnid: hashData.txnid || session.gatewayOrderId,
+        hash: hashData.hash,
+        amount: hashData.amount || "1.00",
+        firstname: hashData.firstname || address.name,
+        email: hashData.email || effectiveEmail,
+        phone: hashData.phone || cleanPhone,
+        productinfo: hashData.productinfo || productSummary,
+        surl:
+          hashData.surl ||
+          `${window.location.origin}/api/payments/payu-callback`,
+        furl:
+          hashData.furl ||
+          `${window.location.origin}/api/payments/payu-callback`,
+        udf1: hashData.udf1 || "hyphen",
+        udf2: hashData.udf2 || session.orderId,
+        udf3: hashData.udf3 || session.orderNumber,
+        udf4: hashData.udf4 || "shophyphen",
+        udf5: hashData.udf5 || "",
+        service_provider: hashData.service_provider || "payu_paisa",
+      };
 
-      const sdkResult = await openCashfreeCheckoutModal({
-        paymentSessionId: cfOrderData.paymentSessionId,
-        mode: cfOrderData.mode === "sandbox" ? "sandbox" : "production",
-      });
-
-      if (sdkResult.paymentDetails) {
-        await finalizeVerifiedOrder(session, {
-          cfOrderId: cfOrderData.cfOrderId,
-        });
-        return;
-      }
-
-      if (sdkResult.error) {
-        // Check server-side status first in case UPI QR/intent completed right before modal dismissal
-        try {
-          const checkRes = await fetch("/api/payments/cashfree-verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              orderId: session.orderId,
-              gatewayOrderId: session.gatewayOrderId,
-              cfOrderId: cfOrderData.cfOrderId,
-            }),
+      await launchPayuBoltOrRedirect(payload, {
+        onOpened: () => setProcessing(false),
+        onSuccess: (res) => {
+          void finalizeVerifiedOrder(session, {
+            paymentId: res.paymentId,
+            txnid: res.txnid,
+            gatewayStatus: "success",
+            paymentMode: res.paymentMode,
           });
-          if (checkRes.ok) {
-            const checkData = (await checkRes.json().catch(() => ({}))) as {
-              verified?: boolean;
-              paymentId?: string;
-            };
-            if (checkData.verified) {
-              await finalizeVerifiedOrder(session, {
-                cfOrderId: cfOrderData.cfOrderId,
-                paymentId: checkData.paymentId,
-              });
-              return;
-            }
-          }
-        } catch {
-          // Proceed cleanly to cancellation handling below
-        }
-
-        handleCancelledAttempt(
-          sdkResult.error.message || "Customer closed Cashfree payment modal"
-        );
-      }
-    } catch (err) {
-      setServerError(
-        err instanceof Error
-          ? err.message
-          : "Network error while preparing Cashfree payment gateway."
-      );
+        },
+        onCancel: () => {
+          handleCancelledAttempt("Customer closed PayU payment modal");
+        },
+        onError: (reason) => {
+          handleCancelledAttempt(reason, reason);
+        },
+      });
+    } catch {
+      setServerError("Network error while preparing PayU payment gateway.");
       setProcessing(false);
     }
   };
@@ -975,10 +963,11 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href="https://sdk.cashfree.com"
+        href={PAYU_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href="https://sdk.cashfree.com" />
+      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
+      <link rel="preconnect" href="https://jssdk.payu.in" crossOrigin="anonymous" />
 
       <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-5">
@@ -986,7 +975,7 @@ export default function CheckoutPage() {
             Secure Checkout
           </h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3.5 py-1 text-xs font-semibold text-[#15803d]">
-            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (Cashfree UPI, Cards &amp; NetBanking)
+            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (PayU UPI, Cards &amp; NetBanking)
           </span>
         </div>
 
@@ -1006,7 +995,7 @@ export default function CheckoutPage() {
                 <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-cobalt)]" />
                 <span>
                   Admin Live Test Mode active for <strong>{form.email}</strong>{" "}
-                  — Cashfree gateway will charge <strong>₹1.00</strong>.
+                  — PayU gateway will charge <strong>₹1.00</strong>.
                 </span>
               </div>
             )}
@@ -1307,7 +1296,7 @@ export default function CheckoutPage() {
               className="w-full rounded-full bg-[var(--color-accent-lime)] py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
             >
               {verifyingPayment
-                ? "Verifying Payment with Cashfree..."
+                ? "Verifying Payment with PayU..."
                 : processing
                 ? "Opening Secure Gateway..."
                 : adminTestActive
@@ -1317,7 +1306,7 @@ export default function CheckoutPage() {
 
             <p className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
               <ShieldCheck className="h-4 w-4" />
-              256-bit TLS encrypted Cashfree gateway. No COD — instant confirmation.
+              256-bit TLS encrypted PayU gateway. No COD — instant confirmation.
             </p>
           </form>
 
