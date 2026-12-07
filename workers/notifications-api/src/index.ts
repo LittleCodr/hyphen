@@ -9,6 +9,9 @@ export interface Env {
   VISIT_TELEGRAM_CHAT_ID: string;
   FIREBASE_API_KEY?: string;
   FIREBASE_PROJECT_ID?: string;
+  CASHFREE_APP_ID?: string;
+  CASHFREE_SECRET_KEY?: string;
+  CASHFREE_ENV?: string;
 }
 
 interface CfRequest extends Request {
@@ -35,6 +38,30 @@ const ADMIN_EMAILS = new Set([
   "littlecodr@gmail.com",
   "admin@shophyphen.in",
 ]);
+
+const ADMIN_TEST_PAYMENT_EMAILS = new Set([
+  "littlecodr@gmail.com",
+  "hurkinds@gmail.com",
+]);
+
+const CASHFREE_API_VERSION = "2023-08-01";
+
+function resolveCashfreeBaseUrl(env: Env): string {
+  return env.CASHFREE_ENV === "sandbox"
+    ? "https://sandbox.cashfree.com/pg"
+    : "https://api.cashfree.com/pg";
+}
+
+function sanitizeCashfreeOrderId(rawId: string): string {
+  return rawId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 45) || `HYP_${Date.now()}`;
+}
+
+function resolveCashfreeOrderAmount(amountPaise: number, customerEmail?: string | null): number {
+  if (customerEmail && ADMIN_TEST_PAYMENT_EMAILS.has(customerEmail.trim().toLowerCase())) {
+    return 1;
+  }
+  return Math.max(1, Number((Number(amountPaise || 0) / 100).toFixed(2)));
+}
 
 interface WorkerCoupon {
   id: string;
@@ -704,6 +731,102 @@ const handler = {
       });
     }
 
+    if (pathname === "/api/payments/cashfree-order" && request.method === "POST") {
+      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) {
+        return json({ ok: false, error: "Cashfree credentials are not configured on Cloudflare Worker." }, 503);
+      }
+
+      const body = (await request.json().catch(() => ({}))) as {
+        orderId?: string;
+        orderNumber?: string;
+        gatewayOrderId?: string;
+        amountPaise?: number;
+        customerName?: string;
+        customerEmail?: string;
+        customerPhone?: string;
+        returnUrl?: string;
+      };
+
+      const rawPhone = String(body.customerPhone || "").replace(/\D/g, "").slice(-10);
+      if (rawPhone.length !== 10) {
+        return json({ ok: false, error: "Valid 10-digit Indian mobile number is required." }, 400);
+      }
+
+      const gatewayOrderId = sanitizeCashfreeOrderId(
+        String(body.gatewayOrderId || body.orderNumber || body.orderId || `HYP_${Date.now()}`)
+      );
+      const amountPaise = Number(body.amountPaise || 0);
+      if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+        return json({ ok: false, error: "Valid payable order amount is required." }, 400);
+      }
+
+      const customerEmail =
+        String(body.customerEmail || "").trim() || `${rawPhone}@customer.shophyphen.in`;
+      const orderAmount = resolveCashfreeOrderAmount(amountPaise, customerEmail);
+      const returnUrl =
+        String(body.returnUrl || "").trim() ||
+        `https://shophyphen.in/checkout/success/?orderId=${encodeURIComponent(
+          String(body.orderId || gatewayOrderId)
+        )}&gatewayOrderId=${encodeURIComponent(gatewayOrderId)}&gateway=cashfree`;
+
+      const mode = env.CASHFREE_ENV === "sandbox" ? "sandbox" : "production";
+      const baseUrl = resolveCashfreeBaseUrl(env);
+      const cfRes = await fetch(`${baseUrl}/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-version": CASHFREE_API_VERSION,
+          "x-client-id": env.CASHFREE_APP_ID,
+          "x-client-secret": env.CASHFREE_SECRET_KEY,
+        },
+        body: JSON.stringify({
+          order_id: gatewayOrderId,
+          order_amount: orderAmount,
+          order_currency: "INR",
+          customer_details: {
+            customer_id: `cust_${rawPhone}`,
+            customer_name: String(body.customerName || "HYPHEN Customer").slice(0, 95),
+            customer_email: customerEmail,
+            customer_phone: rawPhone,
+          },
+          order_meta: {
+            return_url: returnUrl,
+          },
+          order_note: `HYPHEN Skincare Order ${body.orderNumber || gatewayOrderId}`.slice(0, 200),
+        }),
+      });
+
+      const cfData = (await cfRes.json().catch(() => null)) as {
+        cf_order_id?: string | number;
+        order_id?: string;
+        payment_session_id?: string;
+        order_status?: string;
+        message?: string;
+      } | null;
+
+      if (!cfRes.ok || !cfData?.payment_session_id) {
+        return json(
+          {
+            ok: false,
+            gatewayOrderId,
+            mode,
+            error: cfData?.message || `Cashfree order creation failed (HTTP ${cfRes.status}).`,
+          },
+          400
+        );
+      }
+
+      return json({
+        ok: true,
+        orderId: body.orderId || gatewayOrderId,
+        gatewayOrderId: cfData.order_id || gatewayOrderId,
+        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
+        paymentSessionId: cfData.payment_session_id,
+        orderStatus: cfData.order_status || "ACTIVE",
+        mode,
+      });
+    }
+
     if (pathname === "/api/payments/cashfree-verify" && request.method === "POST") {
       const body = (await request.json().catch(() => ({}))) as {
         orderId?: string;
@@ -739,6 +862,7 @@ const handler = {
             return json({
               verified: true,
               alreadyConfirmed: true,
+              source: "cashfree_direct",
               paymentId: cachedPayload.paymentId,
               cfOrderId: cachedPayload.cfOrderId,
               brevoDispatched: false,
@@ -748,24 +872,77 @@ const handler = {
         }
       }
 
-      const cfRes = await fetch(
-        `https://himscience.shop/api/cashfree/verify?order_id=${encodeURIComponent(candidate)}`
+      const verifyCandidates = Array.from(
+        new Set([body.gatewayOrderId || "", body.orderId || "", body.cfOrderId || ""].map((s) => s.trim()).filter(Boolean))
       );
-      const cfData = (await cfRes.json().catch(() => null)) as {
-        is_paid?: boolean;
-        order_status?: string;
-        cf_order_id?: string | number;
-        payment_id?: string;
-      } | null;
 
-      if (!cfRes.ok || !cfData || (!cfData.is_paid && cfData.order_status !== "PAID")) {
+      let matchedPaid = false;
+      let orderStatus = "UNKNOWN";
+      let resolvedCfOrderId: string | undefined;
+      let resolvedPaymentId: string | undefined;
+      let rawError: string | undefined;
+
+      if (env.CASHFREE_APP_ID && env.CASHFREE_SECRET_KEY) {
+        const baseUrl = resolveCashfreeBaseUrl(env);
+        const cfHeaders = {
+          "Content-Type": "application/json",
+          "x-api-version": CASHFREE_API_VERSION,
+          "x-client-id": env.CASHFREE_APP_ID,
+          "x-client-secret": env.CASHFREE_SECRET_KEY,
+        };
+
+        for (const id of verifyCandidates) {
+          const cfRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}`, {
+            headers: cfHeaders,
+          });
+          const cfData = (await cfRes.json().catch(() => null)) as {
+            cf_order_id?: string | number;
+            order_status?: string;
+            message?: string;
+          } | null;
+          if (cfData?.order_status) orderStatus = cfData.order_status;
+          if (cfData?.message) rawError = cfData.message;
+
+          if (cfRes.ok && cfData?.order_status === "PAID") {
+            matchedPaid = true;
+            resolvedCfOrderId = cfData.cf_order_id ? String(cfData.cf_order_id) : undefined;
+            try {
+              const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}/payments`, {
+                headers: cfHeaders,
+              });
+              if (payRes.ok) {
+                const payments = (await payRes.json().catch(() => [])) as Array<{
+                  cf_payment_id?: string | number;
+                  payment_status?: string;
+                }>;
+                const successPay = Array.isArray(payments)
+                  ? payments.find((p) => p.payment_status === "SUCCESS") || payments[0]
+                  : undefined;
+                if (successPay?.cf_payment_id) {
+                  resolvedPaymentId = String(successPay.cf_payment_id);
+                }
+              }
+            } catch {
+              // Payment ID falls back cleanly if optional /payments call fails
+            }
+            break;
+          }
+        }
+      }
+
+      if (!matchedPaid) {
         return json(
-          { verified: false, orderStatus: cfData?.order_status || "UNKNOWN" },
+          {
+            verified: false,
+            source: "cashfree_direct",
+            orderStatus,
+            error: rawError || `Payment not confirmed yet (status: ${orderStatus}).`,
+          },
           400
         );
       }
 
-      const finalPaymentId = cfData.payment_id || body.paymentId || `CF_${candidate}`;
+      const finalPaymentId = resolvedPaymentId || body.paymentId || `CF_${candidate}`;
       if (edgeCache) {
         ctx.waitUntil(
           edgeCache.put(
@@ -773,7 +950,7 @@ const handler = {
             new Response(
               JSON.stringify({
                 paymentId: finalPaymentId,
-                cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
+                cfOrderId: resolvedCfOrderId,
               }),
               { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
             )
@@ -848,8 +1025,9 @@ const handler = {
 
       return json({
         verified: true,
+        source: "cashfree_direct",
         paymentId: finalPaymentId,
-        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
+        cfOrderId: resolvedCfOrderId,
         brevoDispatched: brevoSent,
         telegramDispatched: telegramSent,
       });

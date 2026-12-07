@@ -225,6 +225,25 @@ function CheckoutSuccessContent() {
             }
             return;
           }
+        } else {
+          const errData = (await res.json().catch(() => ({}))) as {
+            source?: string;
+            orderStatus?: string;
+            error?: string;
+          };
+          if (errData.source === "cashfree_direct") {
+            if (safetyTimer) clearTimeout(safetyTimer);
+            if (!cancelled) {
+              setState("failed");
+              setErrorMessage(
+                errData.error ||
+                  `Payment not confirmed yet (Cashfree status: ${
+                    errData.orderStatus || "PENDING"
+                  }).`
+              );
+            }
+            return;
+          }
         }
       } catch {
         // Fallback to direct hub verification below

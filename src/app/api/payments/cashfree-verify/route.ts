@@ -12,6 +12,7 @@ import {
   CASHFREE_PROXY_HOST,
   verifyCashfreeWithHub,
 } from "@/lib/payments/cashfree-proxy";
+import { verifyCashfreeOrderDirect } from "@/lib/payments/cashfree-server";
 import {
   dispatchBrevoEmail,
   dispatchTelegram,
@@ -52,10 +53,25 @@ export async function POST(req: Request) {
       });
     }
 
-    const hubResult = await verifyCashfreeWithHub(
-      gatewayOrderId || order.payment.providerOrderId || order.orderNumber,
-      order.orderNumber
-    );
+    const directAppId = process.env.CASHFREE_APP_ID;
+    const directSecretKey = process.env.CASHFREE_SECRET_KEY;
+
+    const hubResult =
+      directAppId && directSecretKey
+        ? await verifyCashfreeOrderDirect({
+            appId: directAppId,
+            secretKey: directSecretKey,
+            envMode: process.env.CASHFREE_ENV,
+            candidates: [
+              gatewayOrderId || "",
+              order.payment.providerOrderId || "",
+              order.orderNumber,
+            ],
+          })
+        : await verifyCashfreeWithHub(
+            gatewayOrderId || order.payment.providerOrderId || order.orderNumber,
+            order.orderNumber
+          );
 
     if (!hubResult.paid) {
       if (
@@ -97,12 +113,15 @@ export async function POST(req: Request) {
       );
     }
 
+    const usedDirectGateway = Boolean(directAppId && directSecretKey);
     const resolvedPaymentId =
       hubResult.paymentId || paymentId || `CF_${order.orderNumber}`;
     const prevStatus = order.status;
     order.status = "confirmed";
-    order.payment.provider = "cashfree_proxy";
-    order.payment.proxyDomain = CASHFREE_PROXY_HOST;
+    order.payment.provider = usedDirectGateway ? "cashfree" : "cashfree_proxy";
+    order.payment.proxyDomain = usedDirectGateway
+      ? "api.cashfree.com"
+      : CASHFREE_PROXY_HOST;
     order.payment.providerPaymentId = resolvedPaymentId;
     order.payment.status = "captured";
     order.statusHistory.push(
@@ -111,7 +130,11 @@ export async function POST(req: Request) {
         toStatus: "confirmed",
         actor: "payment_gateway",
         source: "payment_verify",
-        reason: `Verified via Cashfree proxy (${CASHFREE_PROXY_HOST}) payment ${resolvedPaymentId}.`,
+        reason: `Verified via ${
+          usedDirectGateway
+            ? "Cashfree Direct PG"
+            : `Cashfree proxy (${CASHFREE_PROXY_HOST})`
+        } payment ${resolvedPaymentId}.`,
       })
     );
     order.updatedAt = new Date().toISOString();

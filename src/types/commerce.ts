@@ -343,7 +343,7 @@ export interface Order {
   };
   shippingAddressSnapshot: ShippingAddress;
   payment: {
-    provider: "cashfree_proxy" | "razorpay" | "razorpay_sandbox";
+    provider: "cashfree" | "cashfree_proxy" | "razorpay" | "razorpay_sandbox";
     proxyDomain?: string;
     providerOrderId?: string;
     providerPaymentId?: string;

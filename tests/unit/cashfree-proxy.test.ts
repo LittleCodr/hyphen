@@ -5,6 +5,11 @@ import {
   isAdminTestEmail,
   resolveCashfreeAmountRupees,
 } from "@/lib/payments/cashfree-proxy";
+import {
+  resolveCashfreeApiBase,
+  resolveCashfreeOrderAmountNumber,
+  sanitizeCashfreeOrderId,
+} from "@/lib/payments/cashfree-server";
 
 describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
   it("detects admin test emails case-insensitively and overrides amount to ₹1", () => {
@@ -43,5 +48,19 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
     expect(parsed.searchParams.get("brand")).toBe("hyphen");
     expect(parsed.searchParams.get("brandName")).toBe("HYPHEN Skincare");
     expect(parsed.searchParams.get("returnUrl")).toContain("/checkout/success");
+  });
+
+  it("formats direct Cashfree PG endpoints, order IDs, and ₹1 admin test amounts", () => {
+    expect(resolveCashfreeApiBase("production")).toBe(
+      "https://api.cashfree.com/pg"
+    );
+    expect(resolveCashfreeApiBase("sandbox")).toBe(
+      "https://sandbox.cashfree.com/pg"
+    );
+    expect(resolveCashfreeOrderAmountNumber(149900, "littlecodr@gmail.com")).toBe(1);
+    expect(resolveCashfreeOrderAmountNumber(149950, "buyer@example.com")).toBe(
+      1499.5
+    );
+    expect(sanitizeCashfreeOrderId("HYP 123#456!abc")).toBe("HYP_123_456_abc");
   });
 });
