@@ -144,8 +144,8 @@ export function Footer() {
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/55 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} HYPHEN Skincare Platform. Pending written authorization for shophyphen.in launch.</p>
           <div className="flex gap-6">
-            <Link href="/sitemap.xml" className="hover:text-white">Sitemap</Link>
-            <Link href="/api/feeds/google-shopping" className="hover:text-white">Merchant Feed</Link>
+            <a href="/sitemap.xml" className="hover:text-white">Sitemap</a>
+            <a href="/merchant-feed.xml" className="hover:text-white">Merchant Feed</a>
             <Link href="/admin" className="hover:text-white">Admin</Link>
           </div>
         </div>

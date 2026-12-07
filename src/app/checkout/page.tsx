@@ -723,6 +723,7 @@ export default function CheckoutPage() {
               quantity: i.quantity,
             })),
             couponCode: coupon?.code,
+            expectedTotalPaise: payablePreviewPaise,
             shippingAddress: address,
           }),
         });
@@ -937,7 +938,6 @@ export default function CheckoutPage() {
       };
 
       await launchPayuBoltOrRedirect(payload, {
-        onOpened: () => setProcessing(false),
         onSuccess: (res) => {
           void finalizeVerifiedOrder(session, {
             paymentId: res.paymentId,

@@ -183,78 +183,8 @@ export async function launchPayuBoltOrRedirect(
     onError: (reason: string) => void;
   }
 ): Promise<void> {
-  const ready = await preloadPayuBoltSdk();
-  if (ready && typeof window.bolt?.launch === "function") {
-    let fellBack = false;
-    try {
-      callbacks.onOpened?.();
-      window.bolt.launch(
-        {
-          key: String(payload.key),
-          txnid: String(payload.txnid),
-          hash: String(payload.hash),
-          amount: String(payload.amount),
-          firstname: String(payload.firstname),
-          email: String(payload.email),
-          phone: String(payload.phone),
-          productinfo: String(payload.productinfo),
-          surl: String(payload.surl),
-          furl: String(payload.furl),
-          udf1: String(payload.udf1 || "hyphen"),
-          udf2: String(payload.udf2 || ""),
-          udf3: String(payload.udf3 || ""),
-          udf4: String(payload.udf4 || ""),
-          udf5: String(payload.udf5 || ""),
-          mode: "dropout",
-        },
-        {
-          responseHandler: (evt) => {
-            const res = evt?.response || {};
-            const txnStatus = String(
-              res.txnStatus || res.status || ""
-            ).toUpperCase();
-            if (txnStatus === "SUCCESS") {
-              const paymentId =
-                res.mihpayid ||
-                res.paymentId ||
-                res.payuMoneyId ||
-                res.txnid ||
-                payload.txnid;
-              callbacks.onSuccess({
-                txnid: res.txnid || payload.txnid,
-                paymentId: String(paymentId),
-                paymentMode: res.mode,
-              });
-              return;
-            }
-            if (
-              txnStatus === "CANCEL" ||
-              String(res.unmappedstatus || "").toLowerCase() === "usercancelled"
-            ) {
-              callbacks.onCancel();
-              return;
-            }
-            callbacks.onError(
-              res.error_Message ||
-                "Your bank declined the transaction. Please retry with UPI, Card, or NetBanking."
-            );
-          },
-          catchException: () => {
-            if (fellBack) return;
-            fellBack = true;
-            submitPayuHostedForm(payload);
-          },
-        }
-      );
-      return;
-    } catch {
-      if (!fellBack) {
-        fellBack = true;
-        submitPayuHostedForm(payload);
-      }
-      return;
-    }
-  }
-
+  // Always use top-level PayU hosted checkout POST because secure.payu.in sets
+  // X-Frame-Options: SAMEORIGIN and rejects cross-origin boltFrame embeds.
+  callbacks.onOpened?.();
   submitPayuHostedForm(payload);
 }

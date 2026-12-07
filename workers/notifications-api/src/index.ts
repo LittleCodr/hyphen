@@ -704,6 +704,32 @@ const handler = {
       });
     }
 
+    if (pathname === "/api/checkout" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        items?: Array<{ productId?: string; variantId?: string; quantity?: number }>;
+        expectedTotalPaise?: number;
+        shippingAddress?: { email?: string; phone?: string };
+      };
+      if (!Array.isArray(body.items) || body.items.length === 0) {
+        return json({ error: "Cart cannot be empty" }, 400);
+      }
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      const orderId = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const orderNumber = `HYP-${rand}`;
+      const gatewayOrderId = `HYP_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+      return json({
+        orderId,
+        orderNumber,
+        payment: {
+          provider: "payu_proxy",
+          proxyDomain: "octopusperfume.in",
+          providerOrderId: gatewayOrderId,
+          amountPaise: Number(body.expectedTotalPaise || 0) || 100,
+          currency: "INR",
+        },
+      });
+    }
+
     if (pathname === "/api/payments/payu-hash" && request.method === "POST") {
       const body = (await request.json().catch(() => ({}))) as {
         orderId?: string;

@@ -983,7 +983,7 @@ export function AdminDashboardClient() {
                   Google Merchant Center Diagnostics
                 </h2>
                 <a
-                  href="/api/feeds/google-shopping"
+                  href="/merchant-feed.xml"
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs font-semibold uppercase tracking-wider underline"
