@@ -6,11 +6,11 @@ import {
   resolveCashfreeAmountRupees,
 } from "@/lib/payments/cashfree-proxy";
 import {
-  PAYU_HASH_ENDPOINT,
-  PAYU_PROXY_HOST,
-  PAYU_PROXY_ORIGIN,
-  resolvePayuAmountRupees,
-} from "@/lib/payments/payu-proxy";
+  RAZORPAY_CREATE_ORDER_ENDPOINT,
+  RAZORPAY_PROXY_HOST,
+  RAZORPAY_PROXY_ORIGIN,
+  resolveRazorpayAmountRupees,
+} from "@/lib/payments/razorpay-proxy";
 
 describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
   it("detects admin test emails case-insensitively and overrides amount to ₹1", () => {
@@ -51,11 +51,15 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
     expect(parsed.searchParams.get("returnUrl")).toContain("/checkout/success");
   });
 
-  it("configures PayU proxy via octopusperfume.in (lawda-bcc) with admin ₹1.00 override", () => {
-    expect(PAYU_PROXY_ORIGIN).toBe("https://octopusperfume.in");
-    expect(PAYU_PROXY_HOST).toBe("octopusperfume.in");
-    expect(PAYU_HASH_ENDPOINT).toBe("https://octopusperfume.in/api/payu/hash");
-    expect(resolvePayuAmountRupees(149900, "littlecodr@gmail.com")).toBe("1.00");
-    expect(resolvePayuAmountRupees(149950, "buyer@example.com")).toBe("1499.50");
+  it("configures Razorpay proxy via octopusperfume.in (lawda-bcc) with admin ₹1 override", () => {
+    expect(RAZORPAY_PROXY_ORIGIN).toBe("https://octopusperfume.in");
+    expect(RAZORPAY_PROXY_HOST).toBe("octopusperfume.in");
+    expect(RAZORPAY_CREATE_ORDER_ENDPOINT).toBe(
+      "https://octopusperfume.in/api/razorpay/create-order"
+    );
+    expect(resolveRazorpayAmountRupees(149900, "littlecodr@gmail.com")).toBe(1);
+    expect(resolveRazorpayAmountRupees(149950, "buyer@example.com")).toBe(
+      1499.5
+    );
   });
 });

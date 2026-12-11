@@ -20,15 +20,15 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
-  PAYU_PROXY_HOST,
-  PAYU_PROXY_ORIGIN,
+  RAZORPAY_PROXY_HOST,
+  RAZORPAY_PROXY_ORIGIN,
   getLocalOrder,
   isAdminTestEmail,
-  launchPayuBoltOrRedirect,
-  preloadPayuBoltSdk,
+  openBrandedRazorpayModal,
+  preloadRazorpaySdk,
   saveLocalOrder,
-  type PayuHashPayload,
-} from "@/lib/payments/payu-proxy";
+  type RazorpaySuccessPayload,
+} from "@/lib/payments/razorpay-proxy";
 import {
   createFirestoreOrder,
   initializeAnonymousAuth,
@@ -148,11 +148,11 @@ export default function CheckoutPage() {
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
   const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  // 1. Mount & Pre-Warm: Anonymous auth, PayU Bolt SDK, draft hydration, ?coupon= auto-apply
+  // 1. Mount & Pre-Warm: Anonymous auth, Razorpay SDK, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
     void import("@/lib/firebase/firestore-sync");
-    void preloadPayuBoltSdk();
+    void preloadRazorpaySdk().catch(() => {});
 
     try {
       const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -475,32 +475,26 @@ export default function CheckoutPage() {
   const finalizeVerifiedOrder = useCallback(
     async (
       session: ActiveOrderSession,
-      payload: {
-        paymentId?: string;
-        txnid?: string;
-        gatewayStatus?: string;
-        paymentMode?: string;
-      }
+      payload: RazorpaySuccessPayload & { paymentMethod?: string }
     ) => {
       setVerifyingPayment(true);
       setServerError(null);
 
       try {
         let verifiedOnServer = false;
-        let resolvedPaymentId = payload.paymentId;
+        let resolvedPaymentId = payload.razorpay_payment_id;
         const localOrd =
           getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
 
-        const serverVerifyRes = await fetch("/api/payments/payu-verify", {
+        const serverVerifyRes = await fetch("/api/payments/razorpay-verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: session.orderId,
-            gatewayOrderId: session.gatewayOrderId,
-            txnid: payload.txnid || session.gatewayOrderId,
-            paymentId: payload.paymentId,
-            gatewayStatus: payload.gatewayStatus || "success",
-            paymentMode: payload.paymentMode,
+            gatewayOrderId: payload.razorpay_order_id || session.gatewayOrderId,
+            razorpay_order_id: payload.razorpay_order_id,
+            razorpay_payment_id: payload.razorpay_payment_id,
+            razorpay_signature: payload.razorpay_signature,
             attribution: captureAdAttribution(),
             orderSnapshot: localOrd
               ? {
@@ -530,18 +524,20 @@ export default function CheckoutPage() {
 
         if (!serverVerifyRes.ok || !data.verified) {
           throw new Error(
-            data.error || "Payment verification pending with PayU gateway."
+            data.error || "Payment signature verification failed with Razorpay."
           );
         }
 
         verifiedOnServer = true;
         if (data.paymentId) resolvedPaymentId = data.paymentId;
 
-        const finalPaymentId = resolvedPaymentId || `PAYU_${session.orderNumber}`;
+        const finalPaymentId = resolvedPaymentId || payload.razorpay_payment_id;
         if (localOrd) {
           localOrd.status = "confirmed";
-          localOrd.payment.status = "captured";
+          localOrd.payment.provider = "razorpay_proxy";
+          localOrd.payment.providerOrderId = payload.razorpay_order_id;
           localOrd.payment.providerPaymentId = finalPaymentId;
+          localOrd.payment.status = "captured";
           localOrd.updatedAt = new Date().toISOString();
           saveLocalOrder(localOrd);
         }
@@ -550,7 +546,7 @@ export default function CheckoutPage() {
           markFirestoreThankYouReached(session.orderId),
           markFirestoreOrderPaid(session.orderId, {
             paymentId: finalPaymentId,
-            gatewayOrderId: session.gatewayOrderId,
+            gatewayOrderId: payload.razorpay_order_id,
           }),
           updateAbandonedCartStatus(
             session.customerPhone,
@@ -595,12 +591,14 @@ export default function CheckoutPage() {
           `/checkout/success?orderId=${encodeURIComponent(
             session.orderId
           )}&gatewayOrderId=${encodeURIComponent(
-            session.gatewayOrderId
-          )}&gateway=payu&status=success${
+            payload.razorpay_order_id
+          )}&rzp_order_id=${encodeURIComponent(
+            payload.razorpay_order_id
+          )}&rzp_payment_id=${encodeURIComponent(
             finalPaymentId
-              ? `&payment_id=${encodeURIComponent(finalPaymentId)}`
-              : ""
-          }`
+          )}&rzp_signature=${encodeURIComponent(
+            payload.razorpay_signature
+          )}&gateway=razorpay&status=success`
         );
       } catch (err) {
         setServerError(
@@ -806,8 +804,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "payu_proxy",
-          proxyDomain: PAYU_PROXY_HOST,
+          provider: "razorpay_proxy",
+          proxyDomain: RAZORPAY_PROXY_HOST,
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -818,7 +816,7 @@ export default function CheckoutPage() {
             toStatus: "pending_payment",
             actor: effectiveEmail,
             source: "checkout",
-            reason: `Initiated 100% Prepaid PayU checkout via ${PAYU_PROXY_HOST}.`,
+            reason: `Initiated 100% Prepaid Razorpay checkout via ${RAZORPAY_PROXY_HOST}.`,
             timestamp: now,
           },
         ],
@@ -859,7 +857,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: `${PAYU_PROXY_HOST} (PayU)`,
+        gatewayDomain: `${RAZORPAY_PROXY_HOST} (Razorpay)`,
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -884,78 +882,72 @@ export default function CheckoutPage() {
           ? `${items[0]!.name} (${items[0]!.size})`
           : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
 
-      const hashRes = await fetch("/api/payments/payu-hash", {
+      const rzpRes = await fetch("/api/payments/razorpay-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: session.orderId,
           orderNumber: session.orderNumber,
-          txnid: session.gatewayOrderId,
           amountPaise: session.amountPaise,
-          firstname: address.name,
-          email: effectiveEmail,
-          phone: cleanPhone,
-          productinfo: productSummary,
-          callbackUrl: `${window.location.origin}/api/payments/payu-callback?orderId=${encodeURIComponent(
-            session.orderId
-          )}`,
+          customerName: address.name,
+          customerEmail: effectiveEmail,
+          customerPhone: cleanPhone,
         }),
       });
 
-      const hashData = (await hashRes.json().catch(() => ({}))) as Partial<PayuHashPayload> & {
+      const rzpData = (await rzpRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        key?: string;
+        razorpayOrderId?: string;
+        amount?: number;
+        currency?: string;
         error?: string;
       };
 
-      if (!hashRes.ok || !hashData.hash || !hashData.key) {
+      if (!rzpRes.ok || !rzpData.key || !rzpData.razorpayOrderId) {
         setServerError(
-          hashData.error ||
-            "Unable to initialize PayU gateway hash. Please try again."
+          rzpData.error ||
+            "Unable to initialize Razorpay order. Please try again."
         );
         setProcessing(false);
         return;
       }
 
-      const callbackWithOrder = `${window.location.origin}/api/payments/payu-callback?orderId=${encodeURIComponent(
-        session.orderId
-      )}`;
-      const payload: PayuHashPayload = {
-        action: hashData.action,
-        key: hashData.key,
-        txnid: hashData.txnid || session.gatewayOrderId,
-        hash: hashData.hash,
-        amount: hashData.amount ?? "1.00",
-        firstname: hashData.firstname ?? address.name,
-        email: hashData.email ?? effectiveEmail,
-        phone: hashData.phone ?? cleanPhone,
-        productinfo: hashData.productinfo ?? productSummary,
-        surl: hashData.surl || callbackWithOrder,
-        furl: hashData.furl || callbackWithOrder,
-        udf1: hashData.udf1 ?? "",
-        udf2: hashData.udf2 ?? "",
-        udf3: hashData.udf3 ?? "",
-        udf4: hashData.udf4 ?? "",
-        udf5: hashData.udf5 ?? "",
-        service_provider: hashData.service_provider ?? "payu_paisa",
-      };
+      session.gatewayOrderId = rzpData.razorpayOrderId;
+      activeSessionRef.current = session;
+      localPendingOrder.payment.providerOrderId = rzpData.razorpayOrderId;
+      saveLocalOrder(localPendingOrder);
 
-      await launchPayuBoltOrRedirect(payload, {
-        onSuccess: (res) => {
-          void finalizeVerifiedOrder(session, {
-            paymentId: res.paymentId,
-            txnid: res.txnid,
-            gatewayStatus: "success",
-            paymentMode: res.paymentMode,
-          });
+      await openBrandedRazorpayModal({
+        key: rzpData.key,
+        amountPaise: Number(rzpData.amount || session.amountPaise),
+        currency: rzpData.currency || "INR",
+        razorpayOrderId: rzpData.razorpayOrderId,
+        orderId: session.orderId,
+        orderNumber: session.orderNumber,
+        description: productSummary,
+        prefill: {
+          name: address.name,
+          email: effectiveEmail,
+          contact: cleanPhone,
         },
-        onCancel: () => {
-          handleCancelledAttempt("Customer closed PayU payment modal");
+        onOpened: () => setProcessing(false),
+        onSuccess: (payload) => {
+          void finalizeVerifiedOrder(session, payload);
+        },
+        onDismiss: () => {
+          handleCancelledAttempt("Customer closed Razorpay payment modal");
         },
         onError: (reason) => {
           handleCancelledAttempt(reason, reason);
         },
       });
-    } catch {
-      setServerError("Network error while preparing PayU payment gateway.");
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : "Network error while preparing Razorpay payment gateway."
+      );
       setProcessing(false);
     }
   };
@@ -964,11 +956,15 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href={PAYU_PROXY_ORIGIN}
+        href={RAZORPAY_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
-      <link rel="preconnect" href="https://jssdk.payu.in" crossOrigin="anonymous" />
+      <link rel="dns-prefetch" href={RAZORPAY_PROXY_ORIGIN} />
+      <link
+        rel="preconnect"
+        href="https://checkout.razorpay.com"
+        crossOrigin="anonymous"
+      />
 
       <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-5">
@@ -976,7 +972,7 @@ export default function CheckoutPage() {
             Secure Checkout
           </h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3.5 py-1 text-xs font-semibold text-[#15803d]">
-            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (PayU UPI, Cards &amp; NetBanking)
+            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (Razorpay UPI, Cards &amp; NetBanking)
           </span>
         </div>
 
@@ -996,7 +992,7 @@ export default function CheckoutPage() {
                 <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-cobalt)]" />
                 <span>
                   Admin Live Test Mode active for <strong>{form.email}</strong>{" "}
-                  — PayU gateway will charge <strong>₹1.00</strong>.
+                  — Razorpay gateway will charge <strong>₹1.00</strong>.
                 </span>
               </div>
             )}
@@ -1297,7 +1293,7 @@ export default function CheckoutPage() {
               className="w-full rounded-full bg-[var(--color-accent-lime)] py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
             >
               {verifyingPayment
-                ? "Verifying Payment with PayU..."
+                ? "Verifying Payment with Razorpay..."
                 : processing
                 ? "Opening Secure Gateway..."
                 : adminTestActive
@@ -1307,7 +1303,7 @@ export default function CheckoutPage() {
 
             <p className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
               <ShieldCheck className="h-4 w-4" />
-              256-bit TLS encrypted PayU gateway. No COD — instant confirmation.
+              256-bit TLS encrypted Razorpay checkout. No COD — instant confirmation.
             </p>
           </form>
 
@@ -1470,6 +1466,38 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {/* HYPHEN-Branded Razorpay Launch / Signature Verification Backdrop */}
+      {(processing || verifyingPayment) && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-[#121212]/72 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#121212] p-7 text-center text-white shadow-2xl">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D8F151]/35 bg-[#D8F151]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8F151]">
+              <Lock className="h-3 w-3" /> HYPHEN™ Encrypted Pay
+            </div>
+            <div className="mt-5 flex justify-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D8F151]/30 bg-white/5">
+                <Loader2 className="h-6 w-6 animate-spin text-[#D8F151]" />
+              </div>
+            </div>
+            <h3 className="mt-4 font-display text-lg font-medium text-white">
+              {verifyingPayment
+                ? "Confirming Payment..."
+                : "Opening HYPHEN Razorpay"}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+              {verifyingPayment
+                ? "Validating your payment signature and locking in dispatch..."
+                : `Preparing UPI, Cards & NetBanking for ${
+                    adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
+                  }.`}
+            </p>
+          </div>
+        </div>
+      )}
     </>
   );
 }

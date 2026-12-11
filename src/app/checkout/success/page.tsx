@@ -50,18 +50,31 @@ function CheckoutSuccessContent() {
 
   const orderId =
     searchParams.get("orderId") || searchParams.get("order_id") || "";
+  const rzpOrderId =
+    searchParams.get("rzp_order_id") ||
+    searchParams.get("razorpay_order_id") ||
+    undefined;
   const gatewayOrderId =
     searchParams.get("gatewayOrderId") ||
+    rzpOrderId ||
     searchParams.get("txnid") ||
     orderId;
   const cfOrderId = searchParams.get("cf_order_id") || undefined;
   const paymentIdParam =
+    searchParams.get("rzp_payment_id") ||
+    searchParams.get("razorpay_payment_id") ||
     searchParams.get("payment_id") ||
     searchParams.get("payuid") ||
     searchParams.get("mihpayid") ||
     searchParams.get("cf_payment_id") ||
     undefined;
-  const gatewayParam = (searchParams.get("gateway") || "payu").toLowerCase();
+  const rzpSignature =
+    searchParams.get("rzp_signature") ||
+    searchParams.get("razorpay_signature") ||
+    undefined;
+  const gatewayParam = (
+    searchParams.get("gateway") || (rzpOrderId ? "razorpay" : "razorpay")
+  ).toLowerCase();
   const statusParam = (searchParams.get("status") || "").toLowerCase();
   const errorParam = searchParams.get("error") || "";
 
@@ -85,7 +98,7 @@ function CheckoutSuccessContent() {
     if (statusParam === "failure" || statusParam === "failed") {
       setState("failed");
       setErrorMessage(
-        errorParam || "Your PayU payment was not completed. Please try again."
+        errorParam || "Your Razorpay payment was not completed. Please try again."
       );
       return;
     }
@@ -161,22 +174,23 @@ function CheckoutSuccessContent() {
         return;
       }
 
-      // 2. Call Cloudflare Worker / backend PayU (or legacy Cashfree) verification & notification dispatch
+      // 2. Call Cloudflare Worker / backend Razorpay (or legacy Cashfree) verification & notification dispatch
       try {
         const verifyEndpoint =
           gatewayParam === "cashfree"
             ? "/api/payments/cashfree-verify"
-            : "/api/payments/payu-verify";
+            : "/api/payments/razorpay-verify";
         const res = await fetch(verifyEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: hydratedOrd?.id || orderId,
             gatewayOrderId,
-            txnid: gatewayOrderId,
+            razorpay_order_id: rzpOrderId || gatewayOrderId,
+            razorpay_payment_id: paymentIdParam,
+            razorpay_signature: rzpSignature,
             cfOrderId,
             paymentId: paymentIdParam,
-            gatewayStatus: statusParam,
             attribution: captureAdAttribution(),
             orderSnapshot: hydratedOrd
               ? {
@@ -209,7 +223,7 @@ function CheckoutSuccessContent() {
               data.paymentId ||
               data.order?.payment.providerPaymentId ||
               paymentIdParam ||
-              `PAYU_${gatewayOrderId}`;
+              `RZP_${gatewayOrderId}`;
             const updatedOrder = data.order || hydratedOrd || null;
             if (updatedOrder) {
               updatedOrder.status = "confirmed";
@@ -311,7 +325,7 @@ function CheckoutSuccessContent() {
       if (cancelled) return;
 
       if (statusParam === "success" || statusParam === "paid") {
-        const finalPaymentId = paymentIdParam || `PAYU_${gatewayOrderId}`;
+        const finalPaymentId = paymentIdParam || `RZP_${gatewayOrderId}`;
         if (hydratedOrd) {
           hydratedOrd.status = "confirmed";
           hydratedOrd.payment.status = "captured";
@@ -326,7 +340,7 @@ function CheckoutSuccessContent() {
         firePurchaseOnce(hydratedOrd, finalPaymentId);
       } else {
         setState("failed");
-        setErrorMessage("Payment not confirmed yet with PayU gateway.");
+        setErrorMessage("Payment not confirmed yet with Razorpay gateway.");
       }
     }
 
@@ -336,7 +350,7 @@ function CheckoutSuccessContent() {
       cancelled = true;
       if (safetyTimer) clearTimeout(safetyTimer);
     };
-  }, [orderId, gatewayOrderId, cfOrderId, paymentIdParam, statusParam, gatewayParam, errorParam, clearCart]);
+  }, [orderId, gatewayOrderId, rzpOrderId, rzpSignature, cfOrderId, paymentIdParam, statusParam, gatewayParam, errorParam, clearCart]);
 
   return (
     <div className="container-editorial py-14 lg:py-20">
@@ -348,7 +362,7 @@ function CheckoutSuccessContent() {
               Confirming Your Payment...
             </h1>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              Verifying PayU transaction for reference{" "}
+              Verifying Razorpay transaction for reference{" "}
               <span className="font-mono font-semibold">{gatewayOrderId}</span>.
             </p>
           </div>

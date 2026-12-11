@@ -5,12 +5,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import {
-  PAYU_PROXY_ORIGIN,
-  launchPayuBoltOrRedirect,
-  resolvePayuAmountRupees,
-  type PayuHashPayload,
-} from "@/lib/payments/payu-proxy";
-import { assetPath } from "@/lib/utils/paths";
+  RAZORPAY_PROXY_ORIGIN,
+  openBrandedRazorpayModal,
+} from "@/lib/payments/razorpay-proxy";
 
 function PayProxyContent() {
   const searchParams = useSearchParams();
@@ -35,62 +32,73 @@ function PayProxyContent() {
 
     async function initiate() {
       try {
-        const callbackUrl = `${window.location.origin}${assetPath(
-          "/api/payments/payu-callback"
-        )}`;
-        const res = await fetch("/api/payments/payu-hash", {
+        const res = await fetch("/api/payments/razorpay-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId,
-            txnid: orderId,
-            amount: resolvePayuAmountRupees(amountPaise, email),
-            firstname: name,
-            email,
-            phone,
-            productinfo: productInfo,
-            callbackUrl,
+            amountPaise,
+            customerName: name,
+            customerEmail: email,
+            customerPhone: phone,
           }),
         });
-        const payload = (await res.json().catch(() => null)) as
-          | (PayuHashPayload & { error?: string })
-          | null;
+        const data = (await res.json().catch(() => null)) as {
+          key?: string;
+          razorpayOrderId?: string;
+          amount?: number;
+          currency?: string;
+          error?: string;
+        } | null;
 
-        if (!res.ok || !payload?.hash || !payload?.key) {
+        if (!res.ok || !data?.key || !data?.razorpayOrderId) {
           if (!cancelled) {
-            setError(payload?.error || "Unable to launch PayU proxy gateway.");
+            setError(
+              data?.error || "Unable to launch Razorpay proxy gateway."
+            );
           }
           return;
         }
 
-        await launchPayuBoltOrRedirect(
-          { ...payload, surl: callbackUrl, furl: callbackUrl },
-          {
-            onSuccess: (tx) => {
-              router.push(
-                `/checkout/success?orderId=${encodeURIComponent(
-                  orderId
-                )}&gatewayOrderId=${encodeURIComponent(
-                  tx.txnid
-                )}&txnid=${encodeURIComponent(
-                  tx.txnid
-                )}&gateway=payu&status=success&payment_id=${encodeURIComponent(
-                  tx.paymentId
-                )}`
-              );
-            },
-            onCancel: () => {
-              router.push("/checkout");
-            },
-            onError: (reason) => {
-              if (!cancelled) setError(reason);
-            },
-          }
-        );
+        await openBrandedRazorpayModal({
+          key: data.key,
+          amountPaise: Number(data.amount || amountPaise),
+          currency: data.currency || "INR",
+          razorpayOrderId: data.razorpayOrderId,
+          orderId,
+          orderNumber: orderId,
+          description: productInfo,
+          prefill: {
+            name,
+            email: email || "buyer@shophyphen.in",
+            contact: phone.replace(/\D/g, "").slice(-10) || "9999999999",
+          },
+          onSuccess: (payload) => {
+            router.push(
+              `/checkout/success?orderId=${encodeURIComponent(
+                orderId
+              )}&gatewayOrderId=${encodeURIComponent(
+                payload.razorpay_order_id
+              )}&rzp_order_id=${encodeURIComponent(
+                payload.razorpay_order_id
+              )}&rzp_payment_id=${encodeURIComponent(
+                payload.razorpay_payment_id
+              )}&rzp_signature=${encodeURIComponent(
+                payload.razorpay_signature
+              )}&gateway=razorpay&status=success`
+            );
+          },
+          onDismiss: () => {
+            router.push("/checkout");
+          },
+          onError: (reason) => {
+            if (!cancelled) setError(reason);
+          },
+        });
       } catch (err) {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Failed to initialize PayU."
+            err instanceof Error ? err.message : "Failed to initialize Razorpay."
           );
         }
       }
@@ -128,16 +136,16 @@ function PayProxyContent() {
     <>
       <link
         rel="preconnect"
-        href={PAYU_PROXY_ORIGIN}
+        href={RAZORPAY_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
+      <link rel="dns-prefetch" href={RAZORPAY_PROXY_ORIGIN} />
 
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#FFFDF8]">
-        <div className="pointer-events-none flex flex-col items-center gap-3 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[var(--color-accent-cobalt)]" />
-          <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-[#121212]">
-            <Lock className="h-3.5 w-3.5" /> Connecting HYPHEN Secure PayU Gateway
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#121212] text-white">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#D8F151]" />
+          <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-white">
+            <Lock className="h-3.5 w-3.5 text-[#D8F151]" /> Connecting HYPHEN Secure Razorpay Gateway
           </p>
         </div>
       </div>

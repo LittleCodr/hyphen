@@ -6,7 +6,7 @@ import {
   saveOrder,
 } from "@/lib/firestore/repository";
 import { createOrderStatusEvent } from "@/lib/commerce/order-state-machine";
-import { PAYU_PROXY_HOST } from "@/lib/payments/payu-proxy";
+import { RAZORPAY_PROXY_HOST } from "@/lib/payments/razorpay-proxy";
 import { calculateCartTotals } from "@/lib/pricing/calculator";
 import { checkoutRequestSchema } from "@/lib/validation/schemas";
 import type { Order, OrderItemSnapshot } from "@/types/commerce";
@@ -97,8 +97,8 @@ export async function POST(req: Request) {
       },
       shippingAddressSnapshot: shippingAddress,
       payment: {
-        provider: "payu_proxy",
-        proxyDomain: PAYU_PROXY_HOST,
+        provider: "razorpay_proxy",
+        proxyDomain: RAZORPAY_PROXY_HOST,
         providerOrderId: gatewayOrderId,
         status: "pending",
       },
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
           toStatus: "pending_payment",
           actor: shippingAddress.email,
           source: "checkout",
-          reason: `Order created; inventory reserved for ${PAYU_PROXY_HOST} PayU checkout.`,
+          reason: `Order created; inventory reserved for ${RAZORPAY_PROXY_HOST} Razorpay checkout.`,
         }),
       ],
       createdAt: now,
@@ -122,8 +122,8 @@ export async function POST(req: Request) {
       orderNumber: order.orderNumber,
       totals: order.totals,
       payment: {
-        provider: "payu_proxy",
-        proxyDomain: PAYU_PROXY_HOST,
+        provider: "razorpay_proxy",
+        proxyDomain: RAZORPAY_PROXY_HOST,
         providerOrderId: gatewayOrderId,
         amountPaise: totals.totalPaise,
         currency: "INR",
