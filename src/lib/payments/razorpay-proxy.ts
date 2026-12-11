@@ -7,6 +7,7 @@ import {
 
 export const RAZORPAY_PROXY_ORIGIN = "https://octopusperfume.in";
 export const RAZORPAY_PROXY_HOST = "octopusperfume.in";
+export const RAZORPAY_IFRAME_PROXY_PATH = "/razorpay-proxy";
 export const RAZORPAY_CREATE_ORDER_ENDPOINT =
   "https://octopusperfume.in/api/razorpay/create-order";
 export const RAZORPAY_VERIFY_ENDPOINT =
@@ -97,6 +98,60 @@ export function preloadRazorpaySdk(): Promise<void> {
   });
 
   return sdkLoadPromise;
+}
+
+export interface BuildRazorpayIframeUrlParams {
+  orderId: string;
+  orderNumber: string;
+  amountPaise: number;
+  currency?: string;
+  key?: string;
+  razorpayOrderId?: string;
+  description: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  returnUrl?: string;
+}
+
+/**
+ * Builds the cross-origin octopusperfume.in /razorpay-proxy URL embedded inside
+ * shophyphen.in checkout's <iframe> so Razorpay opens under octopusperfume.in while
+ * displaying HYPHEN Skincare branding and posting payment status via postMessage.
+ */
+export function buildRazorpayIframeProxyUrl(
+  params: BuildRazorpayIframeUrlParams
+): string {
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://shophyphen.in";
+  const resolvedReturnUrl = params.returnUrl || `${origin}/checkout/success`;
+  const cleanPhone = params.customerPhone.replace(/\D/g, "").slice(-10);
+
+  const search = new URLSearchParams({
+    orderId: params.orderId,
+    orderNumber: params.orderNumber,
+    amount: String(Math.max(100, Math.round(params.amountPaise))),
+    currency: params.currency || "INR",
+    name: params.customerName.trim() || "Customer",
+    email: params.customerEmail.trim(),
+    phone: cleanPhone,
+    description: (
+      params.description || `HYPHEN Skincare Order #${params.orderNumber}`
+    ).slice(0, 250),
+    brandName: "HYPHEN Skincare",
+    brandLogo: RAZORPAY_BRAND_LOGO,
+    themeColor: "#121212",
+    returnUrl: resolvedReturnUrl,
+  });
+
+  if (params.key) {
+    search.set("key", params.key);
+  }
+  if (params.razorpayOrderId) {
+    search.set("razorpayOrderId", params.razorpayOrderId);
+  }
+
+  return `${RAZORPAY_PROXY_ORIGIN}${RAZORPAY_IFRAME_PROXY_PATH}?${search.toString()}`;
 }
 
 export async function openBrandedRazorpayModal(params: {

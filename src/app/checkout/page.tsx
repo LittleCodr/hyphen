@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
+  X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -22,10 +23,9 @@ import {
 import {
   RAZORPAY_PROXY_HOST,
   RAZORPAY_PROXY_ORIGIN,
+  buildRazorpayIframeProxyUrl,
   getLocalOrder,
   isAdminTestEmail,
-  openBrandedRazorpayModal,
-  preloadRazorpaySdk,
   saveLocalOrder,
   type RazorpaySuccessPayload,
 } from "@/lib/payments/razorpay-proxy";
@@ -141,6 +141,8 @@ export default function CheckoutPage() {
 
   const [processing, setProcessing] = useState(false);
   const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [iframeUrl, setIframeUrl] = useState<string | null>(null);
+  const [isIframeOpen, setIsIframeOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const activeSessionRef = useRef<ActiveOrderSession | null>(null);
 
@@ -148,11 +150,10 @@ export default function CheckoutPage() {
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
   const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  // 1. Mount & Pre-Warm: Anonymous auth, Razorpay SDK, draft hydration, ?coupon= auto-apply
+  // 1. Mount & Pre-Warm: Anonymous auth, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
     void import("@/lib/firebase/firestore-sync");
-    void preloadRazorpaySdk().catch(() => {});
 
     try {
       const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -623,15 +624,17 @@ export default function CheckoutPage() {
         session?.customerEmail ||
         form.email.trim() ||
         (phone ? synthesizeFallbackEmail(phone) : "");
+      setServerError(
+        errMessage ||
+          "Payment did not complete. Please retry to finish your HYPHEN order."
+      );
       if (phone || email) {
         void updateAbandonedCartStatus(phone, email, "failed", {
           ...(session?.orderId ? { orderId: session.orderId } : {}),
           failedReason: reason.slice(0, 280),
         });
       }
-      if (errMessage) {
-        setServerError(errMessage);
-      } else {
+      if (!errMessage) {
         toast(
           "Payment window closed. Complete your payment whenever you're ready.",
           "info"
@@ -640,6 +643,70 @@ export default function CheckoutPage() {
     },
     [form.email, form.phone, toast]
   );
+
+  // Listen to cross-origin messages from octopusperfume.in/razorpay-proxy iframe
+  useEffect(() => {
+    if (!isIframeOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+
+    const handleProxyMessage = (event: MessageEvent) => {
+      if (event.origin !== RAZORPAY_PROXY_ORIGIN) return;
+      const data = event.data as {
+        type?: string;
+        razorpay_order_id?: string;
+        razorpay_payment_id?: string;
+        razorpay_signature?: string;
+        reason?: string;
+      } | null;
+
+      if (!data || typeof data !== "object" || !data.type) return;
+
+      if (data.type === "RAZORPAY_OPENED") {
+        setProcessing(false);
+        return;
+      }
+
+      if (data.type === "RAZORPAY_SUCCESS") {
+        setIsIframeOpen(false);
+        setIframeUrl(null);
+        const session = activeSessionRef.current;
+        if (session && data.razorpay_payment_id) {
+          void finalizeVerifiedOrder(session, {
+            razorpay_order_id: data.razorpay_order_id || session.gatewayOrderId,
+            razorpay_payment_id: data.razorpay_payment_id,
+            razorpay_signature: data.razorpay_signature || "",
+          });
+        }
+        return;
+      }
+
+      if (data.type === "RAZORPAY_DISMISSED") {
+        setIsIframeOpen(false);
+        setIframeUrl(null);
+        handleCancelledAttempt("Customer closed Razorpay payment modal");
+        return;
+      }
+
+      if (data.type === "RAZORPAY_FAILED" || data.type === "RAZORPAY_ERROR") {
+        setIsIframeOpen(false);
+        setIframeUrl(null);
+        const reason =
+          data.reason ||
+          "Your bank declined the transaction. Please retry with UPI (GPay, PhonePe, Paytm) or another card.";
+        handleCancelledAttempt(reason, reason);
+      }
+    };
+
+    window.addEventListener("message", handleProxyMessage);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("message", handleProxyMessage);
+    };
+  }, [finalizeVerifiedOrder, handleCancelledAttempt, isIframeOpen]);
 
   if (items.length === 0 && !verifyingPayment) {
     return (
@@ -918,30 +985,22 @@ export default function CheckoutPage() {
       localPendingOrder.payment.providerOrderId = rzpData.razorpayOrderId;
       saveLocalOrder(localPendingOrder);
 
-      await openBrandedRazorpayModal({
+      const nextIframeUrl = buildRazorpayIframeProxyUrl({
         key: rzpData.key,
+        razorpayOrderId: rzpData.razorpayOrderId,
         amountPaise: Number(rzpData.amount || session.amountPaise),
         currency: rzpData.currency || "INR",
-        razorpayOrderId: rzpData.razorpayOrderId,
         orderId: session.orderId,
         orderNumber: session.orderNumber,
         description: productSummary,
-        prefill: {
-          name: address.name,
-          email: effectiveEmail,
-          contact: cleanPhone,
-        },
-        onOpened: () => setProcessing(false),
-        onSuccess: (payload) => {
-          void finalizeVerifiedOrder(session, payload);
-        },
-        onDismiss: () => {
-          handleCancelledAttempt("Customer closed Razorpay payment modal");
-        },
-        onError: (reason) => {
-          handleCancelledAttempt(reason, reason);
-        },
+        customerName: address.name,
+        customerEmail: effectiveEmail,
+        customerPhone: cleanPhone,
       });
+
+      setIframeUrl(nextIframeUrl);
+      setIsIframeOpen(true);
+      setProcessing(false);
     } catch (err) {
       setServerError(
         err instanceof Error
@@ -1466,6 +1525,35 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {/* Embedded octopusperfume.in Razorpay Proxy Iframe Modal */}
+      {isIframeOpen && iframeUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="HYPHEN Secure Razorpay Checkout"
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#121212]/75 backdrop-blur-sm"
+        >
+          <button
+            type="button"
+            aria-label="Close payment window"
+            onClick={() => {
+              setIsIframeOpen(false);
+              setIframeUrl(null);
+              handleCancelledAttempt("Customer closed Razorpay payment modal");
+            }}
+            className="fixed right-4 top-4 z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#121212]/90 text-white shadow-lg transition hover:bg-black"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <iframe
+            src={iframeUrl}
+            title="HYPHEN Skincare Secure Razorpay Payment"
+            allow="payment *; clipboard-read *; clipboard-write *; otp-credentials *"
+            className="h-full w-full border-0 bg-transparent"
+          />
+        </div>
+      )}
 
       {/* HYPHEN-Branded Razorpay Launch / Signature Verification Backdrop */}
       {(processing || verifyingPayment) && (

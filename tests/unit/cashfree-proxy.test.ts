@@ -7,8 +7,10 @@ import {
 } from "@/lib/payments/cashfree-proxy";
 import {
   RAZORPAY_CREATE_ORDER_ENDPOINT,
+  RAZORPAY_IFRAME_PROXY_PATH,
   RAZORPAY_PROXY_HOST,
   RAZORPAY_PROXY_ORIGIN,
+  buildRazorpayIframeProxyUrl,
   resolveRazorpayAmountRupees,
 } from "@/lib/payments/razorpay-proxy";
 
@@ -54,6 +56,7 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
   it("configures Razorpay proxy via octopusperfume.in (lawda-bcc) with admin ₹1 override", () => {
     expect(RAZORPAY_PROXY_ORIGIN).toBe("https://octopusperfume.in");
     expect(RAZORPAY_PROXY_HOST).toBe("octopusperfume.in");
+    expect(RAZORPAY_IFRAME_PROXY_PATH).toBe("/razorpay-proxy");
     expect(RAZORPAY_CREATE_ORDER_ENDPOINT).toBe(
       "https://octopusperfume.in/api/razorpay/create-order"
     );
@@ -61,5 +64,31 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
     expect(resolveRazorpayAmountRupees(149950, "buyer@example.com")).toBe(
       1499.5
     );
+  });
+
+  it("builds the cross-origin octopusperfume.in /razorpay-proxy iframe URL branded for HYPHEN", () => {
+    const iframeUrl = buildRazorpayIframeProxyUrl({
+      orderId: "ord_test_123",
+      orderNumber: "HYP-998877",
+      amountPaise: 100,
+      key: "rzp_live_U90XqHhSmlfrkY",
+      razorpayOrderId: "order_test_xyz",
+      description: "Matte Max Sunscreen",
+      customerName: "Aarav Sharma",
+      customerEmail: "littlecodr@gmail.com",
+      customerPhone: "+91 9876543210",
+    });
+
+    const parsed = new URL(iframeUrl);
+    expect(parsed.origin).toBe("https://octopusperfume.in");
+    expect(parsed.pathname).toBe("/razorpay-proxy");
+    expect(parsed.searchParams.get("orderId")).toBe("ord_test_123");
+    expect(parsed.searchParams.get("razorpayOrderId")).toBe("order_test_xyz");
+    expect(parsed.searchParams.get("key")).toBe("rzp_live_U90XqHhSmlfrkY");
+    expect(parsed.searchParams.get("amount")).toBe("100");
+    expect(parsed.searchParams.get("phone")).toBe("9876543210");
+    expect(parsed.searchParams.get("brandName")).toBe("HYPHEN Skincare");
+    expect(parsed.searchParams.get("themeColor")).toBe("#121212");
+    expect(parsed.searchParams.get("returnUrl")).toContain("/checkout/success");
   });
 });

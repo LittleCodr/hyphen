@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import {
   RAZORPAY_PROXY_ORIGIN,
-  openBrandedRazorpayModal,
+  buildRazorpayIframeProxyUrl,
 } from "@/lib/payments/razorpay-proxy";
 
 function PayProxyContent() {
@@ -26,91 +26,66 @@ function PayProxyContent() {
   const productInfo =
     searchParams.get("productinfo") || `HYPHEN Skincare Order #${orderId}`;
 
+  const iframeUrl = useMemo(() => {
+    if (!orderId || amountPaise < 100) return null;
+    return buildRazorpayIframeProxyUrl({
+      orderId,
+      orderNumber: orderId,
+      amountPaise,
+      description: productInfo,
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+    });
+  }, [orderId, amountPaise, productInfo, name, email, phone]);
+
   useEffect(() => {
-    if (!orderId || amountPaise < 100) return;
-    let cancelled = false;
+    if (!iframeUrl) return;
 
-    async function initiate() {
-      try {
-        const res = await fetch("/api/payments/razorpay-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId,
-            amountPaise,
-            customerName: name,
-            customerEmail: email,
-            customerPhone: phone,
-          }),
-        });
-        const data = (await res.json().catch(() => null)) as {
-          key?: string;
-          razorpayOrderId?: string;
-          amount?: number;
-          currency?: string;
-          error?: string;
-        } | null;
+    const handleProxyMessage = (event: MessageEvent) => {
+      if (event.origin !== RAZORPAY_PROXY_ORIGIN) return;
+      const data = event.data as {
+        type?: string;
+        razorpay_order_id?: string;
+        razorpay_payment_id?: string;
+        razorpay_signature?: string;
+        reason?: string;
+      } | null;
 
-        if (!res.ok || !data?.key || !data?.razorpayOrderId) {
-          if (!cancelled) {
-            setError(
-              data?.error || "Unable to launch Razorpay proxy gateway."
-            );
-          }
-          return;
-        }
+      if (!data || typeof data !== "object" || !data.type) return;
 
-        await openBrandedRazorpayModal({
-          key: data.key,
-          amountPaise: Number(data.amount || amountPaise),
-          currency: data.currency || "INR",
-          razorpayOrderId: data.razorpayOrderId,
-          orderId,
-          orderNumber: orderId,
-          description: productInfo,
-          prefill: {
-            name,
-            email: email || "buyer@shophyphen.in",
-            contact: phone.replace(/\D/g, "").slice(-10) || "9999999999",
-          },
-          onSuccess: (payload) => {
-            router.push(
-              `/checkout/success?orderId=${encodeURIComponent(
-                orderId
-              )}&gatewayOrderId=${encodeURIComponent(
-                payload.razorpay_order_id
-              )}&rzp_order_id=${encodeURIComponent(
-                payload.razorpay_order_id
-              )}&rzp_payment_id=${encodeURIComponent(
-                payload.razorpay_payment_id
-              )}&rzp_signature=${encodeURIComponent(
-                payload.razorpay_signature
-              )}&gateway=razorpay&status=success`
-            );
-          },
-          onDismiss: () => {
-            router.push("/checkout");
-          },
-          onError: (reason) => {
-            if (!cancelled) setError(reason);
-          },
-        });
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Failed to initialize Razorpay."
-          );
-        }
+      if (data.type === "RAZORPAY_SUCCESS" && data.razorpay_payment_id) {
+        router.push(
+          `/checkout/success?orderId=${encodeURIComponent(
+            orderId
+          )}&gatewayOrderId=${encodeURIComponent(
+            data.razorpay_order_id || ""
+          )}&rzp_order_id=${encodeURIComponent(
+            data.razorpay_order_id || ""
+          )}&rzp_payment_id=${encodeURIComponent(
+            data.razorpay_payment_id
+          )}&rzp_signature=${encodeURIComponent(
+            data.razorpay_signature || ""
+          )}&gateway=razorpay&status=success`
+        );
+        return;
       }
-    }
 
-    void initiate();
-    return () => {
-      cancelled = true;
+      if (data.type === "RAZORPAY_DISMISSED") {
+        router.push("/checkout");
+        return;
+      }
+
+      if (data.type === "RAZORPAY_FAILED" || data.type === "RAZORPAY_ERROR") {
+        setError(data.reason || "Payment could not be completed.");
+      }
     };
-  }, [orderId, amountPaise, name, email, phone, productInfo, router]);
 
-  if (!orderId || amountPaise < 100 || error) {
+    window.addEventListener("message", handleProxyMessage);
+    return () => window.removeEventListener("message", handleProxyMessage);
+  }, [iframeUrl, orderId, router]);
+
+  if (!orderId || amountPaise < 100 || error || !iframeUrl) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center p-6 text-center">
         <div className="max-w-md rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)]">
@@ -141,13 +116,21 @@ function PayProxyContent() {
       />
       <link rel="dns-prefetch" href={RAZORPAY_PROXY_ORIGIN} />
 
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#121212] text-white">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#D8F151]" />
-          <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-white">
-            <Lock className="h-3.5 w-3.5 text-[#D8F151]" /> Connecting HYPHEN Secure Razorpay Gateway
-          </p>
-        </div>
+      <div className="fixed inset-0 z-[99999] bg-[#121212]">
+        <button
+          type="button"
+          aria-label="Cancel payment and return to checkout"
+          onClick={() => router.push("/checkout")}
+          className="fixed right-4 top-4 z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#121212]/90 text-white shadow-lg transition hover:bg-black"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <iframe
+          src={iframeUrl}
+          title="HYPHEN Skincare Secure Razorpay Payment"
+          allow="payment *; clipboard-read *; clipboard-write *; otp-credentials *"
+          className="h-full w-full border-0 bg-transparent"
+        />
       </div>
     </>
   );
