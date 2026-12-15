@@ -93,6 +93,66 @@ export default async function ArticlePage({
           </div>
         )}
 
+        {article.keyTakeaways && article.keyTakeaways.length > 0 && (
+          <div className="mt-6 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-5">
+            <h2 className="font-display text-base font-semibold text-[#121212]">
+              Key Takeaways
+            </h2>
+            <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm text-[var(--color-ink-secondary)]">
+              {article.keyTakeaways.map((pt, idx) => (
+                <li key={idx}>{pt}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {article.comparisonRows && article.comparisonRows.length > 0 && (
+          <div className="mt-8 overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)]">
+            <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] px-5 py-3.5">
+              <h2 className="font-display text-base font-semibold text-[#121212]">
+                Verified Formula Comparison
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] text-[11px] uppercase tracking-wider text-[var(--color-ink-muted)]">
+                    <th className="px-5 py-3 font-semibold">Product</th>
+                    <th className="px-4 py-3 font-semibold">Key Actives</th>
+                    <th className="px-4 py-3 font-semibold">Best For</th>
+                    <th className="px-4 py-3 font-semibold">Size &amp; Price</th>
+                    <th className="px-5 py-3 font-semibold">Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {article.comparisonRows.map((row) => (
+                    <tr key={row.productSlug} className="hover:bg-[var(--color-bg-secondary)]/50">
+                      <td className="px-5 py-3 font-semibold text-[#121212]">
+                        <Link
+                          href={`/products/${row.productSlug}`}
+                          className="underline decoration-[#121212]/30 underline-offset-4 hover:text-[var(--color-accent-cobalt)]"
+                        >
+                          {row.formula}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-ink-secondary)]">
+                        {row.keyActives}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-ink-secondary)]">
+                        {row.bestFor}
+                      </td>
+                      <td className="px-4 py-3 font-medium text-[#121212]">
+                        {row.sizeAndPrice}
+                      </td>
+                      <td className="px-5 py-3 text-[#121212]">{row.rating}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="mt-8 space-y-5 text-base leading-relaxed text-[var(--color-ink-secondary)]">
           {article.content.map((para, i) => (
             <p key={i}>{para}</p>

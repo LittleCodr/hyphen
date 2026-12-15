@@ -44,6 +44,14 @@ const CATEGORY_PASTELS = [
   "bg-[#FCE7F3]",
 ];
 
+const CATEGORY_ROUTE_MAP: Record<string, string> = {
+  "cat-serums": "/collections/face-serums",
+  "cat-sunscreens": "/collections/sunscreens",
+  "cat-moisturizers": "/collections/moisturizers",
+  "cat-cleansers": "/collections/cleansers",
+  "cat-lip-balms": "/collections/lip-balms",
+};
+
 const CONCERN_ACCENTS = [
   "bg-[#FEF9DB]",
   "bg-[#E0F2FE]",
@@ -85,7 +93,7 @@ export default async function HomePage() {
             {categories.map((cat, idx) => (
               <Link
                 key={cat.id}
-                href={`/shop?category=${cat.id}`}
+                href={CATEGORY_ROUTE_MAP[cat.id] || `/shop?category=${cat.id}`}
                 className="reveal-item group flex flex-col items-center text-center"
               >
                 <div
@@ -377,8 +385,8 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {articles.slice(0, 4).map((art) => (
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[...articles].reverse().slice(0, 6).map((art) => (
               <Link
                 key={art.id}
                 href={`/editorial/${art.slug}`}
@@ -447,7 +455,11 @@ export default async function HomePage() {
                 Who founded HYPHEN skincare?
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                HYPHEN (Kreative Beauty Private Limited) was co-founded by Kriti Sanon to bring multi-active, 100% vegan, PETA-certified everyday formulations crafted for Indian skin and weather.
+                HYPHEN (Kreative Beauty Private Limited) was launched in July 2023 and co-founded by Kriti Sanon to bring multi-active, 100% vegan, PETA-certified everyday formulations crafted for Indian skin.{" "}
+                <Link href="/editorial/kriti-sanon-hyphen-skincare-guide-products-prices" className="underline">
+                  Read full brand &amp; price guide
+                </Link>
+                .
               </p>
             </div>
             <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-5">
@@ -455,17 +467,21 @@ export default async function HomePage() {
                 Which HYPHEN bestsellers are most popular?
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                Customer favorites include the{" "}
-                <Link href="/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml" className="underline">
-                  2% Ceramide-Peptide Barrier Repair Moisturizer
+                Customer favorites include{" "}
+                <Link href="/collections/sunscreens" className="underline">
+                  SPF 50+ &amp; 70+ Sunscreens
                 </Link>
                 ,{" "}
-                <Link href="/products/vitamin-infused-peptide-lip-balm-vanilla-10g" className="underline">
-                  Peptide Lip Balm
+                <Link href="/collections/ceramide-barrier-care" className="underline">
+                  Ceramide Barrier Repair Creams
+                </Link>
+                ,{" "}
+                <Link href="/collections/lip-balms" className="underline">
+                  Peptide Lip Balms (₹349+)
                 </Link>
                 , and{" "}
                 <Link href="/products/dual-phasic-advance-de-pigmentation-serum-30ml" className="underline">
-                  Dual Phase 4% Tranexamic Acid Serum
+                  4% Tranexamic Acid Serum
                 </Link>
                 .
               </p>

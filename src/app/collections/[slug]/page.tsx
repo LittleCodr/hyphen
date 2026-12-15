@@ -10,7 +10,11 @@ import {
   listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
-import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionSchema,
+  buildFaqSchema,
+} from "@/lib/seo/jsonld";
 import { buildCollectionMetadata } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
@@ -29,7 +33,12 @@ export async function generateMetadata({
     listActiveProducts(),
   ]);
   if (!col) return { title: "Collection Not Found" };
-  const count = allProducts.filter((p) => p.collectionIds.includes(col.id)).length;
+  const count = allProducts.filter(
+    (p) =>
+      p.collectionIds.includes(col.id) ||
+      Boolean(col.categoryIds?.some((cid) => p.categoryIds.includes(cid))) ||
+      Boolean(col.productSlugs?.includes(p.slug))
+  ).length;
   return buildCollectionMetadata(col, count);
 }
 
@@ -39,9 +48,10 @@ export default async function CollectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [collection, allProducts, ingredients, concerns, routines] =
+  const [collection, allCollections, allProducts, ingredients, concerns, routines] =
     await Promise.all([
       getCollectionBySlug(slug),
+      listCollections(),
       listActiveProducts(),
       listIngredients(),
       listConcerns(),
@@ -50,20 +60,29 @@ export default async function CollectionPage({
 
   if (!collection) notFound();
 
-  const products = allProducts.filter((p) => p.collectionIds.includes(collection.id));
+  const products = allProducts.filter(
+    (p) =>
+      p.collectionIds.includes(collection.id) ||
+      Boolean(collection.categoryIds?.some((cid) => p.categoryIds.includes(cid))) ||
+      Boolean(collection.productSlugs?.includes(p.slug))
+  );
+
+  const faqSchema = collection.faqs ? buildFaqSchema(collection.faqs) : null;
 
   return (
     <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
+            buildCollectionSchema(collection, products),
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Shop", path: "/shop" },
               { name: collection.name, path: `/collections/${collection.slug}` },
-            ])
-          ),
+            ]),
+            ...(faqSchema ? [faqSchema] : []),
+          ]),
         }}
       />
 
@@ -92,11 +111,105 @@ export default async function CollectionPage({
       </section>
 
       <section className="container-editorial py-12 lg:py-16">
+        <div className="mb-8 flex flex-wrap gap-2">
+          {allCollections.map((c) => (
+            <Link
+              key={c.id}
+              href={`/collections/${c.slug}`}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                c.id === collection.id
+                  ? "border-[#121212] bg-[#121212] text-white"
+                  : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]"
+              }`}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+
+        {collection.directAnswer && (
+          <div className="mb-8 rounded-3xl border border-[#121212]/15 bg-[var(--color-bg-clinical)] p-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
+              Quick Summary
+            </p>
+            <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#121212]">
+              {collection.directAnswer}
+            </p>
+          </div>
+        )}
+
+        {collection.comparisonRows && collection.comparisonRows.length > 0 && (
+          <div className="mb-10 overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)]">
+            <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] px-6 py-4">
+              <h2 className="font-display text-base font-semibold text-[#121212]">
+                Compare {collection.name} Formulas Side-by-Side
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] text-[11px] uppercase tracking-wider text-[var(--color-ink-muted)]">
+                    <th className="px-6 py-3 font-semibold">Formula</th>
+                    <th className="px-4 py-3 font-semibold">Key Actives</th>
+                    <th className="px-4 py-3 font-semibold">Best For</th>
+                    <th className="px-4 py-3 font-semibold">Size &amp; Price</th>
+                    <th className="px-6 py-3 font-semibold">Verified Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {collection.comparisonRows.map((row) => (
+                    <tr key={row.productSlug} className="hover:bg-[var(--color-bg-secondary)]/60">
+                      <td className="px-6 py-3.5 font-semibold text-[#121212]">
+                        <Link
+                          href={`/products/${row.productSlug}`}
+                          className="underline decoration-[#121212]/30 underline-offset-4 hover:text-[var(--color-accent-cobalt)]"
+                        >
+                          {row.name}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--color-ink-secondary)]">
+                        {row.keyActives}
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--color-ink-secondary)]">
+                        {row.bestFor}
+                      </td>
+                      <td className="px-4 py-3.5 font-medium text-[#121212]">
+                        {row.sizeAndPrice}
+                      </td>
+                      <td className="px-6 py-3.5 text-[#121212]">{row.rating}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
+
+        {collection.faqs && collection.faqs.length > 0 && (
+          <div className="mt-12 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6">
+            <h2 className="font-display text-lg font-semibold text-[#121212]">
+              {collection.name} — Frequently Asked Questions
+            </h2>
+            <div className="mt-4 space-y-4">
+              {collection.faqs.map((faq, idx) => (
+                <div key={idx}>
+                  <h3 className="text-sm font-semibold text-[#121212]">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Contextual Internal Links for Collection Authority */}
         <div className="mt-14 grid grid-cols-1 gap-6 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)] p-6 md:grid-cols-3">

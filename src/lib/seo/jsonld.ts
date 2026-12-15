@@ -1,6 +1,6 @@
 import { buildCanonicalUrl, SITE_URL } from "@/lib/seo/metadata";
 import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from "@/lib/pricing/calculator";
-import type { EditorialArticle, Product, ProductFAQ, Review } from "@/types/commerce";
+import type { Collection, EditorialArticle, Product, ProductFAQ, Review } from "@/types/commerce";
 
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || "HYPHEN";
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -292,6 +292,59 @@ export function buildArticleSchema(article: EditorialArticle) {
         url: `${SITE_URL}/icon-512x512.png`,
       },
     },
+  };
+}
+
+export function buildCollectionSchema(
+  collection: Collection,
+  products: Product[]
+) {
+  const canonicalUrl = buildCanonicalUrl(`/collections/${collection.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#collection`,
+    name: collection.seoTitle || `HYPHEN ${collection.name}`,
+    description: collection.seoDescription || collection.description,
+    url: canonicalUrl,
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORG_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 24).map((p, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: buildCanonicalUrl(`/products/${p.slug}`),
+        name: p.name,
+      })),
+    },
+  };
+}
+
+export function buildAboutPageSchema() {
+  const canonicalUrl = buildCanonicalUrl("/about");
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${canonicalUrl}#about`,
+    name: "About HYPHEN Skincare (Co-Founded by Kriti Sanon)",
+    description:
+      "HYPHEN is an Indian D2C skincare brand launched in 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited.",
+    url: canonicalUrl,
+    mainEntity: { "@id": ORG_ID },
+    about: [
+      {
+        "@type": "Brand",
+        name: "HYPHEN",
+        alternateName: "HYPHEN Skincare",
+        url: SITE_URL,
+      },
+      {
+        "@type": "Person",
+        name: "Kriti Sanon",
+      },
+    ],
   };
 }
 

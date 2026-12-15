@@ -32,6 +32,32 @@ export async function generateMetadata({
   });
 }
 
+const CONCERN_SUPPLEMENTAL_SLUGS: Record<string, string[]> = {
+  "con-oily-acne": [
+    "matte-max-velvet-touch-sunscreen-spf-70-pa",
+    "cooling-sunscreen",
+    "2-cica-exosomes-oil-free-moisturizer-100ml",
+    "oil-free-moisturizer",
+    "barrier-care-cream-oily-skin",
+    "acne-defence-daily-serum",
+    "hyphen-clarifying-acne-cleanser",
+  ],
+  "con-dry-skin": [
+    "barrier-care-face-cream-dry-skin",
+    "ceramide-rich-pillow-cream",
+    "hydrating-ceramide-toner-essence",
+    "sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g",
+    "vitamin-infused-peptide-lip-balm-vanilla-10g",
+    "hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude",
+  ],
+  "con-sensitive": [
+    "sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g",
+    "sun-milk-100-mineral-sunscreen-spf-50-pa",
+    "hydrating-microbiome-ampoule-face-mist-fermented-rice-extract-60ml",
+    "hydrating-ceramide-toner-essence",
+  ],
+};
+
 export default async function ConcernPage({
   params,
 }: {
@@ -48,7 +74,10 @@ export default async function ConcernPage({
     ]);
   if (!concern) notFound();
 
-  const matching = products.filter((p) => p.concernIds.includes(concern.id));
+  const extraSlugs = new Set(CONCERN_SUPPLEMENTAL_SLUGS[concern.id] || []);
+  const matching = products.filter(
+    (p) => p.concernIds.includes(concern.id) || extraSlugs.has(p.slug)
+  );
   const faqSchema = concern.faqs ? buildFaqSchema(concern.faqs) : null;
 
   return (
@@ -192,6 +221,18 @@ export default async function ConcernPage({
                 {r.name} →
               </Link>
             ))}
+            <Link
+              href="/editorial/best-lightweight-sunscreen-for-oily-skin-india"
+              className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              Oily Skin SPF Guide →
+            </Link>
+            <Link
+              href="/editorial/best-ceramide-barrier-repair-moisturizers-india"
+              className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              Ceramide Moisturizers Guide →
+            </Link>
           </div>
           {concern.sources && concern.sources.length > 0 && (
             <div className="text-[var(--color-ink-muted)]">

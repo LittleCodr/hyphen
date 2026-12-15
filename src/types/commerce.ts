@@ -113,6 +113,15 @@ export interface Category {
   imageUrl: string;
 }
 
+export interface CollectionComparisonRow {
+  name: string;
+  productSlug: string;
+  keyActives: string;
+  bestFor: string;
+  sizeAndPrice: string;
+  rating: string;
+}
+
 export interface Collection {
   id: string;
   name: string;
@@ -122,6 +131,13 @@ export interface Collection {
   imageUrl: string;
   status: "active" | "archived";
   featured?: boolean;
+  categoryIds?: string[];
+  productSlugs?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  directAnswer?: string;
+  comparisonRows?: CollectionComparisonRow[];
+  faqs?: ProductFAQ[];
 }
 
 export interface Ingredient {
@@ -172,6 +188,15 @@ export interface Routine {
   compareAtPricePaise?: number;
 }
 
+export interface EditorialComparisonRow {
+  formula: string;
+  productSlug: string;
+  keyActives: string;
+  bestFor: string;
+  sizeAndPrice: string;
+  rating: string;
+}
+
 export interface EditorialArticle {
   id: string;
   title: string;
@@ -179,6 +204,8 @@ export interface EditorialArticle {
   category: string;
   excerpt: string;
   directAnswer?: string;
+  keyTakeaways?: string[];
+  comparisonRows?: EditorialComparisonRow[];
   content: string[];
   readTimeMinutes: number;
   author: string;

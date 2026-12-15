@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { SEED_PRODUCTS } from "@/data/seed-catalogue";
+import { SEED_ARTICLES, SEED_COLLECTIONS, SEED_PRODUCTS } from "@/data/seed-catalogue";
 import { verifyRazorpaySignature } from "@/lib/payments/razorpay";
 import {
+  buildAboutPageSchema,
+  buildCollectionSchema,
   buildOrganizationSchema,
   buildProductGroupSchema,
   buildProductJsonLd,
   buildWebsiteSchema,
 } from "@/lib/seo/jsonld";
 import { buildGoogleMerchantFeedXml, projectMerchantFeedRows } from "@/lib/seo/merchant-feed";
-import { buildProductMetadata } from "@/lib/seo/metadata";
+import { buildCollectionMetadata, buildProductMetadata } from "@/lib/seo/metadata";
 
 describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
   it("generates valid Product + Offer JSON-LD from verified product without fake ratings", () => {
@@ -86,5 +88,32 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
         razorpaySignature: "tampered_sig",
       })
     ).toBe(false);
+  });
+
+  it("generates CollectionPage + ItemList, AboutPage schema, and AEO comparison guides", () => {
+    const sunscreens = SEED_COLLECTIONS.find((c) => c.slug === "sunscreens")!;
+    expect(sunscreens).toBeDefined();
+    expect(sunscreens.comparisonRows?.length).toBeGreaterThanOrEqual(5);
+
+    const colMeta = buildCollectionMetadata(sunscreens, 6);
+    expect(String(colMeta.title)).toContain("SPF");
+
+    const matched = SEED_PRODUCTS.filter((p) =>
+      sunscreens.categoryIds?.some((cid) => p.categoryIds.includes(cid))
+    );
+    const colLd = buildCollectionSchema(sunscreens, matched);
+    expect(colLd["@type"]).toBe("CollectionPage");
+    expect(colLd.mainEntity["@type"]).toBe("ItemList");
+    expect(colLd.mainEntity.numberOfItems).toBe(matched.length);
+
+    const aboutLd = buildAboutPageSchema();
+    expect(aboutLd["@type"]).toBe("AboutPage");
+    expect(aboutLd.about.some((e) => e.name === "Kriti Sanon")).toBe(true);
+
+    const articleSlugs = new Set(SEED_ARTICLES.map((a) => a.slug));
+    expect(articleSlugs.has("best-lightweight-sunscreen-for-oily-skin-india")).toBe(true);
+    expect(articleSlugs.has("best-ceramide-barrier-repair-moisturizers-india")).toBe(true);
+    expect(articleSlugs.has("best-peptide-lip-balms-india-under-400")).toBe(true);
+    expect(articleSlugs.has("kriti-sanon-hyphen-skincare-guide-products-prices")).toBe(true);
   });
 });

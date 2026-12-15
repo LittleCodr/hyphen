@@ -193,6 +193,24 @@ export default async function IngredientPage({
                 {r.name} →
               </Link>
             ))}
+            <Link
+              href="/collections/ceramide-barrier-care"
+              className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              Ceramide Collection →
+            </Link>
+            <Link
+              href="/editorial/best-ceramide-barrier-repair-moisturizers-india"
+              className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              Ceramide Moisturizers Guide →
+            </Link>
+            <Link
+              href="/editorial/best-lightweight-sunscreen-for-oily-skin-india"
+              className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 font-semibold text-[#121212] hover:bg-[var(--color-accent-lime)]"
+            >
+              Sunscreen Oily Skin Guide →
+            </Link>
           </div>
           {ingredient.sources && ingredient.sources.length > 0 && (
             <div className="text-[var(--color-ink-muted)]">

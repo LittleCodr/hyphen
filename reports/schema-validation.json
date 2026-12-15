@@ -4,7 +4,9 @@
     "types": [
       "OnlineStore+Organization",
       "WebSite",
-      "BreadcrumbList"
+      "AboutPage",
+      "BreadcrumbList",
+      "FAQPage"
     ],
     "validJson": true,
     "errors": []
@@ -59,7 +61,44 @@
     "types": [
       "OnlineStore+Organization",
       "WebSite",
+      "CollectionPage",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/ceramide-barrier-care/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/cleansers/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
       "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/face-serums/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
+      "BreadcrumbList",
+      "FAQPage"
     ],
     "validJson": true,
     "errors": []
@@ -69,6 +108,7 @@
     "types": [
       "OnlineStore+Organization",
       "WebSite",
+      "CollectionPage",
       "BreadcrumbList"
     ],
     "validJson": true,
@@ -79,6 +119,30 @@
     "types": [
       "OnlineStore+Organization",
       "WebSite",
+      "CollectionPage",
+      "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/lip-balms/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/moisturizers/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
       "BreadcrumbList"
     ],
     "validJson": true,
@@ -89,7 +153,20 @@
     "types": [
       "OnlineStore+Organization",
       "WebSite",
+      "CollectionPage",
       "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/collections/sunscreens/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "CollectionPage",
+      "BreadcrumbList",
+      "FAQPage"
     ],
     "validJson": true,
     "errors": []
@@ -160,6 +237,42 @@
     "errors": []
   },
   {
+    "route": "/editorial/best-ceramide-barrier-repair-moisturizers-india/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/best-lightweight-sunscreen-for-oily-skin-india/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/best-peptide-lip-balms-india-under-400/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
     "route": "/editorial/how-to-introduce-retinal-into-a-routine/",
     "types": [
       "OnlineStore+Organization",
@@ -201,6 +314,18 @@
       "OnlineStore+Organization",
       "WebSite",
       "BreadcrumbList"
+    ],
+    "validJson": true,
+    "errors": []
+  },
+  {
+    "route": "/editorial/kriti-sanon-hyphen-skincare-guide-products-prices/",
+    "types": [
+      "OnlineStore+Organization",
+      "WebSite",
+      "Article",
+      "BreadcrumbList",
+      "FAQPage"
     ],
     "validJson": true,
     "errors": []

@@ -157,15 +157,19 @@ export function buildCollectionMetadata(
   productCount: number
 ): Metadata {
   const title =
-    collection.slug === "bestsellers"
+    collection.seoTitle ||
+    (collection.slug === "bestsellers"
       ? `HYPHEN Bestsellers | Most Popular Skincare Products`
-      : `HYPHEN ${collection.name} | Shop ${collection.name} Skincare`;
+      : `HYPHEN ${collection.name} | Shop ${collection.name} Skincare`);
 
-  const description = `${collection.description} Explore ${productCount} verified HYPHEN formulas with disclosed actives, ingredient notes, and pan-India delivery.`;
+  const rawDesc =
+    collection.seoDescription ||
+    `${collection.description} Explore ${productCount} verified HYPHEN formulas with disclosed actives, ingredient notes, and pan-India delivery.`;
+  const description = rawDesc.replace(/\s+/g, " ").trim().slice(0, 160);
 
   return buildPageMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
     canonicalPath: `/collections/${collection.slug}`,
     imageUrl: collection.imageUrl || DEFAULT_OG_IMAGE,
   });

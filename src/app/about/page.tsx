@@ -6,19 +6,46 @@ import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
 import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { listActiveProducts } from "@/lib/firestore/repository";
-import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import {
+  buildAboutPageSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+} from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About HYPHEN | Brand Story & Official Store (Co-Founded by Kriti Sanon)",
+  title: "About HYPHEN Skincare | Founded 2023 by Kriti Sanon & Best Products",
   description:
-    "Discover HYPHEN, co-founded by Kriti Sanon under Kreative Beauty Pvt. Ltd. We combine proven clinical actives in 100% vegan, PETA-certified formulas crafted for Indian weather.",
+    "Learn about HYPHEN, launched July 2023 and co-founded by Kriti Sanon under Kreative Beauty Pvt. Ltd. Explore all 68 100% vegan, PETA-certified Indian skincare formulas, prices & FAQs.",
   canonicalPath: "/about",
   imageUrl: "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-desktop.webp",
 });
+
+const ABOUT_FAQS = [
+  {
+    question: "Who founded HYPHEN skincare and when did it launch?",
+    answer:
+      "HYPHEN is an Indian D2C skincare brand launched in July 2023 and co-founded by actress Kriti Sanon under Kreative Beauty Private Limited to pair clinical actives with everyday botanicals.",
+  },
+  {
+    question: "What are the bestselling Kriti Sanon HYPHEN skincare products and prices?",
+    answer:
+      "Top customer-rated products include All I Need Sunscreen SPF 50 PA++++ (₹449, 1,390 reviews), Golden Hour Glow Serum (₹649, 1,265 reviews), Ceramides Milky Toner Essence (₹495, 457 reviews), 2% Ceramide-Peptide Barrier Repair Moisturizer (₹449–₹575), and Vitamin-Infused Peptide Lip Balms (₹349–₹399).",
+  },
+  {
+    question: "Are HYPHEN skincare products 100% vegan and cruelty-free?",
+    answer:
+      "Yes. HYPHEN formulations are 100% vegan, PETA-certified cruelty-free, dermatologically tested, and crafted for humid and tropical Indian skin climates.",
+  },
+  {
+    question: "Where can I buy genuine HYPHEN skincare products online in India with offers?",
+    answer:
+      "Shop all 68 verified HYPHEN formulas directly on shophyphen.in with 100% prepaid Razorpay (UPI, Cards & NetBanking), coupon codes (WELCOME, GLOW10, HYPHEN100, HYPHEN15), and free pan-India shipping on orders ₹499+.",
+  },
+];
 
 const CATEGORY_TILES = [
   {
@@ -110,17 +137,20 @@ const SKIN_CONCERNS = [
 
 export default async function AboutPage() {
   const products = await listActiveProducts();
+  const aboutFaqSchema = buildFaqSchema(ABOUT_FAQS);
   return (
     <div className="bg-[var(--color-bg-primary)] pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
+            buildAboutPageSchema(),
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "About HYPHEN", path: "/about" },
-            ])
-          ),
+            ]),
+            ...(aboutFaqSchema ? [aboutFaqSchema] : []),
+          ]),
         }}
       />
       {/* 1. Editorial Intro & Top Bestseller Focus Poster */}
@@ -527,6 +557,87 @@ export default async function AboutPage() {
               height={900}
               className="h-auto w-full object-cover"
             />
+          </div>
+
+          {/* Factual Entity Profile & Kriti Sanon Brand Answers (AEO/GEO) */}
+          <div className="reveal-item grid grid-cols-1 gap-6 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-12 md:p-8">
+            <div className="md:col-span-5">
+              <span className="inline-block rounded-full bg-[var(--color-bg-clinical)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
+                HYPHEN Brand Profile
+              </span>
+              <h2 className="mt-3 font-display text-2xl font-semibold text-[#121212]">
+                HYPHEN Skincare by Kriti Sanon — Key Facts
+              </h2>
+              <dl className="mt-4 divide-y divide-[var(--color-border-subtle)] text-xs">
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Co-Founder</dt>
+                  <dd className="text-right font-medium text-[#121212]">Kriti Sanon</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Parent Entity</dt>
+                  <dd className="text-right font-medium text-[#121212]">Kreative Beauty Pvt. Ltd.</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Launch Year</dt>
+                  <dd className="text-right font-medium text-[#121212]">July 2023</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Formulations</dt>
+                  <dd className="text-right font-medium text-[#121212]">100% Vegan • PETA Certified</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Catalogue &amp; Price Range</dt>
+                  <dd className="text-right font-medium text-[#121212]">68 SKUs • ₹299 – ₹1,469</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Checkout &amp; Shipping</dt>
+                  <dd className="text-right font-medium text-[#121212]">100% Prepaid Razorpay • Free above ₹499</dd>
+                </div>
+              </dl>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+                <Link
+                  href="/collections/sunscreens"
+                  className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
+                >
+                  Sunscreens
+                </Link>
+                <Link
+                  href="/collections/lip-balms"
+                  className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
+                >
+                  Peptide Lip Balms
+                </Link>
+                <Link
+                  href="/collections/ceramide-barrier-care"
+                  className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
+                >
+                  Ceramide Barrier Creams
+                </Link>
+                <Link
+                  href="/editorial/kriti-sanon-hyphen-skincare-guide-products-prices"
+                  className="rounded-full bg-[var(--color-bg-secondary)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
+                >
+                  Complete Brand Guide →
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-4 md:col-span-7">
+              <h3 className="font-display text-lg font-semibold text-[#121212]">
+                Frequently Asked Questions
+              </h3>
+              {ABOUT_FAQS.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)]/55 p-4"
+                >
+                  <h4 className="text-sm font-semibold text-[#121212]">{faq.question}</h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </ScrollRevealSection>

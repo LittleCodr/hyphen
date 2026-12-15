@@ -10,10 +10,10 @@ Generated automatically by `scripts/audit-seo.ts` against built static output (`
 ## Measured Build Summary
 | Check | Measured Result |
 | :--- | :--- |
-| HTML Routes Inspected | 107 |
-| Indexable Routes | 97 |
+| HTML Routes Inspected | 117 |
+| Indexable Routes | 107 |
 | Noindex Routes (`/cart`, `/checkout`, `/account`, `/wishlist`, `/orders`, `/pay-proxy`, `/admin`, `/search`, `/policies/terms`) | 10 |
-| Sitemap URLs (`/sitemap.xml`) | 97 |
+| Sitemap URLs (`/sitemap.xml`) | 107 |
 | Noindex URLs Inside Sitemap | 0 |
 | Duplicate Indexable Titles | 0 |
 | Duplicate Indexable Meta Descriptions | 0 |
