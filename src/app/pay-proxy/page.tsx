@@ -1,18 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, X } from "lucide-react";
+import { Suspense, useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { Loader2, Lock } from "lucide-react";
 import {
-  RAZORPAY_PROXY_ORIGIN,
-  buildRazorpayIframeProxyUrl,
-} from "@/lib/payments/razorpay-proxy";
+  PAYU_PROXY_ORIGIN,
+  buildPayuProxyPageUrl,
+} from "@/lib/payments/payu-proxy";
 
 function PayProxyContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
 
   const orderId =
     searchParams.get("orderId") || searchParams.get("order_id") || "";
@@ -26,75 +24,34 @@ function PayProxyContent() {
   const productInfo =
     searchParams.get("productinfo") || `HYPHEN Skincare Order #${orderId}`;
 
-  const iframeUrl = useMemo(() => {
+  const proxyUrl = useMemo(() => {
     if (!orderId || amountPaise < 100) return null;
-    return buildRazorpayIframeProxyUrl({
+    return buildPayuProxyPageUrl({
+      txnid: orderId,
       orderId,
       orderNumber: orderId,
       amountPaise,
-      description: productInfo,
-      customerName: name,
-      customerEmail: email,
-      customerPhone: phone,
+      productinfo: productInfo,
+      firstname: name,
+      email,
+      phone,
     });
   }, [orderId, amountPaise, productInfo, name, email, phone]);
 
   useEffect(() => {
-    if (!iframeUrl) return;
+    if (!proxyUrl) return;
+    window.location.assign(proxyUrl);
+  }, [proxyUrl]);
 
-    const handleProxyMessage = (event: MessageEvent) => {
-      if (event.origin !== RAZORPAY_PROXY_ORIGIN) return;
-      const data = event.data as {
-        type?: string;
-        razorpay_order_id?: string;
-        razorpay_payment_id?: string;
-        razorpay_signature?: string;
-        reason?: string;
-      } | null;
-
-      if (!data || typeof data !== "object" || !data.type) return;
-
-      if (data.type === "RAZORPAY_SUCCESS" && data.razorpay_payment_id) {
-        router.push(
-          `/checkout/success?orderId=${encodeURIComponent(
-            orderId
-          )}&gatewayOrderId=${encodeURIComponent(
-            data.razorpay_order_id || ""
-          )}&rzp_order_id=${encodeURIComponent(
-            data.razorpay_order_id || ""
-          )}&rzp_payment_id=${encodeURIComponent(
-            data.razorpay_payment_id
-          )}&rzp_signature=${encodeURIComponent(
-            data.razorpay_signature || ""
-          )}&gateway=razorpay&status=success`
-        );
-        return;
-      }
-
-      if (data.type === "RAZORPAY_DISMISSED") {
-        router.push("/checkout");
-        return;
-      }
-
-      if (data.type === "RAZORPAY_FAILED" || data.type === "RAZORPAY_ERROR") {
-        setError(data.reason || "Payment could not be completed.");
-      }
-    };
-
-    window.addEventListener("message", handleProxyMessage);
-    return () => window.removeEventListener("message", handleProxyMessage);
-  }, [iframeUrl, orderId, router]);
-
-  if (!orderId || amountPaise < 100 || error || !iframeUrl) {
+  if (!orderId || amountPaise < 100 || !proxyUrl) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center p-6 text-center">
         <div className="max-w-md rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)]">
           <h1 className="font-display text-xl font-semibold text-[#121212]">
-            {error ? "Payment Initialization Error" : "Invalid Payment Link"}
+            Invalid Payment Link
           </h1>
           <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-            {error ||
-              "Missing order reference or payable amount. Return to checkout to generate a fresh session."}
+            Missing order reference or payable amount. Return to checkout to generate a fresh session.
           </p>
           <Link
             href="/checkout"
@@ -111,26 +68,18 @@ function PayProxyContent() {
     <>
       <link
         rel="preconnect"
-        href={RAZORPAY_PROXY_ORIGIN}
+        href={PAYU_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={RAZORPAY_PROXY_ORIGIN} />
+      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
 
-      <div className="fixed inset-0 z-[99999] bg-[#121212]">
-        <button
-          type="button"
-          aria-label="Cancel payment and return to checkout"
-          onClick={() => router.push("/checkout")}
-          className="fixed right-4 top-4 z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#121212]/90 text-white shadow-lg transition hover:bg-black"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <iframe
-          src={iframeUrl}
-          title="HYPHEN Skincare Secure Razorpay Payment"
-          allow="payment *; clipboard-read *; clipboard-write *; otp-credentials *"
-          className="h-full w-full border-0 bg-transparent"
-        />
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#121212] text-white">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#D8F151]" />
+          <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-white">
+            <Lock className="h-3.5 w-3.5 text-[#D8F151]" /> Connecting HYPHEN Secure PayU Gateway
+          </p>
+        </div>
       </div>
     </>
   );

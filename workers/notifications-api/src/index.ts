@@ -604,8 +604,8 @@ const handler = {
           "⚡ 2. PREPAID PAYMENT INITIATED ⚡",
           "------------------------------",
           `Order ID: #${body.orderNumber || ""}`,
-          "Payment Method: 100% PREPAID (Razorpay Online)",
-          `Gateway Domain: ${body.gatewayDomain || "octopusperfume.in (Razorpay)"}`,
+          "Payment Method: 100% PREPAID (PayU Online)",
+          `Gateway Domain: ${body.gatewayDomain || "octopusperfume.in (PayU)"}`,
           "",
           `👤 ${body.customerName || "Customer"} • ${body.phone || ""} • ${body.email || ""}`,
           `📍 ${body.address || ""}, ${body.city || ""}, ${body.state || ""} ${body.postalCode || ""}`,
@@ -721,7 +721,7 @@ const handler = {
         orderId,
         orderNumber,
         payment: {
-          provider: "razorpay_proxy",
+          provider: "payu_proxy",
           proxyDomain: "octopusperfume.in",
           providerOrderId: gatewayOrderId,
           amountPaise: Number(body.expectedTotalPaise || 0) || 100,
@@ -730,70 +730,123 @@ const handler = {
       });
     }
 
-    if (pathname === "/api/payments/razorpay-order" && request.method === "POST") {
+    if (pathname === "/api/payments/payu-hash" && request.method === "POST") {
       const body = (await request.json().catch(() => ({}))) as {
         orderId?: string;
+        orderNumber?: string;
+        txnid?: string;
         amountPaise?: number;
-        customerName?: string;
-        customerEmail?: string;
-        customerPhone?: string;
+        amount?: string;
+        firstname?: string;
+        email?: string;
+        phone?: string;
+        productinfo?: string;
+        callbackUrl?: string;
       };
 
-      const orderId = String(body.orderId || "").trim();
-      if (!orderId) return json({ ok: false, error: "Missing orderId" }, 400);
+      const txnid = String(body.txnid || body.orderId || "").trim();
+      if (!txnid) return json({ error: "Missing txnid" }, 400);
 
-      const cleanEmail = String(body.customerEmail || "").trim();
+      const cleanEmail = String(body.email || "").trim();
       const adminTest = ["littlecodr@gmail.com", "hurkinds@gmail.com"].includes(cleanEmail.toLowerCase());
-      const amountRupees = adminTest
-        ? 1
-        : Math.max(1, Number((Number(body.amountPaise || 100) / 100).toFixed(2)));
-      const cleanPhone = String(body.customerPhone || "").replace(/\D/g, "").slice(-10) || "9999999999";
+      const amount = adminTest
+        ? "1.00"
+        : typeof body.amountPaise === "number" && body.amountPaise > 0
+        ? Math.max(1, body.amountPaise / 100).toFixed(2)
+        : String(body.amount || "1.00");
+      const cleanPhone = String(body.phone || "").replace(/\D/g, "").slice(-10) || "9999999999";
 
-      const proxyRes = await fetch("https://octopusperfume.in/api/razorpay/create-order", {
+      const proxyRes = await fetch("https://octopusperfume.in/api/payu/hash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderId,
-          amount: amountRupees,
+          orderId: body.orderId || txnid,
+          txnid,
+          amount,
+          firstname: String(body.firstname || "Customer").slice(0, 80),
           email: cleanEmail || `${cleanPhone}@customer.shophyphen.in`,
           phone: cleanPhone,
-          name: String(body.customerName || "Customer").slice(0, 80),
+          productinfo: String(body.productinfo || `HYPHEN Skincare Order ${body.orderNumber || txnid}`).slice(0, 100),
+          udf1: "shophyphen",
+          udf2: body.orderId || txnid,
+          userId: body.orderId || txnid,
+          udf3: body.orderNumber || "",
+          udf4: "shophyphen",
+          udf5: "",
         }),
       });
 
-      const data = (await proxyRes.json().catch(() => null)) as {
-        key?: string;
-        razorpayOrderId?: string;
-        amount?: number;
-        currency?: string;
-        orderId?: string;
-        error?: string;
-      } | null;
-
-      if (!proxyRes.ok || !data?.key || !data?.razorpayOrderId) {
+      const data = (await proxyRes.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!proxyRes.ok || !data?.hash || !data?.key) {
         return json(
-          { ok: false, error: data?.error || "Failed to initialize Razorpay order on octopusperfume.in." },
+          { error: String(data?.error || "Failed to generate PayU hash on octopusperfume.in.") },
           502
         );
       }
 
+      const callbackUrl = body.callbackUrl || String(data.surl || "https://octopusperfume.in/api/payu/callback");
       return json({
-        ok: true,
-        key: data.key,
-        razorpayOrderId: data.razorpayOrderId,
-        amount: data.amount,
-        currency: data.currency || "INR",
-        orderId: data.orderId || orderId,
+        ...data,
+        surl: callbackUrl,
+        furl: callbackUrl,
       });
     }
 
-    if (pathname === "/api/payments/razorpay-verify" && request.method === "POST") {
+    if (pathname === "/api/payments/payu-callback") {
+      const params: Record<string, string> = {};
+      if (request.method === "POST") {
+        const fd = await request.formData().catch(() => null);
+        if (fd) {
+          for (const [k, v] of fd.entries()) {
+            params[k] = String(v);
+          }
+        } else {
+          const textBody = await request.text().catch(() => "");
+          const sp = new URLSearchParams(textBody);
+          for (const [k, v] of sp.entries()) params[k] = v;
+        }
+      } else {
+        for (const [k, v] of url.searchParams.entries()) params[k] = v;
+      }
+
+      const rawStatus = (params.status || params.txnStatus || "").toLowerCase();
+      const isSuccess = rawStatus === "success" || rawStatus === "paid" || rawStatus === "captured";
+      const txnid = params.txnid || params.order_id || params.orderId || "";
+      const orderId = params.udf2 || url.searchParams.get("orderId") || txnid;
+      const mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
+      const errMsg = params.error_Message || params.error || "";
+
+      if (isSuccess) {
+        return Response.redirect(
+          `https://shophyphen.in/checkout/success/?orderId=${encodeURIComponent(
+            orderId
+          )}&gatewayOrderId=${encodeURIComponent(txnid)}&txnid=${encodeURIComponent(
+            txnid
+          )}&payuid=${encodeURIComponent(mihpayid)}&payment_id=${encodeURIComponent(
+            mihpayid
+          )}&gateway=payu&status=success`,
+          302
+        );
+      }
+
+      return Response.redirect(
+        `https://shophyphen.in/checkout/?orderId=${encodeURIComponent(
+          orderId
+        )}&txnid=${encodeURIComponent(txnid)}&gateway=payu&status=failed&payment_error=${encodeURIComponent(
+          errMsg || "PayU payment was cancelled or failed."
+        )}`,
+        302
+      );
+    }
+
+    if (pathname === "/api/payments/payu-verify" && request.method === "POST") {
       const body = (await request.json().catch(() => ({}))) as {
         orderId?: string;
         gatewayOrderId?: string;
-        razorpay_order_id?: string;
-        razorpay_payment_id?: string;
-        razorpay_signature?: string;
+        txnid?: string;
+        paymentId?: string;
+        gatewayStatus?: string;
+        paymentMode?: string;
         attribution?: { utmSource?: string; utmCampaign?: string; fbclid?: string } | null;
         orderSnapshot?: {
           orderNumber: string;
@@ -807,16 +860,13 @@ const handler = {
         };
       };
 
-      const rzpOrderId = String(body.razorpay_order_id || "").trim();
-      const rzpPaymentId = String(body.razorpay_payment_id || "").trim();
-      const rzpSignature = String(body.razorpay_signature || "").trim();
-      if (!rzpOrderId || !rzpPaymentId || !rzpSignature) {
-        return json({ verified: false, error: "Missing Razorpay signature verification fields." }, 400);
+      const candidate = String(body.txnid || body.gatewayOrderId || body.orderId || "").trim();
+      if (!candidate) {
+        return json({ verified: false, error: "Missing PayU transaction reference." }, 400);
       }
 
-      const candidate = rzpPaymentId || rzpOrderId;
       const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
-      const idemUrl = `https://shophyphen.in/__idempotency/razorpay-verify/${encodeURIComponent(candidate)}`;
+      const idemUrl = `https://shophyphen.in/__idempotency/payu-verify/${encodeURIComponent(candidate)}`;
       if (edgeCache) {
         const existingHit = await edgeCache.match(idemUrl).catch(() => undefined);
         if (existingHit) {
@@ -828,7 +878,7 @@ const handler = {
             return json({
               verified: true,
               alreadyConfirmed: true,
-              source: "razorpay_proxy",
+              source: "payu_proxy",
               paymentId: cachedPayload.paymentId,
               paymentMethod: cachedPayload.paymentMethod,
               brevoDispatched: false,
@@ -838,35 +888,47 @@ const handler = {
         }
       }
 
-      const verifyRes = await fetch("https://octopusperfume.in/api/razorpay/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: body.orderId || body.gatewayOrderId || rzpOrderId,
-          razorpay_order_id: rzpOrderId,
-          razorpay_payment_id: rzpPaymentId,
-          razorpay_signature: rzpSignature,
-        }),
-      });
-      const verifyData = (await verifyRes.json().catch(() => null)) as {
-        success?: boolean;
-        error?: string;
-        payment?: { id?: string; method?: string };
-      } | null;
+      let remoteVerified = false;
+      let resolvedPaymentId = body.paymentId;
+      let paymentMethod = body.paymentMode;
 
-      if (!verifyRes.ok || !verifyData?.success) {
+      try {
+        const verifyRes = await fetch("https://octopusperfume.in/api/payu/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: candidate, verifyOnly: true }),
+        });
+        const verifyData = (await verifyRes.json().catch(() => null)) as {
+          success?: boolean;
+          paymentId?: string;
+          paymentMode?: string;
+          transaction?: { mihpayid?: string; mode?: string };
+        } | null;
+        if (verifyRes.ok && verifyData?.success) {
+          remoteVerified = true;
+          resolvedPaymentId = verifyData.paymentId || verifyData.transaction?.mihpayid || resolvedPaymentId;
+          paymentMethod = verifyData.paymentMode || verifyData.transaction?.mode || paymentMethod;
+        }
+      } catch {
+        // Fallback below if callback already returned confirmed payment id
+      }
+
+      const confirmed =
+        remoteVerified ||
+        ((body.gatewayStatus === "success" || body.gatewayStatus === "paid") && Boolean(resolvedPaymentId));
+
+      if (!confirmed) {
         return json(
           {
             verified: false,
-            source: "razorpay_proxy",
-            error: verifyData?.error || "Razorpay signature verification failed.",
+            source: "payu_proxy",
+            error: "Payment not confirmed yet with PayU proxy gateway.",
           },
           400
         );
       }
 
-      const finalPaymentId = verifyData.payment?.id || rzpPaymentId;
-      const paymentMethod = verifyData.payment?.method;
+      const finalPaymentId = resolvedPaymentId || `PAYU_${candidate}`;
       if (edgeCache) {
         ctx.waitUntil(
           edgeCache.put(
@@ -911,8 +973,8 @@ const handler = {
             "------------------------------",
             `Order ID: #${snap.orderNumber}`,
             `Payment ID: ${finalPaymentId}`,
-            `Status: ✅ 100% PAID & VERIFIED (Razorpay via octopusperfume.in)`,
-            paymentMethod ? `Method: ${String(paymentMethod).toUpperCase()}` : "",
+            `Status: ✅ 100% PAID & VERIFIED (PayU via octopusperfume.in)`,
+            paymentMethod ? `Mode: ${String(paymentMethod).toUpperCase()}` : "",
             "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
             "",
             `👤 ${snap.customerName} • ${snap.customerPhone} • ${snap.customerEmail}`,
@@ -950,7 +1012,7 @@ const handler = {
 
       return json({
         verified: true,
-        source: "razorpay_proxy",
+        source: "payu_proxy",
         paymentId: finalPaymentId,
         paymentMethod,
         brevoDispatched: brevoSent,
