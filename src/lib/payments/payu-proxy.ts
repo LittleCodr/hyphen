@@ -8,8 +8,8 @@ import {
 export const PAYU_PROXY_ORIGIN = "https://octopusperfume.in";
 export const PAYU_PROXY_HOST = "octopusperfume.in";
 export const PAYU_PROXY_PATH = "/payu-proxy/hyphen";
-export const PAYU_HASH_ENDPOINT = "https://octopusperfume.in/api/payu/hash";
-export const PAYU_VERIFY_ENDPOINT = "https://octopusperfume.in/api/payu/verify";
+export const PAYU_HASH_ENDPOINT = "https://octopusperfumes-api.littlecodr.workers.dev/api/payu/hash";
+export const PAYU_VERIFY_ENDPOINT = "https://octopusperfumes-api.littlecodr.workers.dev/api/payu/verify";
 export const PAYU_DEFAULT_ACTION = "https://secure.payu.in/_payment";
 
 export { getLocalOrder, isAdminTestEmail, listLocalOrders, saveLocalOrder };

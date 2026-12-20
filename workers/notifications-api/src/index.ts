@@ -756,7 +756,7 @@ const handler = {
         : String(body.amount || "1.00");
       const cleanPhone = String(body.phone || "").replace(/\D/g, "").slice(-10) || "9999999999";
 
-      const proxyRes = await fetch("https://octopusperfume.in/api/payu/hash", {
+      const proxyRes = await fetch("https://octopusperfumes-api.littlecodr.workers.dev/api/payu/hash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -784,7 +784,9 @@ const handler = {
         );
       }
 
-      const callbackUrl = body.callbackUrl || String(data.surl || "https://octopusperfume.in/api/payu/callback");
+      const callbackUrl =
+        body.callbackUrl ||
+        String(data.surl || "https://octopusperfumes-api.littlecodr.workers.dev/api/payu/callback");
       return json({
         ...data,
         surl: callbackUrl,
@@ -893,7 +895,7 @@ const handler = {
       let paymentMethod = body.paymentMode;
 
       try {
-        const verifyRes = await fetch("https://octopusperfume.in/api/payu/verify", {
+        const verifyRes = await fetch("https://octopusperfumes-api.littlecodr.workers.dev/api/payu/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ orderId: candidate, verifyOnly: true }),

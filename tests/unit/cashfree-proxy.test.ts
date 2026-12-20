@@ -58,7 +58,7 @@ describe("Cashfree Cross-Domain Proxy Adapter (himscience.shop)", () => {
     expect(PAYU_PROXY_HOST).toBe("octopusperfume.in");
     expect(PAYU_PROXY_PATH).toBe("/payu-proxy/hyphen");
     expect(PAYU_HASH_ENDPOINT).toBe(
-      "https://octopusperfume.in/api/payu/hash"
+      "https://octopusperfumes-api.littlecodr.workers.dev/api/payu/hash"
     );
     expect(resolvePayuAmountRupees(149900, "littlecodr@gmail.com")).toBe("1.00");
     expect(resolvePayuAmountRupees(149950, "buyer@example.com")).toBe(
