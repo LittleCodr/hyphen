@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Loader2,
@@ -19,23 +20,32 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
-  PAYU_PROXY_HOST,
-  PAYU_PROXY_ORIGIN,
-  buildPayuProxyPageUrl,
+  getLocalOrder,
   isAdminTestEmail,
   saveLocalOrder,
-} from "@/lib/payments/payu-proxy";
+} from "@/lib/payments/cashfree-proxy";
+import {
+  openCashfreeCheckoutModal,
+  preloadCashfreeSdk,
+  type CashfreeMode,
+} from "@/lib/payments/cashfree-sdk";
 import {
   createFirestoreOrder,
   initializeAnonymousAuth,
   logAbandonedCart,
+  markFirestoreOrderPaid,
+  markFirestoreThankYouReached,
   saveUserCheckoutProfile,
+  updateAbandonedCartStatus,
 } from "@/lib/firebase/firestore-sync";
 import {
+  captureAdAttribution,
   notifyPaymentInitiatedClient,
+  notifyPaymentSuccessClientFallback,
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
 import { formatINR, getFreeGiftsForCart } from "@/lib/pricing/calculator";
+import { assetPath } from "@/lib/utils/paths";
 import {
   INDIAN_STATES,
   cleanIndianPhone,
@@ -95,7 +105,8 @@ const FIELD_ORDER: CheckoutFieldKey[] = [
 ];
 
 export default function CheckoutPage() {
-  const { items, coupon, couponError, totals, applyCoupon, removeCoupon } =
+  const router = useRouter();
+  const { items, coupon, couponError, totals, applyCoupon, removeCoupon, clearCart } =
     useCart();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -130,6 +141,7 @@ export default function CheckoutPage() {
   const contactCompletedRef = useRef(false);
 
   const [processing, setProcessing] = useState(false);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const activeSessionRef = useRef<ActiveOrderSession | null>(null);
 
@@ -137,10 +149,11 @@ export default function CheckoutPage() {
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
   const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  // 1. Mount & Pre-Warm: Anonymous auth, draft hydration, ?coupon= auto-apply
+  // 1. Mount & Pre-Warm: Anonymous auth, Cashfree JS SDK v3, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
     void import("@/lib/firebase/firestore-sync");
+    void preloadCashfreeSdk().catch(() => {});
 
     try {
       const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -472,7 +485,178 @@ export default function CheckoutPage() {
     }
   };
 
-  if (items.length === 0) {
+  const finalizeVerifiedOrder = useCallback(
+    async (
+      session: ActiveOrderSession,
+      payload: { paymentId?: string; cfOrderId?: string }
+    ) => {
+      setVerifyingPayment(true);
+      setServerError(null);
+
+      try {
+        let verifiedOnServer = false;
+        let resolvedPaymentId = payload.paymentId;
+        const localOrd =
+          getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
+
+        const serverVerifyRes = await fetch("/api/payments/cashfree-verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: session.orderId,
+            gatewayOrderId: session.gatewayOrderId,
+            cfOrderId: payload.cfOrderId,
+            paymentId: payload.paymentId,
+            attribution: captureAdAttribution(),
+            orderSnapshot: localOrd
+              ? {
+                  orderNumber: localOrd.orderNumber,
+                  customerName: localOrd.shippingAddressSnapshot.name,
+                  customerEmail: localOrd.shippingAddressSnapshot.email,
+                  customerPhone: localOrd.shippingAddressSnapshot.phone,
+                  shippingAddress: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+                  totalPaise: localOrd.totals.totalPaise,
+                  couponCode: localOrd.couponCode,
+                  items: localOrd.items.map((i) => ({
+                    name: i.productName,
+                    size: i.size,
+                    quantity: i.quantity,
+                    lineTotalPaise: i.lineTotalPaise,
+                  })),
+                }
+              : undefined,
+          }),
+        });
+
+        const data = (await serverVerifyRes.json().catch(() => ({}))) as {
+          verified?: boolean;
+          orderStatus?: string;
+          paymentId?: string;
+          error?: string;
+        };
+
+        if (!serverVerifyRes.ok || !data.verified) {
+          throw new Error(
+            data.error ||
+              `Payment verification pending (status: ${data.orderStatus || "UNKNOWN"}).`
+          );
+        }
+
+        verifiedOnServer = true;
+        if (data.paymentId) resolvedPaymentId = data.paymentId;
+
+        const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
+        if (localOrd) {
+          localOrd.status = "confirmed";
+          localOrd.payment.provider = "cashfree";
+          localOrd.payment.providerOrderId = session.gatewayOrderId;
+          localOrd.payment.providerPaymentId = finalPaymentId;
+          localOrd.payment.status = "captured";
+          localOrd.updatedAt = new Date().toISOString();
+          saveLocalOrder(localOrd);
+        }
+
+        await Promise.allSettled([
+          markFirestoreThankYouReached(session.orderId),
+          markFirestoreOrderPaid(session.orderId, {
+            paymentId: finalPaymentId,
+            cfOrderId: payload.cfOrderId,
+            gatewayOrderId: session.gatewayOrderId,
+          }),
+          updateAbandonedCartStatus(
+            session.customerPhone,
+            session.customerEmail,
+            "paid",
+            { orderId: session.orderId }
+          ),
+        ]);
+
+        if (!verifiedOnServer && localOrd) {
+          notifyPaymentSuccessClientFallback({
+            orderNumber: session.orderNumber,
+            paymentId: finalPaymentId,
+            customerName: localOrd.shippingAddressSnapshot.name,
+            phone: localOrd.shippingAddressSnapshot.phone,
+            email: localOrd.shippingAddressSnapshot.email,
+            address: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
+            items: localOrd.items.map((i) => ({
+              name: i.productName,
+              size: i.size,
+              qty: i.quantity,
+              lineTotalRupees: i.lineTotalPaise / 100,
+            })),
+            totalRupees: session.amountPaise / 100,
+          });
+        }
+
+        trackEvent("purchase", {
+          transaction_id: session.orderNumber,
+          currency: "INR",
+          value: session.amountPaise / 100,
+        });
+
+        clearCart();
+        try {
+          window.localStorage.removeItem(CHECKOUT_DRAFT_KEY);
+        } catch {
+          // ignore
+        }
+        toast(`Order ${session.orderNumber} confirmed!`, "success");
+        router.push(
+          `/checkout/success?orderId=${encodeURIComponent(
+            session.orderId
+          )}&gatewayOrderId=${encodeURIComponent(
+            session.gatewayOrderId
+          )}&paymentId=${encodeURIComponent(finalPaymentId)}${
+            payload.cfOrderId
+              ? `&cf_order_id=${encodeURIComponent(payload.cfOrderId)}`
+              : ""
+          }&gateway=cashfree&status=success`
+        );
+      } catch (err) {
+        setServerError(
+          err instanceof Error
+            ? err.message
+            : "Payment received, but verification encountered a delay. Please check Orders."
+        );
+      } finally {
+        setVerifyingPayment(false);
+        setProcessing(false);
+      }
+    },
+    [clearCart, router, toast]
+  );
+
+  const handleCancelledAttempt = useCallback(
+    (reason: string, errMessage?: string) => {
+      setProcessing(false);
+      const session = activeSessionRef.current;
+      const phone = session?.customerPhone || cleanIndianPhone(form.phone);
+      const email =
+        session?.customerEmail ||
+        form.email.trim() ||
+        (phone ? synthesizeFallbackEmail(phone) : "");
+      setServerError(
+        errMessage ||
+          "Payment did not complete. Please retry to finish your HYPHEN order."
+      );
+      if (phone || email) {
+        void updateAbandonedCartStatus(phone, email, "failed", {
+          ...(session?.orderId ? { orderId: session.orderId } : {}),
+          failedReason: reason.slice(0, 280),
+        });
+      }
+      if (!errMessage) {
+        toast(
+          "Payment window closed. Complete your payment whenever you're ready.",
+          "info"
+        );
+      }
+    },
+    [form.email, form.phone, toast]
+  );
+
+  if (items.length === 0 && !verifyingPayment) {
     return (
       <div className="container-editorial py-16 text-center">
         <h1 className="font-display text-2xl font-medium">Your bag is empty</h1>
@@ -635,8 +819,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "payu_proxy",
-          proxyDomain: PAYU_PROXY_HOST,
+          provider: "cashfree",
+          proxyDomain: "api.cashfree.com",
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -647,7 +831,7 @@ export default function CheckoutPage() {
             toStatus: "pending_payment",
             actor: effectiveEmail,
             source: "checkout",
-            reason: `Initiated 100% Prepaid PayU checkout via ${PAYU_PROXY_HOST}.`,
+            reason: "Initiated 100% Prepaid Cashfree Payment Gateway checkout.",
             timestamp: now,
           },
         ],
@@ -688,7 +872,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: `${PAYU_PROXY_HOST} (PayU)`,
+        gatewayDomain: "api.cashfree.com (Direct)",
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -708,28 +892,103 @@ export default function CheckoutPage() {
         totalRupees: session.amountPaise / 100,
       });
 
-      const productSummary =
-        items.length === 1
-          ? `${items[0]!.name} (${items[0]!.size})`
-          : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
+      const returnUrl = `${window.location.origin}${assetPath(
+        "/checkout/success"
+      )}?orderId=${encodeURIComponent(
+        session.orderId
+      )}&gatewayOrderId=${encodeURIComponent(
+        session.gatewayOrderId
+      )}&gateway=cashfree`;
 
-      const payuProxyUrl = buildPayuProxyPageUrl({
-        txnid: session.gatewayOrderId,
-        orderId: session.orderId,
-        orderNumber: session.orderNumber,
-        amountPaise: session.amountPaise,
-        productinfo: productSummary,
-        firstname: address.name,
-        email: effectiveEmail,
-        phone: cleanPhone,
+      const cfOrderRes = await fetch("/api/payments/cashfree-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: session.orderId,
+          orderNumber: session.orderNumber,
+          gatewayOrderId: session.gatewayOrderId,
+          amountPaise: session.amountPaise,
+          customerName: address.name,
+          customerEmail: effectiveEmail,
+          customerPhone: cleanPhone,
+          returnUrl,
+        }),
       });
 
-      window.location.assign(payuProxyUrl);
+      const cfOrderData = (await cfOrderRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        paymentSessionId?: string;
+        gatewayOrderId?: string;
+        cfOrderId?: string;
+        mode?: CashfreeMode;
+        error?: string;
+      };
+
+      if (!cfOrderRes.ok || !cfOrderData.ok || !cfOrderData.paymentSessionId) {
+        setServerError(
+          cfOrderData.error ||
+            "Unable to initialize Cashfree payment session. Please try again."
+        );
+        setProcessing(false);
+        return;
+      }
+
+      if (cfOrderData.gatewayOrderId) {
+        session.gatewayOrderId = cfOrderData.gatewayOrderId;
+        activeSessionRef.current = session;
+        localPendingOrder.payment.providerOrderId = cfOrderData.gatewayOrderId;
+        saveLocalOrder(localPendingOrder);
+      }
+
+      setProcessing(false);
+      const sdkResult = await openCashfreeCheckoutModal({
+        paymentSessionId: cfOrderData.paymentSessionId,
+        mode: cfOrderData.mode === "sandbox" ? "sandbox" : "production",
+      });
+
+      if (sdkResult.paymentDetails) {
+        await finalizeVerifiedOrder(session, {
+          cfOrderId: cfOrderData.cfOrderId,
+        });
+        return;
+      }
+
+      if (sdkResult.error) {
+        // Check server status first in case UPI QR/intent completed before modal dismissal
+        try {
+          const checkRes = await fetch("/api/payments/cashfree-verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: session.orderId,
+              gatewayOrderId: session.gatewayOrderId,
+              cfOrderId: cfOrderData.cfOrderId,
+            }),
+          });
+          const checkData = (await checkRes.json().catch(() => ({}))) as {
+            verified?: boolean;
+            paymentId?: string;
+          };
+          if (checkRes.ok && checkData.verified) {
+            await finalizeVerifiedOrder(session, {
+              cfOrderId: cfOrderData.cfOrderId,
+              paymentId: checkData.paymentId,
+            });
+            return;
+          }
+        } catch {
+          // Proceed to cancelled handler below
+        }
+        const msg =
+          sdkResult.error.message ||
+          "Cashfree payment window was closed before completing payment.";
+        handleCancelledAttempt(msg, sdkResult.error.type === "closed" ? undefined : msg);
+      }
     } catch (err) {
       setServerError(
         err instanceof Error
           ? err.message
-          : "Network error while preparing PayU payment gateway."
+          : "Network error while preparing Cashfree payment gateway."
       );
       setProcessing(false);
     }
@@ -739,13 +998,13 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href={PAYU_PROXY_ORIGIN}
+        href="https://sdk.cashfree.com"
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
+      <link rel="dns-prefetch" href="https://sdk.cashfree.com" />
       <link
         rel="preconnect"
-        href="https://secure.payu.in"
+        href="https://api.cashfree.com"
         crossOrigin="anonymous"
       />
 
@@ -755,7 +1014,7 @@ export default function CheckoutPage() {
             Secure Checkout
           </h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3.5 py-1 text-xs font-semibold text-[#15803d]">
-            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (PayU UPI, Cards &amp; NetBanking)
+            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (Cashfree UPI, Cards &amp; NetBanking)
           </span>
         </div>
 
@@ -775,7 +1034,7 @@ export default function CheckoutPage() {
                 <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-cobalt)]" />
                 <span>
                   Admin Live Test Mode active for <strong>{form.email}</strong>{" "}
-                  — PayU gateway will charge <strong>₹1.00</strong>.
+                  — Cashfree gateway will charge <strong>₹1.00</strong>.
                 </span>
               </div>
             )}
@@ -1071,12 +1330,14 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={processing}
+              disabled={processing || verifyingPayment}
               data-testid="place-order-btn"
               className="w-full rounded-full bg-[var(--color-accent-lime)] py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
             >
-              {processing
-                ? "Redirecting to PayU..."
+              {verifyingPayment
+                ? "Verifying Payment with Cashfree..."
+                : processing
+                ? "Opening Cashfree Checkout..."
                 : adminTestActive
                 ? `Pay ₹1.00 (Admin Test • Order Total ${formatINR(totals.totalPaise)})`
                 : `Pay ${formatINR(totals.totalPaise)} (100% Prepaid)`}
@@ -1084,7 +1345,7 @@ export default function CheckoutPage() {
 
             <p className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
               <ShieldCheck className="h-4 w-4" />
-              256-bit TLS encrypted PayU checkout. No COD — instant confirmation.
+              256-bit TLS encrypted Cashfree checkout. No COD — instant confirmation.
             </p>
           </form>
 
@@ -1232,11 +1493,13 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 form="checkout-form"
-                disabled={processing}
+                disabled={processing || verifyingPayment}
                 className="rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] shadow-xs hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
               >
-                {processing
-                  ? "Redirecting..."
+                {verifyingPayment
+                  ? "Confirming..."
+                  : processing
+                  ? "Opening..."
                   : `Proceed to Pay ${
                       adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
                     }`}
@@ -1246,8 +1509,8 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      {/* HYPHEN-Branded PayU Gateway Redirect Backdrop */}
-      {processing && (
+      {/* HYPHEN-Branded Cashfree Launch / Verification Backdrop */}
+      {(processing || verifyingPayment) && (
         <div
           role="status"
           aria-live="polite"
@@ -1263,12 +1526,16 @@ export default function CheckoutPage() {
               </div>
             </div>
             <h3 className="mt-4 font-display text-lg font-medium text-white">
-              Redirecting to HYPHEN PayU
+              {verifyingPayment
+                ? "Confirming Payment..."
+                : "Opening HYPHEN Cashfree"}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-white/70">
-              {`Connecting UPI, Cards & NetBanking for ${
-                adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
-              } via PayU Secure Checkout.`}
+              {verifyingPayment
+                ? "Verifying your payment status with Cashfree and locking in dispatch..."
+                : `Preparing UPI QR, Cards & NetBanking for ${
+                    adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
+                  }.`}
             </p>
           </div>
         </div>

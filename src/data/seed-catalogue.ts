@@ -1303,7 +1303,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
       },
       {
         question: "Where can I buy genuine HYPHEN skincare online in India with discounts?",
-        answer: "All 68 HYPHEN SKUs can be ordered pan-India at shophyphen.in using 100% prepaid PayU (UPI, Cards & NetBanking) with coupon codes WELCOME, GLOW10, HYPHEN100, and HYPHEN15.",
+        answer: "All 68 HYPHEN SKUs can be ordered pan-India at shophyphen.in using 100% prepaid Cashfree (UPI, Cards & NetBanking) with coupon codes WELCOME, GLOW10, HYPHEN100, and HYPHEN15.",
       },
     ],
   },

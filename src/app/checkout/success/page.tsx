@@ -69,7 +69,7 @@ function CheckoutSuccessContent() {
     searchParams.get("cf_payment_id") ||
     undefined;
   const gatewayParam = (
-    searchParams.get("gateway") || (rzpOrderId ? "razorpay" : "payu")
+    searchParams.get("gateway") || "cashfree"
   ).toLowerCase();
   const statusParam = (searchParams.get("status") || "").toLowerCase();
   const errorParam = searchParams.get("error") || "";
@@ -94,7 +94,7 @@ function CheckoutSuccessContent() {
     if (statusParam === "failure" || statusParam === "failed") {
       setState("failed");
       setErrorMessage(
-        errorParam || "Your PayU payment was not completed. Please try again."
+        errorParam || "Your Cashfree payment was not completed. Please try again."
       );
       return;
     }
@@ -170,22 +170,16 @@ function CheckoutSuccessContent() {
         return;
       }
 
-      // 2. Call Cloudflare Worker / backend PayU (or legacy Cashfree) verification & notification dispatch
+      // 2. Call Cloudflare Worker / backend Cashfree verification & notification dispatch
       try {
-        const verifyEndpoint =
-          gatewayParam === "cashfree"
-            ? "/api/payments/cashfree-verify"
-            : "/api/payments/payu-verify";
-        const res = await fetch(verifyEndpoint, {
+        const res = await fetch("/api/payments/cashfree-verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: hydratedOrd?.id || orderId,
             gatewayOrderId,
-            txnid: gatewayOrderId,
             cfOrderId,
             paymentId: paymentIdParam,
-            gatewayStatus: statusParam || "success",
             attribution: captureAdAttribution(),
             orderSnapshot: hydratedOrd
               ? {
@@ -218,7 +212,7 @@ function CheckoutSuccessContent() {
               data.paymentId ||
               data.order?.payment.providerPaymentId ||
               paymentIdParam ||
-              `PAYU_${gatewayOrderId}`;
+              `CF_${gatewayOrderId}`;
             const updatedOrder = data.order || hydratedOrd || null;
             if (updatedOrder) {
               updatedOrder.status = "confirmed";
@@ -252,9 +246,28 @@ function CheckoutSuccessContent() {
             }
             return;
           }
+        } else {
+          const errData = (await res.json().catch(() => ({}))) as {
+            source?: string;
+            orderStatus?: string;
+            error?: string;
+          };
+          if (errData.source === "cashfree_direct") {
+            if (safetyTimer) clearTimeout(safetyTimer);
+            if (!cancelled) {
+              setState("failed");
+              setErrorMessage(
+                errData.error ||
+                  `Payment not confirmed yet (Cashfree status: ${
+                    errData.orderStatus || "PENDING"
+                  }).`
+              );
+            }
+            return;
+          }
         }
       } catch {
-        // Fallback to direct hub verification below
+        // Fallback to direct verification below
       }
 
       // 3. Legacy Cashfree fallback only if explicitly ?gateway=cashfree
@@ -320,7 +333,7 @@ function CheckoutSuccessContent() {
       if (cancelled) return;
 
       if (statusParam === "success" || statusParam === "paid") {
-        const finalPaymentId = paymentIdParam || `PAYU_${gatewayOrderId}`;
+        const finalPaymentId = paymentIdParam || `CF_${gatewayOrderId}`;
         if (hydratedOrd) {
           hydratedOrd.status = "confirmed";
           hydratedOrd.payment.status = "captured";
@@ -335,7 +348,7 @@ function CheckoutSuccessContent() {
         firePurchaseOnce(hydratedOrd, finalPaymentId);
       } else {
         setState("failed");
-        setErrorMessage("Payment not confirmed yet with PayU gateway.");
+        setErrorMessage("Payment not confirmed yet with Cashfree gateway.");
       }
     }
 
@@ -357,7 +370,7 @@ function CheckoutSuccessContent() {
               Confirming Your Payment...
             </h1>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              Verifying PayU transaction for reference{" "}
+              Verifying Cashfree transaction for reference{" "}
               <span className="font-mono font-semibold">{gatewayOrderId}</span>.
             </p>
           </div>
