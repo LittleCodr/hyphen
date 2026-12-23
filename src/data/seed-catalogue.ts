@@ -102,14 +102,14 @@ export const SEED_COLLECTIONS: Collection[] = [
     seoTitle: "HYPHEN Bestsellers | Top Skincare Products & Prices in India",
     seoDescription: "Shop HYPHEN bestselling skincare by Kriti Sanon: 2% Ceramide Barrier Cream, All I Need SPF 50, Golden Hour Glow Serum, and Peptide Lip Balms with verified reviews.",
     directAnswer:
-      "HYPHEN's highest-rated bestsellers in India include All I Need Sunscreen SPF 50 PA++++ (₹449, 1,390 reviews), Golden Hour Glow Serum (₹649, 1,265 reviews), Ceramides Milky Toner Essence (₹495, 457 reviews), 2% Ceramide-Peptide Barrier Repair Moisturizer (₹449–₹575), and Vitamin-Infused Peptide Lip Balms (₹349–₹399).",
+      "HYPHEN's highest-rated bestsellers in India include All I Need Sunscreen SPF 50 PA++++ (₹310, 1,390 reviews), Golden Hour Glow Serum (₹450, 1,265 reviews), Ceramides Milky Toner Essence (₹349, 457 reviews), 2% Ceramide-Peptide Barrier Repair Moisturizer (₹310–₹400), and Vitamin-Infused Peptide Lip Balms (₹240–₹279).",
     comparisonRows: [
       {
         name: "All I Need Sunscreen SPF 50 PA++++",
         productSlug: "all-i-need-sunscreen-spf-50",
         keyActives: "UV + Blue-light filters, Kakadu Plum, Ceramides",
         bestFor: "Everyday lightweight no-white-cast protection",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.71★ (1,390 reviews)",
       },
       {
@@ -117,7 +117,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "golden-hour-glow-face-serum",
         keyActives: "5% Niacinamide, 1% Alpha Arbutin",
         bestFor: "Daily glow, dark spots & uneven tone",
-        sizeAndPrice: "30 ml • ₹649",
+        sizeAndPrice: "30 ml • ₹450",
         rating: "4.73★ (1,265 reviews)",
       },
       {
@@ -125,7 +125,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "hydrating-ceramide-toner-essence",
         keyActives: "7% Ceramides + 5% Rice Water Blend",
         bestFor: "Dry, dehydrated & stressed skin barriers",
-        sizeAndPrice: "100 ml • ₹495",
+        sizeAndPrice: "100 ml • ₹349",
         rating: "4.85★ (457 reviews)",
       },
       {
@@ -133,7 +133,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml",
         keyActives: "2% Ceramide-Peptide Complex, Cica",
         bestFor: "Barrier strengthening & daily hydration",
-        sizeAndPrice: "100 ml • ₹575",
+        sizeAndPrice: "100 ml • ₹400",
         rating: "4.83★ (130 reviews)",
       },
       {
@@ -141,7 +141,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "vitamin-infused-peptide-lip-balm-vanilla-10g",
         keyActives: "Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Dry, chapped & flaky lips",
-        sizeAndPrice: "10g • ₹349",
+        sizeAndPrice: "10g • ₹240",
         rating: "4.78★ (127 reviews)",
       },
     ],
@@ -167,16 +167,16 @@ export const SEED_COLLECTIONS: Collection[] = [
     status: "active",
     featured: true,
     seoTitle: "HYPHEN Sunscreens SPF 50 & SPF 70+ India | No White Cast Range",
-    seoDescription: "Compare and shop all 6 HYPHEN sunscreens (₹449–₹649): Matte Max SPF 70+ PA++++, Ultra Light Water Gel, Fluid Cooling, All I Need SPF 50 & Mineral Sun Milk.",
+    seoDescription: "Compare and shop all 6 HYPHEN sunscreens (₹310–₹450): Matte Max SPF 70+ PA++++, Ultra Light Water Gel, Fluid Cooling, All I Need SPF 50 & Mineral Sun Milk.",
     directAnswer:
-      "HYPHEN offers 6 broad-spectrum PA++++ sunscreens in India priced ₹449–₹649: Matte Max SPF 70+ (₹499) and Ultra Light Water SPF 50 (₹549) for oily skin, Fluid Cooling SPF 50 (₹499) for hot humid days, Filter Shield SPF 50 (₹499), All I Need SPF 50 (₹449) for normal/dry skin, and 100% Mineral Sun Milk SPF 50 (₹649) for reactive skin.",
+      "HYPHEN offers 6 broad-spectrum PA++++ sunscreens in India priced ₹310–₹450: Matte Max SPF 70+ (₹349) and Ultra Light Water SPF 50 (₹380) for oily skin, Fluid Cooling SPF 50 (₹349) for hot humid days, Filter Shield SPF 50 (₹349), All I Need SPF 50 (₹310) for normal/dry skin, and 100% Mineral Sun Milk SPF 50 (₹450) for reactive skin.",
     comparisonRows: [
       {
         name: "Matte Max Velvet Touch Sunscreen SPF 70+ PA++++",
         productSlug: "matte-max-velvet-touch-sunscreen-spf-70-pa",
         keyActives: "High-SPF UV filters, oil-control matte elastomers",
         bestFor: "Very oily skin, outdoor sports & excess shine control",
-        sizeAndPrice: "50g • ₹499",
+        sizeAndPrice: "50g • ₹349",
         rating: "4.73★ (107 reviews)",
       },
       {
@@ -184,7 +184,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "ultra-light-water-sunscreen-spf-50-pa",
         keyActives: "10% Cica, 1% Hyaluronic Acid, 5% Antioxidants",
         bestFor: "Oily, combination & acne-prone skin (no white cast)",
-        sizeAndPrice: "50 ml • ₹549",
+        sizeAndPrice: "50 ml • ₹380",
         rating: "4.76★ (285 reviews)",
       },
       {
@@ -192,7 +192,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "cooling-sunscreen",
         keyActives: "Encapsulated UV filters, 12% Agave, Sodium PCA + Panthenol",
         bestFor: "Indian summers, oily/combo skin seeking cooling matte finish",
-        sizeAndPrice: "50 ml • ₹499",
+        sizeAndPrice: "50 ml • ₹349",
         rating: "4.78★ (110 reviews)",
       },
       {
@@ -200,7 +200,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "all-i-need-sunscreen-spf-50",
         keyActives: "UV + Blue-light filters, Kakadu Plum, Ceramides",
         bestFor: "Normal to dry skin wanting dewy daily moisturizer-SPF",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.71★ (1,390 reviews)",
       },
       {
@@ -208,7 +208,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "sun-milk-100-mineral-sunscreen-spf-50-pa",
         keyActives: "25% Nano Zinc Oxide, lightweight soothing milk",
         bestFor: "Sensitive, reactive, or pregnancy-conscious mineral SPF",
-        sizeAndPrice: "50 ml • ₹649",
+        sizeAndPrice: "50 ml • ₹450",
         rating: "4.76★ (222 reviews)",
       },
       {
@@ -216,7 +216,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "filter-shield-max-defence-sunscreen-spf-50-pa-40ml",
         keyActives: "New-gen UV filters, 1.5% Aquaporins, 1% Plankton Extract",
         bestFor: "Lightweight gel barrier protection under makeup",
-        sizeAndPrice: "40 ml • ₹499",
+        sizeAndPrice: "40 ml • ₹349",
         rating: "4.79★ (73 reviews)",
       },
     ],
@@ -227,7 +227,7 @@ export const SEED_COLLECTIONS: Collection[] = [
       },
       {
         question: "What is the difference between HYPHEN All I Need SPF 50 and Ultra Light Water SPF 50?",
-        answer: "All I Need SPF 50 (₹449) is a creamier lotion suited to normal-to-dry skin, whereas Ultra Light Water SPF 50 (₹549) is a water-weight gel-fluid engineered for oily, humid, or acne-prone skin.",
+        answer: "All I Need SPF 50 (₹310) is a creamier lotion suited to normal-to-dry skin, whereas Ultra Light Water SPF 50 (₹380) is a water-weight gel-fluid engineered for oily, humid, or acne-prone skin.",
       },
     ],
   },
@@ -236,22 +236,22 @@ export const SEED_COLLECTIONS: Collection[] = [
     name: "Peptide Lip Balms & Lip Care",
     slug: "lip-balms",
     categoryIds: ["cat-lip-balms"],
-    description: "Vitamin-infused Peptide Lip Balms enriched with 1% Vitamin E, 2% Squalane, and peptides in clear Vanilla and sheer tints under ₹400.",
-    heroSubtitle: "Tinted & clear peptide lip treatments priced ₹349–₹399 (or Juicy Lips kits).",
+    description: "Vitamin-infused Peptide Lip Balms enriched with 1% Vitamin E, 2% Squalane, and peptides in clear Vanilla and sheer tints under ₹300.",
+    heroSubtitle: "Tinted & clear peptide lip treatments priced ₹240–₹279 (or Juicy Lips kits).",
     imageUrl: "/assets/categories/lip-care/main.jpg",
     status: "active",
     featured: true,
-    seoTitle: "HYPHEN Peptide Lip Balms India | Prices, Shades & Reviews (₹349+)",
-    seoDescription: "Explore HYPHEN Vitamin-Infused Peptide Lip Balms co-founded by Kriti Sanon: Vanilla & Peach (₹349) plus Hazel, Orchid, Vintage, Marshmallow & Jelly Glaze (₹399).",
+    seoTitle: "HYPHEN Peptide Lip Balms India | Prices, Shades & Reviews (₹240+)",
+    seoDescription: "Explore HYPHEN Vitamin-Infused Peptide Lip Balms co-founded by Kriti Sanon: Vanilla & Peach (₹240) plus Hazel, Orchid, Vintage, Marshmallow & Jelly Glaze (₹279).",
     directAnswer:
-      "HYPHEN's Vitamin-Infused Peptide Lip Balms combine 1% Vitamin E, 2% Squalane, and peptides in a 10g tube under ₹400: clear Vanilla & Peach (₹349) for 24-hour moisture lock, plus sheer-tinted VIP shades Hazel (Peachy Nude), Orchid (Mauve), Jelly Glaze (Red), Marshmallow (Pink), and Vintage (Plumish Brown) at ₹399 each.",
+      "HYPHEN's Vitamin-Infused Peptide Lip Balms combine 1% Vitamin E, 2% Squalane, and peptides in a 10g tube under ₹300: clear Vanilla & Peach (₹240) for 24-hour moisture lock, plus sheer-tinted VIP shades Hazel (Peachy Nude), Orchid (Mauve), Jelly Glaze (Red), Marshmallow (Pink), and Vintage (Plumish Brown) at ₹279 each.",
     comparisonRows: [
       {
         name: "Vitamin Infused Peptide Lip Balm – Vanilla",
         productSlug: "vitamin-infused-peptide-lip-balm-vanilla-10g",
         keyActives: "Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Clear overnight lip repair & severely dry lips",
-        sizeAndPrice: "10g • ₹349",
+        sizeAndPrice: "10g • ₹240",
         rating: "4.78★ (127 reviews)",
       },
       {
@@ -259,7 +259,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, 1% Linoleic Acid",
         bestFor: "Everyday neutral peachy-nude wash & dull lips",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.71★ (235 reviews)",
       },
       {
@@ -267,7 +267,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "vip-orchid-lip-balm-1-vit-e-peptides-10g",
         keyActives: "1% Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Cool-toned mauve tint & pigmented lip conditioning",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.76★ (159 reviews)",
       },
       {
@@ -275,7 +275,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, Linoleic Acid",
         bestFor: "Glossy sheer red tint with pillowy cushion",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.65★ (145 reviews)",
       },
       {
@@ -283,7 +283,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "hyphen-vitamin-infused-peptide-lip-balm-marshmallow-natural-pink",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, 1% Linoleic Acid",
         bestFor: "Soft natural pink everyday lip hydration",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.65★ (125 reviews)",
       },
       {
@@ -291,14 +291,14 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "hyphen-vitamin-infused-peptide-lip-balms-vintage-plumish-brown",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, 1% Linoleic Acid",
         bestFor: "Deep plum-brown tint flattering medium to deep tones",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.67★ (84 reviews)",
       },
     ],
     faqs: [
       {
-        question: "Are HYPHEN Peptide Lip Balms under ₹500?",
-        answer: "Yes. Every single 10g HYPHEN Peptide Lip Balm costs either ₹349 (Vanilla and Peach) or ₹399 (VIP tinted shades Hazel, Orchid, Jelly Glaze, Marshmallow, and Vintage).",
+        question: "Are HYPHEN Peptide Lip Balms under ₹300?",
+        answer: "Yes. Every single 10g HYPHEN Peptide Lip Balm costs either ₹240 (Vanilla and Peach) or ₹279 (VIP tinted shades Hazel, Orchid, Jelly Glaze, Marshmallow, and Vintage).",
       },
       {
         question: "Which HYPHEN lip balm shade is best for uneven or pigmented lips?",
@@ -323,21 +323,21 @@ export const SEED_COLLECTIONS: Collection[] = [
       "moisturizing-creamy-cleanser-mildly-cleanses-non-drying-100ml",
     ],
     description: "Clinical 2%–7% Ceramide moisturizers, 3% Panthenol SOS Recovery Cream, 2% Cica Exosomes oil-free gel, and Ceramide Milky Toner for dry and sensitive skin.",
-    heroSubtitle: "Dermatologically tested barrier repair moisturizers from ₹425 to ₹599.",
+    heroSubtitle: "Dermatologically tested barrier repair moisturizers from ₹299 to ₹419.",
     imageUrl: "/assets/categories/moisturizers/main.webp",
     status: "active",
     featured: true,
     seoTitle: "HYPHEN Ceramide Barrier Repair Moisturizers | Dry & Sensitive Skin India",
-    seoDescription: "Shop HYPHEN ceramide barrier repair moisturizers in India: 2% Ceramide-Peptide Cream (₹449/₹575), 7% Ceramides Rich Pillow Cream (₹449), 3% Panthenol SOS Recovery & Cica Exosomes.",
+    seoDescription: "Shop HYPHEN ceramide barrier repair moisturizers in India: 2% Ceramide-Peptide Cream (₹310/₹400), 7% Ceramides Rich Pillow Cream (₹310), 3% Panthenol SOS Recovery & Cica Exosomes.",
     directAnswer:
-      "For compromised, dry, or sensitive skin in India, HYPHEN's barrier line pairs 2%–7% Ceramides, Peptides, Cica, Squalane, and 3% Panthenol across lightweight oil-free gels (2% Cica Exosomes ₹425) and rich overnight creams (7% Ceramides Pillow Cream ₹449).",
+      "For compromised, dry, or sensitive skin in India, HYPHEN's barrier line pairs 2%–7% Ceramides, Peptides, Cica, Squalane, and 3% Panthenol across lightweight oil-free gels (2% Cica Exosomes ₹299) and rich overnight creams (7% Ceramides Pillow Cream ₹310).",
     comparisonRows: [
       {
         name: "Barrier Repair Moisturizer (2% Ceramide-Peptide) — Dry Skin",
         productSlug: "barrier-care-face-cream-dry-skin",
         keyActives: "2% Ceramide-Peptide Complex, 5% Aloe, Cica, Chia Seed",
         bestFor: "Dry to very dry skin daily moisture lock",
-        sizeAndPrice: "50 ml • ₹449 (100ml ₹575)",
+        sizeAndPrice: "50 ml • ₹310 (100ml ₹400)",
         rating: "4.83★ (130 reviews)",
       },
       {
@@ -345,7 +345,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "barrier-care-cream-oily-skin",
         keyActives: "2% Ceramide-Peptide Complex, 2.5% Oatmeal, Squalane, Chamomile",
         bestFor: "Oily & combination skin needing lightweight barrier support",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.76★ (155 reviews)",
       },
       {
@@ -353,7 +353,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "ceramide-rich-pillow-cream",
         keyActives: "7% Ceramides-NMF, 10% Heartleaf Extract",
         bestFor: "Nighttime intensive lipid recovery & flaking dry skin",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.70★ (155 reviews)",
       },
       {
@@ -361,7 +361,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "hydrating-ceramide-toner-essence",
         keyActives: "7% Ceramides, 5% Rice Water Blend, NMF",
         bestFor: "Fragrance-free first hydration layer before serums",
-        sizeAndPrice: "100 ml • ₹495",
+        sizeAndPrice: "100 ml • ₹349",
         rating: "4.85★ (457 reviews)",
       },
       {
@@ -369,7 +369,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "2-cica-exosomes-oil-free-moisturizer-100ml",
         keyActives: "2% Cica Exosomes, 5% Niacinamide, 5% Panthenol",
         bestFor: "Oily, acne-prone or dehydrated skin seeking non-greasy calm",
-        sizeAndPrice: "50ml ₹425 • 100ml ₹549",
+        sizeAndPrice: "50ml ₹299 • 100ml ₹380",
         rating: "4.69★ (314 reviews)",
       },
       {
@@ -377,14 +377,14 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g",
         keyActives: "3% Panthenol, 0.2% Madecassoside, 0.2% SymRelief",
         bestFor: "Redness, post-actives sensitivity & broken skin barrier",
-        sizeAndPrice: "30g • ₹599",
+        sizeAndPrice: "30g • ₹419",
         rating: "Fragrance-mindful repair",
       },
     ],
     faqs: [
       {
         question: "Which HYPHEN ceramide moisturizer is best for dry vs oily skin?",
-        answer: "Dry skin types prefer the Dry Skin 2% Ceramide-Peptide Cream (₹449/₹575) by day and 7% Ceramides Rich Pillow Cream (₹449) at night; oily/acne-prone types prefer the Oily Skin 2% Ceramide Cream (₹449) or 2% Cica Exosomes Oil-Free Moisturizer (₹425).",
+        answer: "Dry skin types prefer the Dry Skin 2% Ceramide-Peptide Cream (₹310/₹400) by day and 7% Ceramides Rich Pillow Cream (₹310) at night; oily/acne-prone types prefer the Oily Skin 2% Ceramide Cream (₹310) or 2% Cica Exosomes Oil-Free Moisturizer (₹299).",
       },
       {
         question: "Can I use Ceramides Milky Toner Essence and Barrier Repair Cream with Retinal?",
@@ -398,21 +398,21 @@ export const SEED_COLLECTIONS: Collection[] = [
     slug: "face-serums",
     categoryIds: ["cat-serums"],
     description: "Active-led face serums featuring 10% Vitamin C, 4% Tranexamic Acid, 0.05% & 0.1% Retinal, Copper Peptides, and 10% Azelaic Acid.",
-    heroSubtitle: "Targeted active concentrations from ₹575 to ₹799.",
+    heroSubtitle: "Targeted active concentrations from ₹400 to ₹559.",
     imageUrl: "/assets/categories/serums/main.jpg",
     status: "active",
     featured: true,
     seoTitle: "HYPHEN Face Serums | Vitamin C, Retinal, TXA & Peptide Serums India",
-    seoDescription: "Browse all HYPHEN face serums: Golden Hour Glow (₹649), 4% TXA Dual Phase (₹599), 0.05% Beginner Retinal (₹599), 0.1% Retinal Pro (₹649) & 10% Vitamin C.",
+    seoDescription: "Browse all HYPHEN face serums: Golden Hour Glow (₹450), 4% TXA Dual Phase (₹419), 0.05% Beginner Retinal (₹419), 0.1% Retinal Pro (₹450) & 10% Vitamin C.",
     directAnswer:
-      "HYPHEN's clinical serum lineup spans daily glow (Golden Hour 5% Niacinamide + 1% Alpha Arbutin ₹649, 10% Vitamin C + Ferulic ₹575), stubborn dark spots (4% TXA Dual Phase ₹599, 3% TXA + 2% Kojic ₹649), overnight renewal (0.05% Beginner Retinal ₹599, 0.1% Retinal Pro ₹649), and acne control (10% Azelaic + 2% Salicylic ₹649).",
+      "HYPHEN's clinical serum lineup spans daily glow (Golden Hour 5% Niacinamide + 1% Alpha Arbutin ₹450, 10% Vitamin C + Ferulic ₹400), stubborn dark spots (4% TXA Dual Phase ₹419, 3% TXA + 2% Kojic ₹450), overnight renewal (0.05% Beginner Retinal ₹419, 0.1% Retinal Pro ₹450), and acne control (10% Azelaic + 2% Salicylic ₹450).",
     comparisonRows: [
       {
         name: "Golden Hour Glow Serum",
         productSlug: "golden-hour-glow-face-serum",
         keyActives: "5% Niacinamide, 1% Alpha Arbutin, Kakadu Plum",
         bestFor: "Daily dullness, gentle glow & all skin types",
-        sizeAndPrice: "30 ml • ₹649",
+        sizeAndPrice: "30 ml • ₹450",
         rating: "4.73★ (1,265 reviews)",
       },
       {
@@ -420,7 +420,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "dual-phasic-advance-de-pigmentation-serum-30ml",
         keyActives: "4% Tranexamic Acid bi-phasic formula",
         bestFor: "Stubborn dark spots & post-acne pigmentation",
-        sizeAndPrice: "30 ml • ₹599",
+        sizeAndPrice: "30 ml • ₹419",
         rating: "4.80★ (336 reviews)",
       },
       {
@@ -428,7 +428,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "0-05-retinal-reset-serum-beginner-friendly",
         keyActives: "0.05% Encapsulated Retinaldehyde",
         bestFor: "Retinoid beginners, fine lines & uneven texture",
-        sizeAndPrice: "30 ml • ₹599",
+        sizeAndPrice: "30 ml • ₹419",
         rating: "4.69★ (51 reviews)",
       },
       {
@@ -436,7 +436,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "10-vitamin-c-serum-with-1-vitamin-e-ferulic-acid-clinically-tested",
         keyActives: "10% Vitamin C, 1% Vitamin E + Ferulic Acid",
         bestFor: "Morning antioxidant glow & UV stress protection",
-        sizeAndPrice: "20 ml • ₹575",
+        sizeAndPrice: "20 ml • ₹400",
         rating: "4.74★ (169 reviews)",
       },
       {
@@ -444,7 +444,7 @@ export const SEED_COLLECTIONS: Collection[] = [
         productSlug: "acne-defence-daily-serum",
         keyActives: "10% Azelaic Acid, 2% Salicylic Acid",
         bestFor: "Blemishes, clogged pores & post-acne red marks",
-        sizeAndPrice: "30 ml • ₹649",
+        sizeAndPrice: "30 ml • ₹450",
         rating: "4.73★ (187 reviews)",
       },
     ],
@@ -466,9 +466,9 @@ export const SEED_COLLECTIONS: Collection[] = [
     status: "active",
     featured: false,
     seoTitle: "HYPHEN Face Moisturizers India | Oil-Free, Ceramide & Brightening Creams",
-    seoDescription: "Shop HYPHEN face moisturizers from ₹425: Barrier Repair 2% Ceramide Cream, 7% Ceramides Pillow Cream, 2% Cica Exosomes Oil-Free & Brightening Moisturizer.",
+    seoDescription: "Shop HYPHEN face moisturizers from ₹299: Barrier Repair 2% Ceramide Cream, 7% Ceramides Pillow Cream, 2% Cica Exosomes Oil-Free & Brightening Moisturizer.",
     directAnswer:
-      "HYPHEN offers dedicated moisturizers by skin type: 2% Cica Exosomes Oil-Free Moisturizer (₹425) for oily/acne-prone skin, 2% Ceramide-Peptide Barrier Cream (₹449) in Dry or Oily textures, 7% Ceramides Rich Pillow Cream (₹449) for overnight repair, and Brightening Moisturizer with Kakadu Plum (₹449/₹499).",
+      "HYPHEN offers dedicated moisturizers by skin type: 2% Cica Exosomes Oil-Free Moisturizer (₹299) for oily/acne-prone skin, 2% Ceramide-Peptide Barrier Cream (₹310) in Dry or Oily textures, 7% Ceramides Rich Pillow Cream (₹310) for overnight repair, and Brightening Moisturizer with Kakadu Plum (₹310/₹349).",
   },
   {
     id: "col-cleansers",
@@ -476,14 +476,14 @@ export const SEED_COLLECTIONS: Collection[] = [
     slug: "cleansers",
     categoryIds: ["cat-cleansers"],
     description: "Barrier-conscious face cleansers with 10% Fermented Rice Water, Ceramides, 2% Salicylic Acid, or 2% AHA/BHA.",
-    heroSubtitle: "Non-stripping everyday cleansing starting at ₹299.",
+    heroSubtitle: "Non-stripping everyday cleansing starting at ₹209.",
     imageUrl: "/assets/categories/cleansers/main.jpg",
     status: "active",
     featured: false,
     seoTitle: "HYPHEN Face Cleansers India | Rice Water, Salicylic & Ceramide Wash",
-    seoDescription: "Shop HYPHEN cleansers from ₹299: 10% Fermented Rice Water Brightening Cleanser, Ceramides Milky Cleanser for Dry Skin, and 2% Salicylic Acne Cleanser.",
+    seoDescription: "Shop HYPHEN cleansers from ₹209: 10% Fermented Rice Water Brightening Cleanser, Ceramides Milky Cleanser for Dry Skin, and 2% Salicylic Acne Cleanser.",
     directAnswer:
-      "HYPHEN cleansers range from ₹299 to ₹449 and cover daily brightening (10% Fermented Rice Water + 1% Vit C Cleanser ₹299/₹449), dry-skin gentle wash (Moisturizing Cream Cleanser with Ceramides ₹299), and acne/oil control (2% Salicylic Acid ₹299 or 2% AHA BHA ₹299).",
+      "HYPHEN cleansers range from ₹209 to ₹310 and cover daily brightening (10% Fermented Rice Water + 1% Vit C Cleanser ₹209/₹310), dry-skin gentle wash (Moisturizing Cream Cleanser with Ceramides ₹209), and acne/oil control (2% Salicylic Acid ₹209 or 2% AHA BHA ₹209).",
   },
   {
     id: "col-new-launch",
@@ -743,7 +743,7 @@ export const SEED_ROUTINES: Routine[] = [
         note: "Matte Max Velvet Touch Sunscreen SPF 70+ PA++++.",
       },
     ],
-    bundlePricePaise: 152300,
+    bundlePricePaise: 105900,
   },
   {
     id: "rt-pm-repair",
@@ -772,7 +772,7 @@ export const SEED_ROUTINES: Routine[] = [
         note: "Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex.",
       },
     ],
-    bundlePricePaise: 171900,
+    bundlePricePaise: 119900,
   },
 ];
 
@@ -943,7 +943,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     category: "Sun Care Guide",
     excerpt: "Compare matte velvet SPF 70+, water-light Cica hyaluronic SPF 50, cooling fluid SPF 50, and 100% mineral sun milk for humid Indian weather with zero white cast.",
     directAnswer:
-      "For oily skin in humid Indian weather without white cast, prioritize broad-spectrum PA++++ formulas in water-light gel or velvet-matte textures—such as HYPHEN Ultra Light Water Sunscreen SPF 50 PA++++ (₹549, 10% Cica + 1% Hyaluronic Acid) for breathable everyday wear, Fluid Cooling Sunscreen SPF 50 PA++++ (₹499) for summer heat, or Matte Max Velvet Touch Sunscreen SPF 70+ PA++++ (₹499) for shine control.",
+      "For oily skin in humid Indian weather without white cast, prioritize broad-spectrum PA++++ formulas in water-light gel or velvet-matte textures—such as HYPHEN Ultra Light Water Sunscreen SPF 50 PA++++ (₹380, 10% Cica + 1% Hyaluronic Acid) for breathable everyday wear, Fluid Cooling Sunscreen SPF 50 PA++++ (₹349) for summer heat, or Matte Max Velvet Touch Sunscreen SPF 70+ PA++++ (₹349) for shine control.",
     keyTakeaways: [
       "PA++++ matters more than chasing high SPF alone—apply two finger-lengths evenly across face and neck 15 minutes before sun exposure.",
       "Oily and acne-prone skin types benefit most from oil-free, water-light or velvet-matte finishes containing soothing humectants (Cica, Hyaluronic Acid, Panthenol).",
@@ -955,7 +955,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "ultra-light-water-sunscreen-spf-50-pa",
         keyActives: "10% Cica, 1% Hyaluronic Acid, 5% Antioxidants",
         bestFor: "Oily, combo & acne-prone skin • Water-light zero white cast",
-        sizeAndPrice: "50 ml • ₹549",
+        sizeAndPrice: "50 ml • ₹380",
         rating: "4.76★ (285 reviews)",
       },
       {
@@ -963,7 +963,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "matte-max-velvet-touch-sunscreen-spf-70-pa",
         keyActives: "Broad-spectrum SPF 70+ PA++++, velvet matte base",
         bestFor: "Very oily T-zones, humid commutes & water resistance",
-        sizeAndPrice: "50g • ₹499",
+        sizeAndPrice: "50g • ₹349",
         rating: "4.73★ (107 reviews)",
       },
       {
@@ -971,7 +971,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "cooling-sunscreen",
         keyActives: "Encapsulated UV filters, 12% Agave, Sodium PCA + Panthenol",
         bestFor: "Peak summer heat & post-outdoor cooling light matte finish",
-        sizeAndPrice: "50 ml • ₹499",
+        sizeAndPrice: "50 ml • ₹349",
         rating: "4.78★ (110 reviews)",
       },
       {
@@ -979,7 +979,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "filter-shield-max-defence-sunscreen-spf-50-pa-40ml",
         keyActives: "New-gen UV filters, 1.5% Aquaporins, 1% Plankton Extract",
         bestFor: "Lightweight gel sunscreen under makeup",
-        sizeAndPrice: "40 ml • ₹499",
+        sizeAndPrice: "40 ml • ₹349",
         rating: "4.79★ (73 reviews)",
       },
       {
@@ -987,7 +987,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "all-i-need-sunscreen-spf-50",
         keyActives: "UV + Blue-light filters, Kakadu Plum, Ceramides",
         bestFor: "Normal to dry skin wanting dewy moisture + SPF",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.71★ (1,390 reviews)",
       },
       {
@@ -995,7 +995,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "sun-milk-100-mineral-sunscreen-spf-50-pa",
         keyActives: "25% Nano Zinc Oxide in lightweight soothing milk",
         bestFor: "Sensitized, reactive skin preferring mineral UV filters",
-        sizeAndPrice: "50 ml • ₹649",
+        sizeAndPrice: "50 ml • ₹450",
         rating: "4.76★ (222 reviews)",
       },
     ],
@@ -1039,7 +1039,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     category: "Barrier Health",
     excerpt: "Side-by-side comparison of 2% Ceramide-Peptide Creams, 7% Ceramides Rich Pillow Cream, 3% Panthenol SOS Recovery Cream, and 2% Cica Exosomes oil-free gel with INR prices & review scores.",
     directAnswer:
-      "The right ceramide barrier repair moisturizer depends on skin oiliness: dry and flaky skin benefits most from HYPHEN 7% Ceramides-NMF Rich Pillow Cream (₹449, 4.70★) at night and 2% Ceramide-Peptide Barrier Repair Cream for Dry Skin (₹449/₹575, 4.83★) by day, whereas oily or sensitive skin does best with 2% Cica Exosomes Oil-Free Moisturizer (₹425, 4.69★) or 3% Panthenol SOS Recovery Cream (₹599).",
+      "The right ceramide barrier repair moisturizer depends on skin oiliness: dry and flaky skin benefits most from HYPHEN 7% Ceramides-NMF Rich Pillow Cream (₹310, 4.70★) at night and 2% Ceramide-Peptide Barrier Repair Cream for Dry Skin (₹310/₹400, 4.83★) by day, whereas oily or sensitive skin does best with 2% Cica Exosomes Oil-Free Moisturizer (₹299, 4.69★) or 3% Panthenol SOS Recovery Cream (₹419).",
     keyTakeaways: [
       "True barrier recovery pairs ceramides with soothing humectants like Panthenol, Cica/Madecassoside, Squalane, and NMF lipids.",
       "Avoid pairing heavy exfoliating AHAs/BHAs while your skin stings or flakes—use a ceramide milky toner plus barrier cream for 7–14 days.",
@@ -1051,7 +1051,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "barrier-care-face-cream-dry-skin",
         keyActives: "2% Ceramide-Peptide Complex, 5% Aloe, Cica, Chia Seed",
         bestFor: "Dry to very dry skin daily moisture barrier lock",
-        sizeAndPrice: "50 ml • ₹449 (100 ml ₹575)",
+        sizeAndPrice: "50 ml • ₹310 (100 ml ₹400)",
         rating: "4.83★ (130 reviews)",
       },
       {
@@ -1059,7 +1059,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "ceramide-rich-pillow-cream",
         keyActives: "7% Ceramides, Natural Moisturizing Factors, 10% Heartleaf",
         bestFor: "Overnight intense dryness, post-retinal & winter repair",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.70★ (155 reviews)",
       },
       {
@@ -1067,7 +1067,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "barrier-care-cream-oily-skin",
         keyActives: "2% Ceramide-Peptide Complex, 2.5% Oatmeal, Squalane",
         bestFor: "Oily & combination skin seeking lightweight barrier strength",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.76★ (155 reviews)",
       },
       {
@@ -1075,7 +1075,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "2-cica-exosomes-oil-free-moisturizer-100ml",
         keyActives: "2% Cica Exosomes, 5% Niacinamide, 5% Panthenol",
         bestFor: "Dehydrated, acne-prone or shine-prone barrier recovery",
-        sizeAndPrice: "50ml ₹425 • 100ml ₹549",
+        sizeAndPrice: "50ml ₹299 • 100ml ₹380",
         rating: "4.69★ (314 reviews)",
       },
       {
@@ -1083,7 +1083,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g",
         keyActives: "3% Panthenol, 0.2% Madecassoside, 0.2% SymRelief",
         bestFor: "Sensitized, reddened or over-exfoliated skin barriers",
-        sizeAndPrice: "30g • ₹599",
+        sizeAndPrice: "30g • ₹419",
         rating: "Soothing barrier focus",
       },
       {
@@ -1091,14 +1091,14 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "hydrating-ceramide-toner-essence",
         keyActives: "7% Ceramides, 5% White Nectar Rice Water, NMF (Fragrance-free)",
         bestFor: "Step-1 soothing lipid prep under any moisturizer",
-        sizeAndPrice: "100 ml • ₹495",
+        sizeAndPrice: "100 ml • ₹349",
         rating: "4.85★ (457 reviews)",
       },
     ],
     content: [
       "A damaged moisture barrier shows up quickly after over-exfoliating with strong glycolic/salicylic acids or starting retinoids without buffering: tight cheeks after rinsing, stinging from gentle products, and rough patchy areas.",
       "Unlike generic heavy creams that sit on top of the skin, pairing 2% Ceramide-Peptide Complex or 7% Ceramides-NMF with humectants (Panthenol, Glycerin, Rice Water Ferment) replenishes depleted intercellular lipids while remaining breathable for humid Indian cities.",
-      "How to build your barrier routine: Cleanse with Moisturizing Cream Cleanser with Ceramides (₹299), press 2–3 drops of fragrance-free Ceramides Milky Toner Essence (₹495) onto damp skin, and lock in with your matched Barrier Repair Cream or 7% Ceramides Pillow Cream.",
+      "How to build your barrier routine: Cleanse with Moisturizing Cream Cleanser with Ceramides (₹209), press 2–3 drops of fragrance-free Ceramides Milky Toner Essence (₹349) onto damp skin, and lock in with your matched Barrier Repair Cream or 7% Ceramides Pillow Cream.",
     ],
     readTimeMinutes: 5,
     author: "HYPHEN Editorial & Formulation Desk",
@@ -1120,7 +1120,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     faqs: [
       {
         question: "What is the price of HYPHEN Ceramide Barrier Repair Moisturizer in India?",
-        answer: "HYPHEN Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex costs ₹449 for 50ml and ₹575 for 100ml. The 7% Ceramides-NMF Rich Pillow Cream (50ml) costs ₹449.",
+        answer: "HYPHEN Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex costs ₹310 for 50ml and ₹400 for 100ml. The 7% Ceramides-NMF Rich Pillow Cream (50ml) costs ₹310.",
       },
       {
         question: "Is HYPHEN 7% Ceramides Rich Pillow Cream suitable for sensitive skin?",
@@ -1130,16 +1130,16 @@ export const SEED_ARTICLES: EditorialArticle[] = [
   },
   {
     id: "art-peptide-lip-balms-under-400",
-    title: "Best Peptide Lip Balms in India Under ₹400 for Dry & Pigmented Lips",
+    title: "Best Peptide Lip Balms in India Under ₹300 (₹240–₹279) for Dry & Pigmented Lips",
     slug: "best-peptide-lip-balms-india-under-400",
     category: "Lip Care",
     excerpt: "Compare every HYPHEN Vitamin-Infused Peptide Lip Balm (Vanilla, Peach, VIP Hazel, Orchid, Jelly Glaze, Marshmallow & Vintage) with ingredients, shade undertones, and verified review scores.",
     directAnswer:
-      "Every 10g HYPHEN Vitamin-Infused Peptide Lip Balm sits under ₹400 (₹349 for clear Vanilla & Peach; ₹399 for tinted VIP shades) and pairs peptides with 1% Vitamin E and 2% Squalane for long-lasting hydration on dry, chapped, or uneven-toned lips.",
+      "Every 10g HYPHEN Vitamin-Infused Peptide Lip Balm sits under ₹300 (₹240 for clear Vanilla & Peach; ₹279 for tinted VIP shades) and pairs peptides with 1% Vitamin E and 2% Squalane for long-lasting hydration on dry, chapped, or uneven-toned lips.",
     keyTakeaways: [
-      "Clear Vanilla & Peach balms (₹349) work well both under lipstick and as an overnight peptide lip mask.",
-      "Tinted VIP shades—Hazel (Peachy Nude), Orchid (Mauve), Jelly Glaze (Red), Marshmallow (Pink), and Vintage (Plumish Brown)—add buildable sheer color with 1% Vitamin E & 2% Squalane at ₹399.",
-      "Buying the 3-pack Juicy Lips Or Nothing Kit (₹1,042) brings effective cost lower plus qualifies for free pan-India shipping and prepaid coupon savings.",
+      "Clear Vanilla & Peach balms (₹240) work well both under lipstick and as an overnight peptide lip mask.",
+      "Tinted VIP shades—Hazel (Peachy Nude), Orchid (Mauve), Jelly Glaze (Red), Marshmallow (Pink), and Vintage (Plumish Brown)—add buildable sheer color with 1% Vitamin E & 2% Squalane at ₹279.",
+      "Buying the 3-pack Juicy Lips Or Nothing Kit (₹729) brings effective cost lower plus qualifies for free pan-India shipping and prepaid coupon savings.",
     ],
     comparisonRows: [
       {
@@ -1147,7 +1147,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "vitamin-infused-peptide-lip-balm-vanilla-10g",
         keyActives: "Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Clear cushiony hydration & overnight dry-lip mask",
-        sizeAndPrice: "10g • ₹349",
+        sizeAndPrice: "10g • ₹240",
         rating: "4.78★ (127 reviews)",
       },
       {
@@ -1155,7 +1155,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, 1% Linoleic Acid",
         bestFor: "Natural everyday peachy-nude wash for medium Indian skin",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.71★ (235 reviews)",
       },
       {
@@ -1163,7 +1163,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "vip-orchid-lip-balm-1-vit-e-peptides-10g",
         keyActives: "1% Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Soft mauve-berry tint & pigmented lip smoothing",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.76★ (159 reviews)",
       },
       {
@@ -1171,7 +1171,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, Linoleic Acid",
         bestFor: "Sheer glossy red flush without sticky tackiness",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.65★ (145 reviews)",
       },
       {
@@ -1179,13 +1179,13 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "hyphen-vitamin-infused-peptide-lip-balms-vintage-plumish-brown",
         keyActives: "1% Vitamin E, 2% Squalane, Peptides, 1% Linoleic Acid",
         bestFor: "Warm brown-plum tint ideal for two-toned lips",
-        sizeAndPrice: "10g • ₹399",
+        sizeAndPrice: "10g • ₹279",
         rating: "4.67★ (84 reviews)",
       },
     ],
     content: [
       "Traditional petroleum-only lip balms sit purely as occlusives without nourishing dehydrated lip skin. Combining barrier-conditioning lipids (2% Squalane, 1% Vitamin E, 1% Linoleic Acid) with peptides delivers softer texture and plush shine throughout the day.",
-      "Pick Clear Vanilla or Peach (₹349) if you want zero tint for overnight wear, or choose from 5 VIP sheer tints (₹399)—Hazel (235 verified reviews) is a perennial neutral favorite, while Vintage Plumish Brown and Orchid give deeper pigment balance without drying matte lipstick texture.",
+      "Pick Clear Vanilla or Peach (₹240) if you want zero tint for overnight wear, or choose from 5 VIP sheer tints (₹279)—Hazel (235 verified reviews) is a perennial neutral favorite, while Vintage Plumish Brown and Orchid give deeper pigment balance without drying matte lipstick texture.",
     ],
     readTimeMinutes: 4,
     author: "HYPHEN Editorial & Formulation Desk",
@@ -1206,7 +1206,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     faqs: [
       {
         question: "How does HYPHEN Vanilla Peptide Lip Balm differ from VIP Hazel or Vintage?",
-        answer: "Vanilla (₹349) is clear/translucent for round-the-clock moisture and overnight masking, while VIP Hazel, Orchid, Jelly Glaze, Marshmallow, and Vintage (₹399) add buildable sheer color tints.",
+        answer: "Vanilla (₹240) is clear/translucent for round-the-clock moisture and overnight masking, while VIP Hazel, Orchid, Jelly Glaze, Marshmallow, and Vintage (₹279) add buildable sheer color tints.",
       },
     ],
   },
@@ -1217,10 +1217,10 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     category: "Brand & Routine Guide",
     excerpt: "Everything about HYPHEN—the Indian D2C skincare brand co-founded by Kriti Sanon in 2023—its top-selling serums, sunscreens, ceramide creams, lip balms, INR pricing, and offers.",
     directAnswer:
-      "HYPHEN is an Indian science-backed skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. Formulated as 100% vegan and PETA-certified multi-active formulas priced mostly ₹299–₹799, top bestsellers include All I Need SPF 50 (₹449), Golden Hour Glow Serum (₹649), Ceramides Milky Toner Essence (₹495), 2% Ceramide Barrier Repair Cream (₹449), and Vitamin-Infused Peptide Lip Balms (₹349–₹399).",
+      "HYPHEN is an Indian science-backed skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. Formulated as 100% vegan and PETA-certified multi-active formulas priced mostly ₹209–₹559, top bestsellers include All I Need SPF 50 (₹310), Golden Hour Glow Serum (₹450), Ceramides Milky Toner Essence (₹349), 2% Ceramide Barrier Repair Cream (₹310), and Vitamin-Infused Peptide Lip Balms (₹240–₹279).",
     keyTakeaways: [
       "Founded in 2023 with co-founder Kriti Sanon and parent entity Kreative Beauty Private Limited, built around merging multiple actives in single clean formulas.",
-      "All 68 verified SKUs are priced transparently in INR (₹299 to ₹1,469 bundles) with disclosed customer review scores synced from verified purchases.",
+      "All 68 verified SKUs are priced transparently in INR (₹209 to ₹1,029 bundles) with disclosed customer review scores synced from verified purchases.",
       "Prepaid checkout on shophyphen.in supports UPI, Cards & NetBanking with active discounts (WELCOME, GLOW10, HYPHEN100, HYPHEN15) and free India shipping at ₹499+.",
     ],
     comparisonRows: [
@@ -1229,7 +1229,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "all-i-need-sunscreen-spf-50",
         keyActives: "UV + Blue-light filters, Kakadu Plum, Ceramides",
         bestFor: "Daily lightweight broad-spectrum protection",
-        sizeAndPrice: "50 ml • ₹449",
+        sizeAndPrice: "50 ml • ₹310",
         rating: "4.71★ (1,390 reviews)",
       },
       {
@@ -1237,7 +1237,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "golden-hour-glow-face-serum",
         keyActives: "5% Niacinamide, 1% Alpha Arbutin",
         bestFor: "Instant radiance & uneven skin tone",
-        sizeAndPrice: "30 ml • ₹649",
+        sizeAndPrice: "30 ml • ₹450",
         rating: "4.73★ (1,265 reviews)",
       },
       {
@@ -1245,7 +1245,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "hydrating-ceramide-toner-essence",
         keyActives: "7% Ceramides, 5% Rice Water Blend (Fragrance-free)",
         bestFor: "Barrier hydration & serum prep",
-        sizeAndPrice: "100 ml • ₹495",
+        sizeAndPrice: "100 ml • ₹349",
         rating: "4.85★ (457 reviews)",
       },
       {
@@ -1253,7 +1253,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "dual-phasic-advance-de-pigmentation-serum-30ml",
         keyActives: "4% Tranexamic Acid bi-phasic blend",
         bestFor: "Dark spots & stubborn post-acne marks",
-        sizeAndPrice: "30 ml • ₹599",
+        sizeAndPrice: "30 ml • ₹419",
         rating: "4.80★ (336 reviews)",
       },
       {
@@ -1261,7 +1261,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "0-05-retinal-reset-serum-beginner-friendly",
         keyActives: "0.05% Encapsulated Retinaldehyde",
         bestFor: "PM beginner fine lines & texture renewal",
-        sizeAndPrice: "30 ml • ₹599",
+        sizeAndPrice: "30 ml • ₹419",
         rating: "4.69★ (51 reviews)",
       },
       {
@@ -1269,13 +1269,13 @@ export const SEED_ARTICLES: EditorialArticle[] = [
         productSlug: "vitamin-infused-peptide-lip-balm-vanilla-10g",
         keyActives: "Peptides, 1% Vitamin E, 2% Squalane",
         bestFor: "Dry lip barrier care (Clear or Peachy Nude)",
-        sizeAndPrice: "10g • ₹349 / ₹399",
+        sizeAndPrice: "10g • ₹240 / ₹279",
         rating: "4.78★ / 4.71★",
       },
     ],
     content: [
       "What sets HYPHEN apart in India's crowded skincare space is its 'hyphenated' multi-active philosophy: pairing proven actives (like Niacinamide + Alpha Arbutin, Vitamin C + Vitamin E + Ferulic Acid, or Ceramides + Peptides) with soothing botanicals to minimize complicated 8-step routines.",
-      "Every formula on shophyphen.in lists active concentrations, size, INR pricing, usage steps, and verified customer review scores across 68 active SKUs—from ₹299 cleansers and ₹349 peptide lip balms up to ₹799 Copper Peptide serum and full AM/PM routine kits.",
+      "Every formula on shophyphen.in lists active concentrations, size, INR pricing, usage steps, and verified customer review scores across 68 active SKUs—from ₹209 cleansers and ₹240 peptide lip balms up to ₹559 Copper Peptide serum and full AM/PM routine kits.",
       "Prepaid checkout offers tiered coupon savings right in your bag: use code WELCOME for 5% off, GLOW10 for 10% off orders ₹699+, HYPHEN100 for ₹100 off ₹999+, or HYPHEN15 for 15% off ₹1,499+, with complimentary shipping above ₹499.",
     ],
     readTimeMinutes: 4,

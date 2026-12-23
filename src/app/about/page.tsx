@@ -33,7 +33,7 @@ const ABOUT_FAQS = [
   {
     question: "What are the bestselling Kriti Sanon HYPHEN skincare products and prices?",
     answer:
-      "Top customer-rated products include All I Need Sunscreen SPF 50 PA++++ (₹449, 1,390 reviews), Golden Hour Glow Serum (₹649, 1,265 reviews), Ceramides Milky Toner Essence (₹495, 457 reviews), 2% Ceramide-Peptide Barrier Repair Moisturizer (₹449–₹575), and Vitamin-Infused Peptide Lip Balms (₹349–₹399).",
+      "Top customer-rated products include All I Need Sunscreen SPF 50 PA++++ (₹310, 1,390 reviews), Golden Hour Glow Serum (₹450, 1,265 reviews), Ceramides Milky Toner Essence (₹349, 457 reviews), 2% Ceramide-Peptide Barrier Repair Moisturizer (₹310–₹400), and Vitamin-Infused Peptide Lip Balms (₹240–₹279).",
   },
   {
     question: "Are HYPHEN skincare products 100% vegan and cruelty-free?",
@@ -587,7 +587,7 @@ export default async function AboutPage() {
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-semibold text-[var(--color-ink-muted)]">Catalogue &amp; Price Range</dt>
-                  <dd className="text-right font-medium text-[#121212]">68 SKUs • ₹299 – ₹1,469</dd>
+                  <dd className="text-right font-medium text-[#121212]">68 SKUs • ₹209 – ₹1,029</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-semibold text-[var(--color-ink-muted)]">Checkout &amp; Shipping</dt>

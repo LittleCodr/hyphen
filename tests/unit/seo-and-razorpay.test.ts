@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEED_ARTICLES, SEED_COLLECTIONS, SEED_PRODUCTS } from "@/data/seed-catalogue";
+import { formatINR } from "@/lib/pricing/calculator";
 import { verifyRazorpaySignature } from "@/lib/payments/razorpay";
 import {
   buildAboutPageSchema,
@@ -115,5 +116,38 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
     expect(articleSlugs.has("best-ceramide-barrier-repair-moisturizers-india")).toBe(true);
     expect(articleSlugs.has("best-peptide-lip-balms-india-under-400")).toBe(true);
     expect(articleSlugs.has("kriti-sanon-hyphen-skincare-guide-products-prices")).toBe(true);
+  });
+
+  it("enforces 30%-discounted SKU pricing ending in 9 or 0 across catalogue, Offer schema & Merchant feed", () => {
+    expect(SEED_PRODUCTS.length).toBeGreaterThanOrEqual(68);
+    for (const product of SEED_PRODUCTS) {
+      for (const variant of product.variants) {
+        expect(variant.pricePaise % 100).toBe(0);
+        const rupees = variant.pricePaise / 100;
+        const lastDigit = rupees % 10;
+        expect([0, 9]).toContain(lastDigit);
+        expect(variant.compareAtPricePaise).toBeDefined();
+        expect(variant.compareAtPricePaise!).toBeGreaterThan(variant.pricePaise);
+      }
+
+      const first = product.variants[0]!;
+      const ld = buildProductJsonLd(product);
+      const offer = ld.offers as Record<string, unknown>;
+      expect(offer.price).toBe((first.pricePaise / 100).toFixed(2));
+      const spec = offer.priceSpecification as Record<string, unknown>;
+      expect(spec["@type"]).toBe("UnitPriceSpecification");
+      expect(spec.priceType).toBe("https://schema.org/StrikethroughPrice");
+      expect(spec.price).toBe((first.compareAtPricePaise! / 100).toFixed(2));
+
+      const meta = buildProductMetadata(product);
+      expect(String(meta.description)).toContain(formatINR(first.pricePaise));
+    }
+
+    const xml = buildGoogleMerchantFeedXml(SEED_PRODUCTS);
+    for (const product of SEED_PRODUCTS) {
+      const first = product.variants[0]!;
+      expect(xml).toContain(`<g:price>${(first.compareAtPricePaise! / 100).toFixed(2)} INR</g:price>`);
+      expect(xml).toContain(`<g:sale_price>${(first.pricePaise / 100).toFixed(2)} INR</g:sale_price>`);
+    }
   });
 });

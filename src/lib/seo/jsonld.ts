@@ -168,6 +168,17 @@ function buildProductVariantOffersAndReviews(
       url: canonicalUrl,
       priceCurrency: "INR",
       price: ((variant?.pricePaise ?? 0) / 100).toFixed(2),
+      ...(variant?.compareAtPricePaise &&
+      variant.compareAtPricePaise > variant.pricePaise
+        ? {
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              priceType: "https://schema.org/StrikethroughPrice",
+              price: (variant.compareAtPricePaise / 100).toFixed(2),
+              priceCurrency: "INR",
+            },
+          }
+        : {}),
       availability: available
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",

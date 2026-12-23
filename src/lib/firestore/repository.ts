@@ -47,7 +47,7 @@ const globalForStore = globalThis as unknown as {
   __hyphenStoreVersion?: string;
 };
 
-const STORE_VERSION = "verified-v5-aeo-chatgpt";
+const STORE_VERSION = "verified-v6-30off";
 
 function getLocalStore(): LocalStore {
   if (!globalForStore.__hyphenStore || globalForStore.__hyphenStoreVersion !== STORE_VERSION) {

@@ -477,7 +477,7 @@ export default async function HomePage() {
                 </Link>
                 ,{" "}
                 <Link href="/collections/lip-balms" className="underline">
-                  Peptide Lip Balms (₹349+)
+                  Peptide Lip Balms (₹240+)
                 </Link>
                 , and{" "}
                 <Link href="/products/dual-phasic-advance-de-pigmentation-serum-30ml" className="underline">

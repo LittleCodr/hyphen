@@ -148,10 +148,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0064F0060",
         "name": "60ml",
         "size": "60ml",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -310,10 +311,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0067F0030",
         "name": "30g",
         "size": "30g",
-        "pricePaise": 59900,
+        "pricePaise": 41900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 59900
       }
     ],
     "ratingAverage": 0,
@@ -379,10 +381,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX041F010_U",
         "name": "10g",
         "size": "10g",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -448,10 +451,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX042F010_U",
         "name": "10g",
         "size": "10g",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -517,10 +521,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX022F010_U",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -588,10 +593,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX017F100_U",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -657,10 +663,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMERCH001",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 53900,
+        "pricePaise": 37900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 53900
       }
     ],
     "ratingAverage": 0,
@@ -726,10 +733,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPPOUCH002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 41900,
+        "pricePaise": 29000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 41900
       }
     ],
     "ratingAverage": 0,
@@ -881,10 +889,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0054F0040",
         "name": "40ml",
         "size": "40ml",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -1049,10 +1058,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0066F0050",
         "name": "50g",
         "size": "50g",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -1200,10 +1210,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0058F0100",
         "name": "100ml",
         "size": "100ml",
-        "pricePaise": 57500,
+        "pricePaise": 40000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 57500
       }
     ],
     "ratingAverage": 0,
@@ -1375,10 +1386,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0065F0050",
         "name": "50g",
         "size": "50g",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -1560,10 +1572,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX044F100",
         "name": "100ml",
         "size": "100ml",
-        "pricePaise": 54900,
+        "pricePaise": 38000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 54900
       }
     ],
     "ratingAverage": 0,
@@ -1713,10 +1726,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0055F0200",
         "name": "200ml",
         "size": "200ml",
-        "pricePaise": 54900,
+        "pricePaise": 38000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 54900
       }
     ],
     "ratingAverage": 0,
@@ -1870,10 +1884,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0056F0250",
         "name": "250ml",
         "size": "250ml",
-        "pricePaise": 54900,
+        "pricePaise": 38000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 54900
       }
     ],
     "ratingAverage": 0,
@@ -2031,10 +2046,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX005F010",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 34900,
+        "pricePaise": 24000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 34900
       }
     ],
     "ratingAverage": 0,
@@ -2100,10 +2116,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX010F100_U",
         "name": "100 ml",
         "size": "100 ml",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -2169,10 +2186,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX024F010_U",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -2331,10 +2349,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX0046F0030",
         "name": "30ml",
         "size": "30ml",
-        "pricePaise": 59900,
+        "pricePaise": 41900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 59900
       }
     ],
     "ratingAverage": 0,
@@ -2496,10 +2515,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX016F030",
         "name": "30ML",
         "size": "30ML",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -2669,10 +2689,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX045F020",
         "name": "20ml",
         "size": "20ml",
-        "pricePaise": 57500,
+        "pricePaise": 40000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 57500
       }
     ],
     "ratingAverage": 0,
@@ -2842,10 +2863,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX031F018",
         "name": "18ml",
         "size": "18ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -2999,10 +3021,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX043F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -3200,7 +3223,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB029002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 68700,
+        "pricePaise": 48000,
         "compareAtPricePaise": 72400,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -3377,10 +3400,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX044F050",
         "name": "50ml",
         "size": "50ml",
-        "pricePaise": 42500,
+        "pricePaise": 29900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 42500
       }
     ],
     "ratingAverage": 0,
@@ -3534,10 +3558,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX042F010",
         "name": "10g",
         "size": "10g",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -3687,10 +3712,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX041F010",
         "name": "10g",
         "size": "10g",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -3853,10 +3879,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX017F200",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
@@ -4029,10 +4056,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX038F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -4159,7 +4187,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB003B002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104300,
+        "pricePaise": 73000,
         "compareAtPricePaise": 109800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -4314,10 +4342,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX035F050",
         "name": "50G",
         "size": "50G",
-        "pricePaise": 59900,
+        "pricePaise": 41900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 59900
       }
     ],
     "ratingAverage": 0,
@@ -4486,10 +4515,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX036F050",
         "name": "50 pads",
         "size": "50 pads",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -4658,10 +4688,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX028F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
@@ -4831,10 +4862,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX027F100",
         "name": "100 ml",
         "size": "100 ml",
-        "pricePaise": 49500,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49500
       }
     ],
     "ratingAverage": 0,
@@ -4991,10 +5023,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX032F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
@@ -5171,10 +5204,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX031F030",
         "name": "30ml",
         "size": "30ml",
-        "pricePaise": 79900,
+        "pricePaise": 55900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 79900
       }
     ],
     "ratingAverage": 0,
@@ -5337,10 +5371,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX030F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -5494,10 +5529,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX026F030",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 49900,
+        "pricePaise": 34900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 49900
       }
     ],
     "ratingAverage": 0,
@@ -5610,7 +5646,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB020002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104300,
+        "pricePaise": 73000,
         "compareAtPricePaise": 109800,
         "stockOnHand": 0,
         "stockReserved": 0,
@@ -5741,7 +5777,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB019002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 90000,
+        "pricePaise": 63000,
         "compareAtPricePaise": 94800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -5888,7 +5924,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB018003",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 132700,
+        "pricePaise": 92900,
         "compareAtPricePaise": 139700,
         "stockOnHand": 0,
         "stockReserved": 0,
@@ -6027,7 +6063,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB017003",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 113700,
+        "pricePaise": 79900,
         "compareAtPricePaise": 119700,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -6182,10 +6218,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX024F010",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -6336,10 +6373,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX022F010",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -6482,10 +6520,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX023F010",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 39900,
+        "pricePaise": 27900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 39900
       }
     ],
     "ratingAverage": 0,
@@ -6647,10 +6686,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX017F100",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -6816,10 +6856,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX020F030",
         "name": "30 ml",
         "size": "30 ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -6949,7 +6990,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPGKIT005B004",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 142200,
+        "pricePaise": 99900,
         "compareAtPricePaise": 149700,
         "stockOnHand": 0,
         "stockReserved": 0,
@@ -7104,10 +7145,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX025F010",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 59900,
+        "pricePaise": 41900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 59900
       }
     ],
     "ratingAverage": 0,
@@ -7260,10 +7302,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX012F100",
         "name": "100 ml",
         "size": "100 ml",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -7420,10 +7463,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX013F030",
         "name": "30 ml",
         "size": "30 ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -7534,7 +7578,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB010002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 71000,
+        "pricePaise": 49900,
         "compareAtPricePaise": 74800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -7657,7 +7701,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB011002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 71000,
+        "pricePaise": 49900,
         "compareAtPricePaise": 74800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -7830,10 +7874,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX008F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 54900,
+        "pricePaise": 38000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 54900
       }
     ],
     "ratingAverage": 0,
@@ -7968,10 +8013,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX011F100",
         "name": "100 ml",
         "size": "100 ml",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -8101,10 +8147,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX010F100",
         "name": "100 ml",
         "size": "100 ml",
-        "pricePaise": 29900,
+        "pricePaise": 20900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 29900
       }
     ],
     "ratingAverage": 0,
@@ -8254,10 +8301,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX015F030",
         "name": "30ML",
         "size": "30ML",
-        "pricePaise": 59900,
+        "pricePaise": 41900,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 59900
       }
     ],
     "ratingAverage": 0,
@@ -8404,7 +8452,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB006B003",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104200,
+        "pricePaise": 72900,
         "compareAtPricePaise": 109700,
         "stockOnHand": 0,
         "stockReserved": 0,
@@ -8557,10 +8605,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX006F010",
         "name": "10G",
         "size": "10G",
-        "pricePaise": 34900,
+        "pricePaise": 24000,
         "stockOnHand": 0,
         "stockReserved": 0,
-        "isAvailable": false
+        "isAvailable": false,
+        "compareAtPricePaise": 34900
       }
     ],
     "ratingAverage": 0,
@@ -8679,7 +8728,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB004B002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104300,
+        "pricePaise": 73000,
         "compareAtPricePaise": 109800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -8794,7 +8843,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB005B002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104300,
+        "pricePaise": 73000,
         "compareAtPricePaise": 109800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -8925,7 +8974,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB003B002",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 104300,
+        "pricePaise": 73000,
         "compareAtPricePaise": 109800,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -9040,7 +9089,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB001B003",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 146900,
+        "pricePaise": 102900,
         "compareAtPricePaise": 154700,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -9155,7 +9204,7 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPCOMB002B003",
         "name": "Standard Pack",
         "size": "Standard Pack",
-        "pricePaise": 146900,
+        "pricePaise": 102900,
         "compareAtPricePaise": 154700,
         "stockOnHand": 50,
         "stockReserved": 0,
@@ -9297,10 +9346,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX004F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
@@ -9462,10 +9512,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX003F030",
         "name": "30 ml",
         "size": "30 ml",
-        "pricePaise": 64900,
+        "pricePaise": 45000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 64900
       }
     ],
     "ratingAverage": 0,
@@ -9627,10 +9678,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX002F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
@@ -9777,10 +9829,11 @@ export const VERIFIED_PRODUCTS: Product[] = [
         "sku": "HYPMUBX001F050",
         "name": "50 ml",
         "size": "50 ml",
-        "pricePaise": 44900,
+        "pricePaise": 31000,
         "stockOnHand": 50,
         "stockReserved": 0,
-        "isAvailable": true
+        "isAvailable": true,
+        "compareAtPricePaise": 44900
       }
     ],
     "ratingAverage": 0,
