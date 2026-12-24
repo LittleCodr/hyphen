@@ -6,7 +6,7 @@ import {
   saveOrder,
 } from "@/lib/firestore/repository";
 import { createOrderStatusEvent } from "@/lib/commerce/order-state-machine";
-import { CASHFREE_DIRECT_HOST } from "@/lib/payments/cashfree-server";
+import { CASHFREE_PROXY_HOST } from "@/lib/payments/cashfree-proxy";
 import { calculateCartTotals } from "@/lib/pricing/calculator";
 import { checkoutRequestSchema } from "@/lib/validation/schemas";
 import type { Order, OrderItemSnapshot } from "@/types/commerce";
@@ -97,8 +97,8 @@ export async function POST(req: Request) {
       },
       shippingAddressSnapshot: shippingAddress,
       payment: {
-        provider: "cashfree",
-        proxyDomain: CASHFREE_DIRECT_HOST,
+        provider: "cashfree_proxy",
+        proxyDomain: CASHFREE_PROXY_HOST,
         providerOrderId: gatewayOrderId,
         status: "pending",
       },
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
           toStatus: "pending_payment",
           actor: shippingAddress.email,
           source: "checkout",
-          reason: `Order created; inventory reserved for ${CASHFREE_DIRECT_HOST} Cashfree checkout.`,
+          reason: `Order created; inventory reserved for ${CASHFREE_PROXY_HOST} Cashfree proxy checkout.`,
         }),
       ],
       createdAt: now,
@@ -122,8 +122,8 @@ export async function POST(req: Request) {
       orderNumber: order.orderNumber,
       totals: order.totals,
       payment: {
-        provider: "cashfree",
-        proxyDomain: CASHFREE_DIRECT_HOST,
+        provider: "cashfree_proxy",
+        proxyDomain: CASHFREE_PROXY_HOST,
         providerOrderId: gatewayOrderId,
         amountPaise: totals.totalPaise,
         currency: "INR",

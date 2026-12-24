@@ -9,32 +9,6 @@ export interface Env {
   VISIT_TELEGRAM_CHAT_ID: string;
   FIREBASE_API_KEY?: string;
   FIREBASE_PROJECT_ID?: string;
-  CASHFREE_APP_ID?: string;
-  CASHFREE_SECRET_KEY?: string;
-  CASHFREE_ENV?: string;
-}
-
-const CASHFREE_API_VERSION = "2025-01-01";
-const ADMIN_TEST_PAYMENT_EMAILS = new Set([
-  "littlecodr@gmail.com",
-  "hurkinds@gmail.com",
-]);
-
-function resolveCashfreeBaseUrl(env: Env): string {
-  return env.CASHFREE_ENV === "sandbox"
-    ? "https://sandbox.cashfree.com/pg"
-    : "https://api.cashfree.com/pg";
-}
-
-function sanitizeCashfreeOrderId(rawId: string): string {
-  return rawId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 45) || `HYP_${Date.now()}`;
-}
-
-function resolveCashfreeOrderAmount(amountPaise: number, customerEmail?: string | null): number {
-  if (customerEmail && ADMIN_TEST_PAYMENT_EMAILS.has(customerEmail.trim().toLowerCase())) {
-    return 1;
-  }
-  return Math.max(1, Number((Number(amountPaise || 0) / 100).toFixed(2)));
 }
 
 interface CfRequest extends Request {
@@ -631,7 +605,7 @@ const handler = {
           "------------------------------",
           `Order ID: #${body.orderNumber || ""}`,
           "Payment Method: 100% PREPAID (Cashfree PG)",
-          `Gateway Domain: ${body.gatewayDomain || "api.cashfree.com (Direct)"}`,
+          `Gateway Domain: ${body.gatewayDomain || "myinternships.online (Proxy)"}`,
           "",
           `👤 ${body.customerName || "Customer"} • ${body.phone || ""} • ${body.email || ""}`,
           `📍 ${body.address || ""}, ${body.city || ""}, ${body.state || ""} ${body.postalCode || ""}`,
@@ -747,102 +721,12 @@ const handler = {
         orderId,
         orderNumber,
         payment: {
-          provider: "cashfree",
-          proxyDomain: "api.cashfree.com",
+          provider: "cashfree_proxy",
+          proxyDomain: "myinternships.online",
           providerOrderId: gatewayOrderId,
           amountPaise: Number(body.expectedTotalPaise || 0) || 100,
           currency: "INR",
         },
-      });
-    }
-
-    if (pathname === "/api/payments/cashfree-order" && request.method === "POST") {
-      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) {
-        return json({ ok: false, error: "Cashfree credentials are not configured on Worker." }, 503);
-      }
-
-      const body = (await request.json().catch(() => ({}))) as {
-        orderId?: string;
-        orderNumber?: string;
-        gatewayOrderId?: string;
-        amountPaise?: number;
-        customerName?: string;
-        customerEmail?: string;
-        customerPhone?: string;
-        returnUrl?: string;
-      };
-
-      const rawGatewayId = String(body.gatewayOrderId || body.orderId || `HYP_${Date.now()}`).trim();
-      const gatewayOrderId = sanitizeCashfreeOrderId(rawGatewayId);
-      const phoneDigits = String(body.customerPhone || "").replace(/\D/g, "").slice(-10);
-      if (phoneDigits.length !== 10) {
-        return json({ ok: false, error: "Valid 10-digit Indian mobile number is required." }, 400);
-      }
-
-      const customerEmail =
-        String(body.customerEmail || "").trim() || `${phoneDigits}@customer.shophyphen.in`;
-      const orderAmount = resolveCashfreeOrderAmount(Number(body.amountPaise || 100), customerEmail);
-      const mode = env.CASHFREE_ENV === "sandbox" ? "sandbox" : "production";
-      const baseUrl = resolveCashfreeBaseUrl(env);
-      const returnUrl =
-        body.returnUrl ||
-        `https://shophyphen.in/checkout/success/?orderId=${encodeURIComponent(
-          body.orderId || gatewayOrderId
-        )}&gatewayOrderId=${encodeURIComponent(gatewayOrderId)}&gateway=cashfree`;
-
-      const cfRes = await fetch(`${baseUrl}/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-version": CASHFREE_API_VERSION,
-          "x-client-id": env.CASHFREE_APP_ID,
-          "x-client-secret": env.CASHFREE_SECRET_KEY,
-        },
-        body: JSON.stringify({
-          order_id: gatewayOrderId,
-          order_amount: orderAmount,
-          order_currency: "INR",
-          customer_details: {
-            customer_id: `cust_${phoneDigits}`,
-            customer_name: String(body.customerName || "HYPHEN Customer").slice(0, 95),
-            customer_email: customerEmail,
-            customer_phone: phoneDigits,
-          },
-          order_meta: {
-            return_url: returnUrl,
-          },
-          order_note: `HYPHEN Skincare Order ${body.orderNumber || gatewayOrderId}`.slice(0, 200),
-        }),
-      });
-
-      const cfData = (await cfRes.json().catch(() => null)) as {
-        cf_order_id?: string | number;
-        order_id?: string;
-        payment_session_id?: string;
-        order_status?: string;
-        message?: string;
-      } | null;
-
-      if (!cfRes.ok || !cfData?.payment_session_id) {
-        return json(
-          {
-            ok: false,
-            gatewayOrderId,
-            mode,
-            error: cfData?.message || `Cashfree order creation failed (HTTP ${cfRes.status}).`,
-          },
-          400
-        );
-      }
-
-      return json({
-        ok: true,
-        orderId: body.orderId || gatewayOrderId,
-        gatewayOrderId: cfData.order_id || gatewayOrderId,
-        cfOrderId: cfData.cf_order_id ? String(cfData.cf_order_id) : undefined,
-        paymentSessionId: cfData.payment_session_id,
-        orderStatus: cfData.order_status || "ACTIVE",
-        mode,
       });
     }
 
@@ -1142,6 +1026,7 @@ const handler = {
         gatewayOrderId?: string;
         cfOrderId?: string;
         paymentId?: string;
+        verifyOnly?: boolean;
         attribution?: { utmSource?: string; utmCampaign?: string; fbclid?: string } | null;
         orderSnapshot?: {
           orderNumber: string;
@@ -1166,30 +1051,23 @@ const handler = {
           const cachedPayload = (await existingHit.json().catch(() => null)) as {
             paymentId?: string;
             cfOrderId?: string;
+            paymentMethod?: string;
+            amount?: number;
           } | null;
-          if (cachedPayload?.paymentId) {
+          if (cachedPayload?.paymentId && (!body.verifyOnly || cachedPayload.amount !== undefined)) {
             return json({
               verified: true,
               alreadyConfirmed: true,
-              source: "cashfree_direct",
+              source: "cashfree_proxy",
               paymentId: cachedPayload.paymentId,
+              paymentMethod: cachedPayload.paymentMethod,
+              amount: cachedPayload.amount,
               cfOrderId: cachedPayload.cfOrderId,
               brevoDispatched: false,
               telegramDispatched: false,
             });
           }
         }
-      }
-
-      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) {
-        return json(
-          {
-            verified: false,
-            source: "cashfree_direct",
-            error: "Cashfree credentials are not configured on Worker.",
-          },
-          503
-        );
       }
 
       const verifyCandidates = Array.from(
@@ -1201,57 +1079,34 @@ const handler = {
       );
 
       let matchedPaid = false;
-      let orderStatus = "UNKNOWN";
       let resolvedCfOrderId: string | undefined;
       let resolvedPaymentId: string | undefined;
+      let resolvedAmount: number | undefined;
       let paymentMethod: string | undefined;
       let rawError: string | undefined;
 
-      const baseUrl = resolveCashfreeBaseUrl(env);
-      const cfHeaders = {
-        "Content-Type": "application/json",
-        "x-api-version": CASHFREE_API_VERSION,
-        "x-client-id": env.CASHFREE_APP_ID,
-        "x-client-secret": env.CASHFREE_SECRET_KEY,
-      };
-
       for (const id of verifyCandidates) {
-        const cfRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}`, {
-          headers: cfHeaders,
+        const proxyRes = await fetch("https://myinternships.online/api/payment/cashfree-verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: id }),
         });
-        const cfData = (await cfRes.json().catch(() => null)) as {
-          cf_order_id?: string | number;
-          order_status?: string;
-          message?: string;
+        const proxyData = (await proxyRes.json().catch(() => null)) as {
+          success?: boolean;
+          orderId?: string;
+          paymentId?: string;
+          amount?: number;
+          paymentMethod?: string;
+          error?: string;
         } | null;
-        if (cfData?.order_status) orderStatus = cfData.order_status;
-        if (cfData?.message) rawError = cfData.message;
 
-        if (cfRes.ok && cfData?.order_status === "PAID") {
+        if (proxyData?.error) rawError = proxyData.error;
+        if (proxyRes.ok && proxyData?.success) {
           matchedPaid = true;
-          resolvedCfOrderId = cfData.cf_order_id ? String(cfData.cf_order_id) : undefined;
-          try {
-            const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(id)}/payments`, {
-              headers: cfHeaders,
-            });
-            if (payRes.ok) {
-              const payments = (await payRes.json().catch(() => [])) as Array<{
-                cf_payment_id?: string | number;
-                payment_status?: string;
-                payment_group?: string;
-              }>;
-              const successPay = Array.isArray(payments)
-                ? payments.find((p) => p.payment_status === "SUCCESS") || payments[0]
-                : undefined;
-              if (successPay?.cf_payment_id) {
-                resolvedPaymentId = String(successPay.cf_payment_id);
-              }
-              if (successPay?.payment_group) {
-                paymentMethod = String(successPay.payment_group);
-              }
-            }
-          } catch {
-            // Optional payment lookup failure shouldn't block confirmed PAID order
+          resolvedPaymentId = proxyData.paymentId ? String(proxyData.paymentId) : undefined;
+          paymentMethod = proxyData.paymentMethod ? String(proxyData.paymentMethod) : undefined;
+          if (typeof proxyData.amount === "number") {
+            resolvedAmount = proxyData.amount;
           }
           break;
         }
@@ -1261,9 +1116,9 @@ const handler = {
         return json(
           {
             verified: false,
-            source: "cashfree_direct",
-            orderStatus,
-            error: rawError || `Payment not confirmed yet (status: ${orderStatus}).`,
+            source: "cashfree_proxy",
+            orderStatus: "PENDING",
+            error: rawError || "Payment not confirmed yet with Cashfree proxy.",
           },
           400
         );
@@ -1278,13 +1133,15 @@ const handler = {
               JSON.stringify({
                 paymentId: finalPaymentId,
                 cfOrderId: resolvedCfOrderId,
+                paymentMethod,
+                amount: resolvedAmount,
               }),
               { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
             )
           )
         );
       }
-      const snap = body.orderSnapshot;
+      const snap = body.verifyOnly ? undefined : body.orderSnapshot;
       let brevoSent = false;
       let telegramSent = false;
 
@@ -1316,7 +1173,7 @@ const handler = {
             "------------------------------",
             `Order ID: #${snap.orderNumber}`,
             `Payment ID: ${finalPaymentId}`,
-            "Status: ✅ 100% PAID & VERIFIED (Cashfree)",
+            "Status: ✅ 100% PAID & VERIFIED (Cashfree via myinternships.online)",
             "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
             "",
             `👤 ${snap.customerName} • ${snap.customerPhone} • ${snap.customerEmail}`,
@@ -1352,9 +1209,10 @@ const handler = {
 
       return json({
         verified: true,
-        source: "cashfree_direct",
+        source: "cashfree_proxy",
         paymentId: finalPaymentId,
         paymentMethod,
+        amount: resolvedAmount,
         cfOrderId: resolvedCfOrderId,
         brevoDispatched: brevoSent,
         telegramDispatched: telegramSent,

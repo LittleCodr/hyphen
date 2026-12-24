@@ -9,9 +9,9 @@ import {
   createOrderStatusEvent,
 } from "@/lib/commerce/order-state-machine";
 import {
-  CASHFREE_DIRECT_HOST,
-  verifyCashfreeOrderDirect,
-} from "@/lib/payments/cashfree-server";
+  CASHFREE_PROXY_HOST,
+  verifyCashfreeWithHub,
+} from "@/lib/payments/cashfree-proxy";
 import {
   dispatchBrevoEmail,
   dispatchTelegram,
@@ -52,25 +52,10 @@ export async function POST(req: Request) {
       });
     }
 
-    const appId = process.env.CASHFREE_APP_ID;
-    const secretKey = process.env.CASHFREE_SECRET_KEY;
-    if (!appId || !secretKey) {
-      return NextResponse.json(
-        { verified: false, error: "Cashfree credentials not configured." },
-        { status: 503 }
-      );
-    }
-
-    const hubResult = await verifyCashfreeOrderDirect({
-      appId,
-      secretKey,
-      envMode: process.env.CASHFREE_ENV,
-      candidates: [
-        gatewayOrderId || order.payment.providerOrderId || "",
-        order.orderNumber,
-        order.id,
-      ],
-    });
+    const hubResult = await verifyCashfreeWithHub(
+      gatewayOrderId || order.payment.providerOrderId || order.orderNumber,
+      order.id
+    );
 
     if (!hubResult.paid) {
       if (
@@ -116,8 +101,8 @@ export async function POST(req: Request) {
       hubResult.paymentId || paymentId || `CF_${order.orderNumber}`;
     const prevStatus = order.status;
     order.status = "confirmed";
-    order.payment.provider = "cashfree";
-    order.payment.proxyDomain = CASHFREE_DIRECT_HOST;
+    order.payment.provider = "cashfree_proxy";
+    order.payment.proxyDomain = CASHFREE_PROXY_HOST;
     order.payment.providerPaymentId = resolvedPaymentId;
     order.payment.status = "captured";
     order.statusHistory.push(
@@ -126,7 +111,7 @@ export async function POST(req: Request) {
         toStatus: "confirmed",
         actor: "payment_gateway",
         source: "payment_verify",
-        reason: `Verified via Cashfree PG (${CASHFREE_DIRECT_HOST}) payment ${resolvedPaymentId}.`,
+        reason: `Verified via Cashfree proxy (${CASHFREE_PROXY_HOST}) payment ${resolvedPaymentId}.`,
       })
     );
     order.updatedAt = new Date().toISOString();

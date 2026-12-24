@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
+  X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -20,15 +21,13 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
+  CASHFREE_PROXY_HOST,
+  CASHFREE_PROXY_ORIGIN,
+  buildCashfreeProxyUrl,
   getLocalOrder,
   isAdminTestEmail,
   saveLocalOrder,
 } from "@/lib/payments/cashfree-proxy";
-import {
-  openCashfreeCheckoutModal,
-  preloadCashfreeSdk,
-  type CashfreeMode,
-} from "@/lib/payments/cashfree-sdk";
 import {
   createFirestoreOrder,
   initializeAnonymousAuth,
@@ -45,7 +44,6 @@ import {
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
 import { formatINR, getFreeGiftsForCart } from "@/lib/pricing/calculator";
-import { assetPath } from "@/lib/utils/paths";
 import {
   INDIAN_STATES,
   cleanIndianPhone,
@@ -142,6 +140,9 @@ export default function CheckoutPage() {
 
   const [processing, setProcessing] = useState(false);
   const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [iframeUrl, setIframeUrl] = useState<string | null>(null);
+  const [isIframeOpen, setIsIframeOpen] = useState(false);
+  const [iframeOpened, setIframeOpened] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const activeSessionRef = useRef<ActiveOrderSession | null>(null);
 
@@ -149,11 +150,10 @@ export default function CheckoutPage() {
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
   const payablePreviewPaise = adminTestActive ? 100 : totals.totalPaise;
 
-  // 1. Mount & Pre-Warm: Anonymous auth, Cashfree JS SDK v3, draft hydration, ?coupon= auto-apply
+  // 1. Mount & Pre-Warm: Anonymous auth, draft hydration, ?coupon= auto-apply
   useEffect(() => {
     void initializeAnonymousAuth();
     void import("@/lib/firebase/firestore-sync");
-    void preloadCashfreeSdk().catch(() => {});
 
     try {
       const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -548,7 +548,8 @@ export default function CheckoutPage() {
         const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
         if (localOrd) {
           localOrd.status = "confirmed";
-          localOrd.payment.provider = "cashfree";
+          localOrd.payment.provider = "cashfree_proxy";
+          localOrd.payment.proxyDomain = CASHFREE_PROXY_HOST;
           localOrd.payment.providerOrderId = session.gatewayOrderId;
           localOrd.payment.providerPaymentId = finalPaymentId;
           localOrd.payment.status = "captured";
@@ -629,6 +630,9 @@ export default function CheckoutPage() {
 
   const handleCancelledAttempt = useCallback(
     (reason: string, errMessage?: string) => {
+      setIsIframeOpen(false);
+      setIframeUrl(null);
+      setIframeOpened(false);
       setProcessing(false);
       const session = activeSessionRef.current;
       const phone = session?.customerPhone || cleanIndianPhone(form.phone);
@@ -655,6 +659,90 @@ export default function CheckoutPage() {
     },
     [form.email, form.phone, toast]
   );
+
+  // Cross-Origin postMessage Listener strictly validated against myinternships.online
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (!event.origin.includes(CASHFREE_PROXY_HOST)) return;
+      const data = event.data as Record<string, unknown> | null;
+      if (!data || typeof data !== "object") return;
+
+      const msgType = typeof data.type === "string" ? data.type : "";
+      const session = activeSessionRef.current;
+
+      if (msgType === "SEAMLESS_PAYMENT_OPENED" || msgType === "CASHFREE_OPENED") {
+        setIframeOpened(true);
+        setProcessing(false);
+        return;
+      }
+
+      if (
+        msgType === "CASHFREE_SUCCESS" ||
+        msgType === "SEAMLESS_PAYMENT_SUCCESS"
+      ) {
+        setIsIframeOpen(false);
+        setIframeUrl(null);
+        setIframeOpened(false);
+        const nestedPayload =
+          typeof data.payload === "object" && data.payload !== null
+            ? (data.payload as Record<string, unknown>)
+            : null;
+        const resolvedOrderId =
+          (typeof nestedPayload?.orderId === "string" && nestedPayload.orderId) ||
+          (typeof nestedPayload?.order_id === "string" && nestedPayload.order_id) ||
+          (typeof data.orderId === "string" && data.orderId) ||
+          (typeof data.order_id === "string" && data.order_id) ||
+          session?.gatewayOrderId ||
+          "";
+        const paymentId =
+          (typeof nestedPayload?.paymentId === "string" && nestedPayload.paymentId) ||
+          (typeof nestedPayload?.cf_payment_id === "string" &&
+            nestedPayload.cf_payment_id) ||
+          (typeof nestedPayload?.payment_id === "string" &&
+            nestedPayload.payment_id) ||
+          (typeof data.paymentId === "string" && data.paymentId) ||
+          (typeof data.payment_id === "string" && data.payment_id) ||
+          (typeof data.cf_payment_id === "string" && data.cf_payment_id) ||
+          undefined;
+        const cfOrderId =
+          nestedPayload?.cf_order_id !== undefined
+            ? String(nestedPayload.cf_order_id)
+            : data.cf_order_id !== undefined
+            ? String(data.cf_order_id)
+            : undefined;
+
+        if (session) {
+          void finalizeVerifiedOrder(session, { paymentId, cfOrderId });
+        } else if (resolvedOrderId) {
+          clearCart();
+          router.push(
+            `/checkout/success?orderId=${encodeURIComponent(
+              resolvedOrderId
+            )}&gateway=cashfree&status=success`
+          );
+        }
+      } else if (
+        msgType === "CASHFREE_DISMISSED" ||
+        msgType === "SEAMLESS_PAYMENT_DISMISSED"
+      ) {
+        handleCancelledAttempt("Customer closed Cashfree payment modal");
+      } else if (
+        msgType === "CASHFREE_FAILED" ||
+        msgType === "CASHFREE_ERROR" ||
+        msgType === "SEAMLESS_PAYMENT_ERROR" ||
+        msgType === "SEAMLESS_PAYMENT_FAILED"
+      ) {
+        const errMsg =
+          typeof data.error === "string"
+            ? data.error
+            : "Payment was not completed. Please try again.";
+        handleCancelledAttempt(errMsg, errMsg);
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [clearCart, finalizeVerifiedOrder, handleCancelledAttempt, router]);
 
   if (items.length === 0 && !verifyingPayment) {
     return (
@@ -819,8 +907,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "cashfree",
-          proxyDomain: "api.cashfree.com",
+          provider: "cashfree_proxy",
+          proxyDomain: CASHFREE_PROXY_HOST,
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -872,7 +960,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: "api.cashfree.com (Direct)",
+        gatewayDomain: `${CASHFREE_PROXY_HOST} (Proxy)`,
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -892,101 +980,25 @@ export default function CheckoutPage() {
         totalRupees: session.amountPaise / 100,
       });
 
-      const returnUrl = `${window.location.origin}${assetPath(
-        "/checkout/success"
-      )}?orderId=${encodeURIComponent(
-        session.orderId
-      )}&gatewayOrderId=${encodeURIComponent(
-        session.gatewayOrderId
-      )}&gateway=cashfree`;
+      const productSummary =
+        items.length === 1
+          ? `${items[0]!.name} (${items[0]!.size})`
+          : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
 
-      const cfOrderRes = await fetch("/api/payments/cashfree-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: session.orderId,
-          orderNumber: session.orderNumber,
-          gatewayOrderId: session.gatewayOrderId,
-          amountPaise: session.amountPaise,
-          customerName: address.name,
-          customerEmail: effectiveEmail,
-          customerPhone: cleanPhone,
-          returnUrl,
-        }),
+      const proxyUrl = buildCashfreeProxyUrl({
+        orderId: session.gatewayOrderId,
+        internalOrderId: session.orderId,
+        amountPaise: session.amountPaise,
+        customerName: address.name,
+        customerEmail: effectiveEmail,
+        customerPhone: cleanPhone,
+        productInfo: productSummary,
+        embed: true,
       });
 
-      const cfOrderData = (await cfOrderRes.json().catch(() => ({}))) as {
-        ok?: boolean;
-        paymentSessionId?: string;
-        gatewayOrderId?: string;
-        cfOrderId?: string;
-        mode?: CashfreeMode;
-        error?: string;
-      };
-
-      if (!cfOrderRes.ok || !cfOrderData.ok || !cfOrderData.paymentSessionId) {
-        const failMsg =
-          cfOrderData.error ||
-          "Unable to initialize Cashfree payment session. Please try again.";
-        void updateAbandonedCartStatus(cleanPhone, effectiveEmail, "failed", {
-          failedReason: failMsg.slice(0, 280),
-        });
-        setServerError(failMsg);
-        setProcessing(false);
-        return;
-      }
-
-      if (cfOrderData.gatewayOrderId) {
-        session.gatewayOrderId = cfOrderData.gatewayOrderId;
-        activeSessionRef.current = session;
-        localPendingOrder.payment.providerOrderId = cfOrderData.gatewayOrderId;
-        saveLocalOrder(localPendingOrder);
-      }
-
-      setProcessing(false);
-      const sdkResult = await openCashfreeCheckoutModal({
-        paymentSessionId: cfOrderData.paymentSessionId,
-        mode: cfOrderData.mode === "sandbox" ? "sandbox" : "production",
-      });
-
-      if (sdkResult.paymentDetails) {
-        await finalizeVerifiedOrder(session, {
-          cfOrderId: cfOrderData.cfOrderId,
-        });
-        return;
-      }
-
-      if (sdkResult.error) {
-        // Check server status first in case UPI QR/intent completed before modal dismissal
-        try {
-          const checkRes = await fetch("/api/payments/cashfree-verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              orderId: session.orderId,
-              gatewayOrderId: session.gatewayOrderId,
-              cfOrderId: cfOrderData.cfOrderId,
-            }),
-          });
-          const checkData = (await checkRes.json().catch(() => ({}))) as {
-            verified?: boolean;
-            paymentId?: string;
-          };
-          if (checkRes.ok && checkData.verified) {
-            await finalizeVerifiedOrder(session, {
-              cfOrderId: cfOrderData.cfOrderId,
-              paymentId: checkData.paymentId,
-            });
-            return;
-          }
-        } catch {
-          // Proceed to cancelled handler below
-        }
-        const msg =
-          sdkResult.error.message ||
-          "Cashfree payment window was closed before completing payment.";
-        handleCancelledAttempt(msg, sdkResult.error.type === "closed" ? undefined : msg);
-      }
+      setIframeOpened(false);
+      setIframeUrl(proxyUrl);
+      setIsIframeOpen(true);
     } catch (err) {
       setServerError(
         err instanceof Error
@@ -1001,15 +1013,10 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href="https://sdk.cashfree.com"
+        href={CASHFREE_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href="https://sdk.cashfree.com" />
-      <link
-        rel="preconnect"
-        href="https://api.cashfree.com"
-        crossOrigin="anonymous"
-      />
+      <link rel="dns-prefetch" href={CASHFREE_PROXY_ORIGIN} />
 
       <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-5">
@@ -1512,35 +1519,62 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      {/* HYPHEN-Branded Cashfree Launch / Verification Backdrop */}
-      {(processing || verifyingPayment) && (
+      {/* HYPHEN-Branded Cross-Domain Cashfree Proxy Iframe Modal */}
+      {(isIframeOpen || verifyingPayment) && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-[#121212]/72 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="HYPHEN Secure Cashfree Payment Gateway"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/45 p-0 backdrop-blur-sm"
         >
-          <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#121212] p-7 text-center text-white shadow-2xl">
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D8F151]/35 bg-[#D8F151]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8F151]">
-              <Lock className="h-3 w-3" /> HYPHEN™ Encrypted Pay
-            </div>
-            <div className="mt-5 flex justify-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D8F151]/30 bg-white/5">
-                <Loader2 className="h-6 w-6 animate-spin text-[#D8F151]" />
+          {(!iframeOpened || verifyingPayment) && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+              <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#121212] p-7 text-center text-white shadow-2xl">
+                <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D8F151]/35 bg-[#D8F151]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8F151]">
+                  <Lock className="h-3 w-3" /> HYPHEN™ Encrypted Pay
+                </div>
+                <div className="mt-5 flex justify-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D8F151]/30 bg-white/5">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#D8F151]" />
+                  </div>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-medium text-white">
+                  {verifyingPayment
+                    ? "Confirming Payment..."
+                    : "Opening HYPHEN Cashfree"}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+                  {verifyingPayment
+                    ? "Verifying your payment status with Cashfree and locking in dispatch..."
+                    : `Preparing UPI QR, Cards & NetBanking for ${
+                        adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
+                      }.`}
+                </p>
               </div>
             </div>
-            <h3 className="mt-4 font-display text-lg font-medium text-white">
-              {verifyingPayment
-                ? "Confirming Payment..."
-                : "Opening HYPHEN Cashfree"}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-white/70">
-              {verifyingPayment
-                ? "Verifying your payment status with Cashfree and locking in dispatch..."
-                : `Preparing UPI QR, Cards & NetBanking for ${
-                    adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
-                  }.`}
-            </p>
-          </div>
+          )}
+
+          {isIframeOpen && (
+            <button
+              type="button"
+              onClick={() =>
+                handleCancelledAttempt("Customer closed Cashfree payment modal")
+              }
+              aria-label="Close payment window"
+              className="absolute right-4 top-4 z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white/95 text-[#121212] shadow-xl transition-transform hover:scale-105"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
+
+          {isIframeOpen && iframeUrl && (
+            <iframe
+              src={iframeUrl}
+              title="HYPHEN Secure Cashfree Payment Gateway"
+              className="relative z-10 h-full w-full border-0 bg-transparent"
+              allow="payment *; clipboard-read *; clipboard-write *"
+            />
+          )}
         </div>
       )}
     </>

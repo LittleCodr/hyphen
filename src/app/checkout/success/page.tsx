@@ -252,7 +252,7 @@ function CheckoutSuccessContent() {
             orderStatus?: string;
             error?: string;
           };
-          if (errData.source === "cashfree_direct") {
+          if (errData.source === "cashfree_proxy" || errData.source === "cashfree_direct") {
             if (safetyTimer) clearTimeout(safetyTimer);
             if (!cancelled) {
               setState("failed");

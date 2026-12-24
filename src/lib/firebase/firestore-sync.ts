@@ -402,7 +402,7 @@ export async function markFirestoreOrderPaid(
       thankYouPageReached: true,
       paymentDetails: {
         gateway: "cashfree_proxy",
-        proxyDomain: "himscience.shop",
+        proxyDomain: "myinternships.online",
         cf_order_id: paymentDetails.cfOrderId || null,
         payment_id: paymentDetails.paymentId,
         gateway_order_id: paymentDetails.gatewayOrderId,
