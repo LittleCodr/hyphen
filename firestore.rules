@@ -3,77 +3,78 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Assumed Data Model
+    // Assumed Data Model — Shared Project (hyphen + mesbeauty + eulahskins)
     // ===============================================================
     //
-    // Collection: products/{productId} (subcollection: variants/{variantId})
-    //   - status: string ('draft' | 'active' | 'archived')
-    //   - Public read when status == 'active'; admin write only.
+    // Shared Firebase Project: namonarayanaghee
+    //   - Storefront 1: shophyphen.in (storeBrand == 'hyphen')
+    //   - Storefronts 2 & 3: mesbeauty.shop & eulahskins.co.uk
     //
-    // Collection: categories/{categoryId}, ingredients/{ingredientId},
-    //             skinConcerns/{concernId}, faqs/{faqId}
-    //   - Public read; admin write only.
+    // 1. Public Read-Only Catalog & Content Collections (Admin write only; server Admin SDK bypasses rules):
+    //    - products/{productId} (plus subcollection variants/{variantId})
+    //    - productVariants, collections, productMedia, categories, ingredients,
+    //      skinConcerns, faqs, contentPages, seoMetadata, shippingMethods,
+    //      siteSettings, redirects
     //
-    // Collection: collections/{collectionId}
-    //   - status: string ('active' | 'archived')
-    //   - Public read when status == 'active'; admin write only.
+    // 2. Status-Gated Public Content Collections (hyphen):
+    //    - articles/{articleId}: public read when status == 'published'; admin write
+    //    - reviews/{reviewId}: public read when status == 'approved'; admin write
     //
-    // Collection: articles/{articleId}
-    //   - status: string ('published' | 'draft')
-    //   - Public read when status == 'published'; admin write only.
+    // 3. Collection: productReviews/{reviewId} (mesbeauty / eulahskins)
+    //    - Public read when status == 'approved', author read, or admin read
+    //    - Authenticated create with status == 'pending', verifiedBuyer == false, authorUid == auth.uid
+    //    - Admin update/delete
     //
-    // Collection: reviews/{reviewId}
-    //   - status: string ('pending' | 'approved' | 'rejected')
-    //   - Public read when status == 'approved'; admin write only.
+    // 4. Collection: users/{uid} (hyphen; subcollections: addresses, wishlist, recentlyViewed)
+    //    - Fields: uid, storeBrand, name, displayName, email, phone, photoURL,
+    //              defaultAddress (map: addressLine1, optional addressLine2, optional landmark,
+    //              city, state, postalCode, country), gstDetails (null | map),
+    //              role ('customer' | 'admin'), createdAt, updatedAt
+    //    - Owner read/create/update (no role self-escalation, server timestamps); admin read/write/delete
     //
-    // Collection: users/{uid}
-    //   - Subcollections: addresses/{addressId}, wishlist/{itemId}, recentlyViewed/{itemId}
-    //   - Fields: uid, storeBrand, name, displayName, email, phone, photoURL,
-    //             defaultAddress (map, optional landmark), gstDetails (null | map),
-    //             role ('customer' | 'admin'), createdAt, updatedAt
-    //   - Owner read/create/update (no role self-escalation); admin read/write/delete.
+    // 5. Collections: customers/{customerId} & customerAddresses/{addressId} (mesbeauty / eulahskins)
+    //    - Owner/admin CRUD with strict schema & immutable uid/customerUid/createdAt
     //
-    // Collection: orders/{orderId}
-    //   - Subcollections: items/{itemId}, statusHistory/{eventId}
-    //   - Fields: storeBrand, storeDomain, orderId, orderNumber, gatewayOrderId,
-    //             userId (immutable), customerUid (immutable), contactInfo (map),
-    //             shippingAddress (map, optional landmark), billingAddress (map),
-    //             gstDetails (null | map), items (list <= 50), freeGifts (list <= 20),
-    //             couponCode (string|null), subtotal, discount, prepaidDiscount, tax,
-    //             shipping, codFee (0), totalAmount, amountToPay, amountRemaining (0),
-    //             paymentMethod ('prepaid'), paymentStatus, status, paymentDetails (map),
-    //             courierPartner, trackingNumber, statusHistory (list <= 50),
-    //             source, thankYouPageReached, notificationsSent,
-    //             createdAt (immutable), updatedAt
-    //   - Customer create (authenticated, userId == request.auth.uid, prepaid pending);
-    //     owner or admin read; admin update (or owner update limited strictly to
-    //     thankYouPageReached == true and updatedAt == request.time); delete disallowed.
+    // 6. Collections: carts/{cartId} (plus items/{itemId}) & cartItems/{itemId} (mesbeauty / eulahskins)
+    //    - Owner/admin CRUD; client cannot set price/total fields
     //
-    // Collection: abandoned_carts/{cartKey}
-    //   - Fields: storeBrand, storeDomain, email, phone, name, cartItems (list <= 50),
-    //             subtotal, orderId, status, failedReason, recovered, notified,
-    //             lastActive, updatedAt, paidAt, userId
-    //   - Authenticated create/update with schema validation & request.time; admin read/delete.
+    // 7. Collection: orders/{orderId} (plus hyphen subcollections items, statusHistory)
+    //    - Owner read (userId == auth.uid || customerUid == auth.uid) or admin read
+    //    - Create: authenticated client ONLY for storeBrand == 'hyphen' passing
+    //              isValidPrepaidOrderCreate (prepaid, codFee == 0, amountRemaining == 0,
+    //              paymentStatus == 'pending', status in ['pending', 'pending_payment'],
+    //              userId == auth.uid, createdAt == request.time, updatedAt == request.time),
+    //              OR admin passing isValidOrderBase. Non-hyphen orders remain server-only.
+    //    - Update: admin passing isValidOrderUpdate, OR order owner strictly updating
+    //              thankYouPageReached == true and updatedAt == request.time
+    //    - Delete: disallowed (false)
     //
-    // Collection: promo_emails/{docId}
-    //   - Fields: storeBrand, storeDomain, email, source, createdAt (== request.time)
-    //   - Schema-validated create; admin read/update/delete only.
+    // 8. Collection: abandoned_carts/{cartKey}
+    //    - Admin read/delete
+    //    - Create/Update: hyphen authenticated telemetry (storeBrand == 'hyphen',
+    //      updatedAt == request.time, schema-validated) OR mesbeauty/eulahskins
+    //      authenticated telemetry (hasAll(['site', 'status']), bounded)
     //
-    // Collection: coupons/{couponId}
-    //   - Fields: id, code, description, type ('percentage' | 'fixed_paise'), value,
-    //             minOrderPaise, minimumOrderAmount, maxDiscountPaise, isActive,
-    //             used, usedAt, usedByOrderId, assignedEmail, customerEmail,
-    //             expiresAt, createdAt, updatedAt
-    //   - Public read when isActive == true; admin create/update/delete.
+    // 9. Storefront Capture & Messaging Collections (hyphen + mesbeauty):
+    //    - promo_emails/{docId}: schema-validated create (createdAt == request.time); admin manage
+    //    - contact_messages/{messageId}: schema-validated create (createdAt == request.time); admin manage
+    //    - newsletterSubscribers/{subscriberId}: schema-validated create; admin read
     //
-    // Collection: contact_messages/{messageId}
-    //   - Fields: name, email, phone, subject, orderId, message, clientIp, city,
-    //             region, country, zip, isp, deviceSummary, source, status,
-    //             createdAt (== request.time, immutable), updatedAt
-    //   - Schema-validated create with request.time; admin read/update/delete only.
+    // 10. Coupons & Settings:
+    //    - coupons/{couponId}: public get by code, admin list/write
+    //    - settings/{docId}: public get on 'public', 'affiliate_program', 'mesbeauty_affiliate_program'; admin list/write
     //
-    // Collection: adminUsers/{uid}, auditLogs/{logId}, settings/{docId}
-    //   - Restricted admin/server operational collections.
+    // 11. Server-Only & Admin Operational Collections:
+    //    - orderItems, shippingQuotes: owner (customerUid == auth.uid) or admin read; write false
+    //    - paymentTransactions, paymentEvents, inventory, discounts, auditLogs,
+    //      analyticsEvents: admin read; write false
+    //    - adminUsers/{uid}: owner or admin read; write false
+    //
+    // 12. Creator Collective & Affiliate Partner System (mesbeauty.shop & eulahskins.co.uk):
+    //    - affiliates, creator_pages, affiliate_commissions, affiliate_payouts,
+    //      affiliate_requests, affiliate_notifications, affiliate_clicks,
+    //      affiliate_campaigns, affiliate_admin_notes, affiliate_email_logs,
+    //      affiliate_audit_logs
     //
     // ===============================================================
 
@@ -92,17 +93,14 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() && (
         ('admin' in request.auth.token && request.auth.token.admin == true) ||
-        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid)) ||
+        ('role' in request.auth.token && request.auth.token.role == 'admin') ||
         (
-          'firebase' in request.auth.token &&
-          request.auth.token.firebase is map &&
-          'sign_in_provider' in request.auth.token.firebase &&
-          request.auth.token.firebase.sign_in_provider == 'google.com' &&
           'email_verified' in request.auth.token &&
           request.auth.token.email_verified == true &&
           'email' in request.auth.token &&
           request.auth.token.email in ['hurkinds@gmail.com', 'littlecodr@gmail.com']
-        )
+        ) ||
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
       );
     }
 
@@ -131,6 +129,10 @@ service cloud.firestore {
          request.resource.data[field].size() <= maxLen);
     }
 
+    function isValidOptionalBool(field) {
+      return !(field in request.resource.data) || request.resource.data[field] is bool;
+    }
+
     function isValidEmail(email) {
       return email is string &&
         email.size() >= 5 &&
@@ -144,6 +146,21 @@ service cloud.firestore {
         (url.matches("^https://.*") || url.matches("^http://.*"));
     }
 
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidTimestampOrDateString(field) {
+      return request.resource.data[field] is timestamp ||
+        isValidDateString(request.resource.data[field]);
+    }
+
+    function isValidOptionalTimestampOrDateString(field) {
+      return !(field in request.resource.data) || isValidTimestampOrDateString(field);
+    }
+
     function isNonNegativeBoundedNumber(val, maxVal) {
       return (val is int || val is float) && val >= 0 && val <= maxVal;
     }
@@ -152,8 +169,30 @@ service cloud.firestore {
       return list is list && list.size() <= maxSize;
     }
 
+    function isCartOwner(data) {
+      return isAuthenticated() && (
+        ('uid' in data && data.uid == request.auth.uid) ||
+        ('customerUid' in data && data.customerUid == request.auth.uid)
+      );
+    }
+
+    function isOrderOwner() {
+      return isAuthenticated() && (
+        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+        ('customerUid' in resource.data && resource.data.customerUid == request.auth.uid)
+      );
+    }
+
+    function isParentOrderOwner(orderId) {
+      let orderData = get(/databases/$(database)/documents/orders/$(orderId)).data;
+      return isAuthenticated() && (
+        ('userId' in orderData && orderData.userId == request.auth.uid) ||
+        ('customerUid' in orderData && orderData.customerUid == request.auth.uid)
+      );
+    }
+
     // ===============================================================
-    // Domain Validators
+    // Domain Validators — hyphen (shophyphen.in)
     // ===============================================================
 
     function isValidUserAddressMap(addr) {
@@ -199,12 +238,15 @@ service cloud.firestore {
 
     function isValidUserCreate(data, uid) {
       return isValidUserFields(data, uid) &&
-        (!('role' in data) || data.role == 'customer');
+        (!('role' in data) || data.role == 'customer') &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
     function isValidUserUpdate(data, uid) {
       return isValidUserFields(data, uid) &&
-        areImmutableFieldsUnchanged(['uid', 'role', 'createdAt']);
+        areImmutableFieldsUnchanged(['uid', 'role', 'createdAt']) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
     function isValidSubcollectionItem(data) {
@@ -305,6 +347,7 @@ service cloud.firestore {
 
     function isValidPrepaidOrderCreate(data) {
       return isValidOrderBase(data) &&
+        data.storeBrand == 'hyphen' &&
         data.userId == request.auth.uid &&
         data.paymentMethod == 'prepaid' &&
         data.codFee == 0 &&
@@ -318,13 +361,6 @@ service cloud.firestore {
     function isValidOrderUpdate(data) {
       return isValidOrderBase(data) &&
         areImmutableFieldsUnchanged(['orderId', 'orderNumber', 'userId', 'customerUid', 'createdAt']);
-    }
-
-    function isOrderOwner() {
-      return isAuthenticated() && (
-        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
-        ('customerUid' in resource.data && resource.data.customerUid == request.auth.uid)
-      );
     }
 
     function isValidOrderOwnerThankYouUpdate(data) {
@@ -370,33 +406,6 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
-    function isValidCoupon(data) {
-      return hasOnlyAllowedFields([
-          'id', 'code', 'description', 'type', 'value', 'minOrderPaise',
-          'minimumOrderAmount', 'maxDiscountPaise', 'isActive', 'used',
-          'usedAt', 'usedByOrderId', 'assignedEmail', 'customerEmail',
-          'expiresAt', 'createdAt', 'updatedAt'
-        ]) &&
-        hasRequiredFields(['code', 'type', 'value', 'isActive']) &&
-        isValidOptionalString('id', 1, 80) &&
-        validStringLength('code', 2, 40) &&
-        isValidOptionalString('description', 0, 300) &&
-        data.type in ['percentage', 'fixed_paise'] &&
-        (data.value is int || data.value is float) && data.value > 0 && data.value <= 10000000 &&
-        (!('minOrderPaise' in data) || isNonNegativeBoundedNumber(data.minOrderPaise, 100000000)) &&
-        (!('minimumOrderAmount' in data) || isNonNegativeBoundedNumber(data.minimumOrderAmount, 100000000)) &&
-        (!('maxDiscountPaise' in data) || isNonNegativeBoundedNumber(data.maxDiscountPaise, 100000000)) &&
-        data.isActive is bool &&
-        (!('used' in data) || data.used is bool) &&
-        (!('usedAt' in data) || (data.usedAt is string && data.usedAt.size() <= 64) || data.usedAt is timestamp) &&
-        isValidOptionalString('usedByOrderId', 0, 120) &&
-        isValidOptionalString('assignedEmail', 0, 254) &&
-        isValidOptionalString('customerEmail', 0, 254) &&
-        (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 64) || data.expiresAt is timestamp) &&
-        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
-    }
-
     function isValidContactMessage(data) {
       return hasOnlyAllowedFields([
           'name', 'email', 'phone', 'subject', 'orderId', 'message',
@@ -424,6 +433,229 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Domain Validators — mesbeauty.shop & eulahskins.co.uk
+    // ===============================================================
+
+    function isValidProductReviewCreate(data) {
+      return hasRequiredFields(['productId', 'authorUid', 'authorName', 'rating', 'body', 'status', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'id', 'productId', 'productHandle', 'authorUid', 'authorName',
+          'verifiedBuyer', 'recommends', 'rating', 'title', 'body',
+          'createdAt', 'hairType', 'hairConcern', 'ageRange',
+          'helpfulCount', 'notHelpfulCount', 'status'
+        ]) &&
+        validStringLength('productId', 1, 128) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalString('productHandle', 1, 150) &&
+        data.authorUid is string && data.authorUid == request.auth.uid &&
+        validStringLength('authorName', 1, 80) &&
+        (!('verifiedBuyer' in data) || data.verifiedBuyer == false) &&
+        isValidOptionalBool('recommends') &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isValidOptionalString('title', 0, 200) &&
+        validStringLength('body', 1, 3000) &&
+        isValidOptionalString('hairType', 0, 80) &&
+        isValidOptionalString('hairConcern', 0, 80) &&
+        isValidOptionalString('ageRange', 0, 40) &&
+        (!('helpfulCount' in data) || (data.helpfulCount is int && data.helpfulCount == 0)) &&
+        (!('notHelpfulCount' in data) || (data.notHelpfulCount is int && data.notHelpfulCount == 0)) &&
+        data.status == 'pending' &&
+        isValidTimestampOrDateString('createdAt');
+    }
+
+    function isValidProductReviewUpdate(data) {
+      return hasRequiredFields(['productId', 'authorUid', 'authorName', 'rating', 'body', 'status', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'id', 'productId', 'productHandle', 'authorUid', 'authorName',
+          'verifiedBuyer', 'recommends', 'rating', 'title', 'body',
+          'createdAt', 'hairType', 'hairConcern', 'ageRange',
+          'helpfulCount', 'notHelpfulCount', 'status'
+        ]) &&
+        validStringLength('productId', 1, 128) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalString('productHandle', 1, 150) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        validStringLength('authorName', 1, 80) &&
+        isValidOptionalBool('verifiedBuyer') &&
+        isValidOptionalBool('recommends') &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isValidOptionalString('title', 0, 200) &&
+        validStringLength('body', 1, 3000) &&
+        isValidOptionalString('hairType', 0, 80) &&
+        isValidOptionalString('hairConcern', 0, 80) &&
+        isValidOptionalString('ageRange', 0, 40) &&
+        (!('helpfulCount' in data) || (data.helpfulCount is int && data.helpfulCount >= 0)) &&
+        (!('notHelpfulCount' in data) || (data.notHelpfulCount is int && data.notHelpfulCount >= 0)) &&
+        data.status in ['approved', 'pending', 'rejected'] &&
+        isValidTimestampOrDateString('createdAt') &&
+        areImmutableFieldsUnchanged(['authorUid', 'productId', 'createdAt']);
+    }
+
+    function isValidCustomer(customerId, data) {
+      return hasRequiredFields(['uid', 'email', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'uid', 'email', 'firstName', 'lastName', 'displayName',
+          'phone', 'marketingOptIn', 'defaultAddressId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == customerId &&
+        isValidEmail(data.email) &&
+        isValidOptionalString('firstName', 0, 80) &&
+        isValidOptionalString('lastName', 0, 80) &&
+        isValidOptionalString('displayName', 0, 120) &&
+        isValidOptionalString('phone', 0, 30) &&
+        isValidOptionalBool('marketingOptIn') &&
+        isValidOptionalString('defaultAddressId', 0, 128) &&
+        isValidTimestampOrDateString('createdAt') &&
+        isValidOptionalTimestampOrDateString('updatedAt');
+    }
+
+    function isValidCustomerAddress(data) {
+      return hasRequiredFields(['customerUid', 'firstName', 'lastName', 'line1', 'city', 'state', 'postalCode', 'country']) &&
+        hasOnlyAllowedFields([
+          'id', 'customerUid', 'firstName', 'lastName', 'line1', 'line2',
+          'city', 'state', 'postalCode', 'country', 'phone', 'label',
+          'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalString('id', 1, 128) &&
+        validStringLength('customerUid', 1, 128) &&
+        validStringLength('firstName', 1, 80) &&
+        validStringLength('lastName', 1, 80) &&
+        validStringLength('line1', 1, 150) &&
+        isValidOptionalString('line2', 0, 150) &&
+        validStringLength('city', 1, 100) &&
+        validStringLength('state', 2, 10) &&
+        validStringLength('postalCode', 3, 20) &&
+        data.country == 'US' &&
+        isValidOptionalString('phone', 0, 30) &&
+        isValidOptionalString('label', 0, 50) &&
+        isValidOptionalBool('isDefault') &&
+        isValidOptionalTimestampOrDateString('createdAt') &&
+        isValidOptionalTimestampOrDateString('updatedAt');
+    }
+
+    function isValidCart(data) {
+      return isCartOwner(data) &&
+        hasOnlyAllowedFields([
+          'id', 'uid', 'customerUid', 'currency', 'discountCode',
+          'shippingMethodId', 'itemCount', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalString('uid', 1, 128) &&
+        isValidOptionalString('customerUid', 1, 128) &&
+        (!('currency' in data) || data.currency == 'USD') &&
+        isValidOptionalString('discountCode', 0, 50) &&
+        isValidOptionalString('shippingMethodId', 0, 128) &&
+        (!('itemCount' in data) || (data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 200)) &&
+        (!('status' in data) || data.status in ['active', 'abandoned', 'converted']) &&
+        isValidOptionalTimestampOrDateString('createdAt') &&
+        isValidOptionalTimestampOrDateString('updatedAt');
+    }
+
+    function isValidCartItem(data) {
+      return isCartOwner(data) &&
+        hasRequiredFields(['productId', 'variantId', 'quantity']) &&
+        hasOnlyAllowedFields([
+          'id', 'cartId', 'uid', 'customerUid', 'productId', 'variantId',
+          'handle', 'title', 'variantTitle', 'sku', 'quantity', 'image',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalString('cartId', 1, 128) &&
+        isValidOptionalString('uid', 1, 128) &&
+        isValidOptionalString('customerUid', 1, 128) &&
+        validStringLength('productId', 1, 128) &&
+        validStringLength('variantId', 1, 128) &&
+        isValidOptionalString('handle', 1, 150) &&
+        isValidOptionalString('title', 1, 200) &&
+        isValidOptionalString('variantTitle', 1, 120) &&
+        isValidOptionalString('sku', 1, 80) &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 99 &&
+        isValidOptionalString('image', 0, 500) &&
+        isValidOptionalTimestampOrDateString('createdAt') &&
+        isValidOptionalTimestampOrDateString('updatedAt');
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return hasRequiredFields(['email', 'consentMarketing']) &&
+        hasOnlyAllowedFields(['id', 'email', 'consentMarketing', 'source', 'status', 'createdAt']) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidEmail(data.email) &&
+        data.consentMarketing is bool &&
+        isValidOptionalString('source', 1, 80) &&
+        (!('status' in data) || data.status == 'subscribed') &&
+        isValidOptionalTimestampOrDateString('createdAt');
+    }
+
+    // Compact affiliate validators (<60 AST nodes to support 55-field onboarding docs)
+    function isValidAffiliateCreate(data) {
+      return data.uid == request.auth.uid &&
+        data.site in ['eulahskins.co.uk', 'mesbeauty.shop'] &&
+        data.payoutMethod in ['uk_bank_faster_payments', 'paypal', 'international_iban', 'us_ach'] &&
+        data.commissionRatePercent == 15 &&
+        (!('status' in data) || data.status in ['pending_review', 'pending']) &&
+        (!('availableBalanceCents' in data) || data.availableBalanceCents == 0) &&
+        (!('pendingBalanceCents' in data) || data.pendingBalanceCents == 0) &&
+        (!('paidBalanceCents' in data) || data.paidBalanceCents == 0) &&
+        (!('totalEarningsCents' in data) || data.totalEarningsCents == 0) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 150)) &&
+        data.keys().size() <= 80;
+    }
+
+    function isValidAffiliateUpdate(data) {
+      return areImmutableFieldsUnchanged([
+          'uid', 'site', 'commissionRatePercent', 'tierId', 'status',
+          'availableBalanceCents', 'pendingBalanceCents', 'paidBalanceCents', 'totalEarningsCents',
+          'availableBalance', 'pendingBalance', 'paidBalance', 'totalEarnings', 'createdAt'
+        ]) &&
+        (!('payoutMethod' in data) || data.payoutMethod in ['uk_bank_faster_payments', 'paypal', 'international_iban', 'us_ach']) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 150)) &&
+        data.keys().size() <= 80;
+    }
+
+    function isValidCreatorPage(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        (!('enabled' in data) || data.enabled is bool) &&
+        (!('slug' in data) || (data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 100)) &&
+        (!('headline' in data) || (data.headline is string && data.headline.size() <= 200)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) &&
+        data.keys().size() <= 40;
+    }
+
+    function isValidAffiliatePayoutCreate(data) {
+      return data.affiliateUid is string && data.affiliateUid == request.auth.uid &&
+        (!('status' in data) || data.status in ['pending', 'requested']) &&
+        (!('amountCents' in data) || (data.amountCents is number && data.amountCents > 0)) &&
+        (!('amount' in data) || (data.amount is number && data.amount > 0)) &&
+        data.keys().size() <= 35;
+    }
+
+    function isValidAffiliateRequestCreate(data) {
+      return data.affiliateUid is string && data.affiliateUid == request.auth.uid &&
+        (!('status' in data) || data.status in ['pending', 'open']) &&
+        (!('message' in data) || (data.message is string && data.message.size() <= 3000)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 3000)) &&
+        data.keys().size() <= 35;
+    }
+
+    function isValidAffiliateClick(data) {
+      return hasOnlyAllowedFields([
+          'id', 'affiliateUid', 'affiliateId', 'partnerId', 'site',
+          'ref', 'code', 'subId', 'path', 'landingPath', 'referrer',
+          'userAgentHash', 'createdAt'
+        ]) &&
+        data.keys().size() <= 15 &&
+        (!('site' in data) || data.site in ['eulahskins.co.uk', 'mesbeauty.shop']) &&
+        (!('ref' in data) || (data.ref is string && data.ref.size() <= 128)) &&
+        (!('code' in data) || (data.code is string && data.code.size() <= 64)) &&
+        (!('subId' in data) || (data.subId is string && data.subId.size() <= 128)) &&
+        (!('path' in data) || (data.path is string && data.path.size() <= 500)) &&
+        (!('landingPath' in data) || (data.landingPath is string && data.landingPath.size() <= 500)) &&
+        (!('referrer' in data) || (data.referrer is string && data.referrer.size() <= 500));
+    }
+
+    // ===============================================================
     // Default Deny
     // ===============================================================
     match /{document=**} {
@@ -431,25 +663,36 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // Public Active Catalogue Collections (Preserved)
+    // 1. Public Read-Only Catalog & Content Collections (Shared)
     // ===============================================================
+
     match /products/{productId} {
-      allow read: if resource.data.status == 'active' || isAdmin();
+      allow read: if true;
       allow write: if isAdmin();
 
       match /variants/{variantId} {
-        allow read: if get(/databases/$(database)/documents/products/$(productId)).data.status == 'active' || isAdmin();
+        allow read: if true;
         allow write: if isAdmin();
       }
     }
 
-    match /categories/{categoryId} {
+    match /productVariants/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
     match /collections/{collectionId} {
-      allow read: if resource.data.status == 'active' || isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /productMedia/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
       allow write: if isAdmin();
     }
 
@@ -463,25 +706,64 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    match /articles/{articleId} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
-    }
-
     match /faqs/{faqId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Reviews: public read for approved only; writes via admin/server
+    match /contentPages/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /seoMetadata/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /shippingMethods/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /siteSettings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /redirects/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Status-gated public editorial & reviews (hyphen)
+    match /articles/{articleId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
     match /reviews/{reviewId} {
       allow read: if resource.data.status == 'approved' || isAdmin();
       allow write: if isAdmin();
     }
 
     // ===============================================================
-    // Customer Profile, Addresses, Wishlist, Recently Viewed (UID-scoped)
+    // 2. Product Reviews (mesbeauty / eulahskins)
     // ===============================================================
+
+    match /productReviews/{reviewId} {
+      allow read: if resource.data.status == 'approved' ||
+        isAdmin() ||
+        (isAuthenticated() && resource.data.authorUid == request.auth.uid);
+      allow create: if isAuthenticated() && isValidProductReviewCreate(request.resource.data);
+      allow update: if isAdmin() && isValidProductReviewUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // 3. Customer Profiles & Addresses (hyphen: users/{uid}; mesbeauty: customers)
+    // ===============================================================
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if (isOwner(uid) && isValidUserCreate(request.resource.data, uid)) || isAdmin();
@@ -507,13 +789,72 @@ service cloud.firestore {
       }
     }
 
+    match /customers/{customerId} {
+      allow read: if isOwner(customerId) || isAdmin();
+      allow create: if isOwner(customerId) && isValidCustomer(customerId, request.resource.data);
+      allow update: if (isOwner(customerId) || isAdmin()) &&
+        isValidCustomer(customerId, request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isOwner(customerId) || isAdmin();
+
+      match /addresses/{addressId} {
+        allow read: if isOwner(customerId) || isAdmin();
+        allow create: if isOwner(customerId) &&
+          request.resource.data.customerUid == request.auth.uid &&
+          isValidCustomerAddress(request.resource.data);
+        allow update: if (isOwner(customerId) || isAdmin()) &&
+          isValidCustomerAddress(request.resource.data) &&
+          areImmutableFieldsUnchanged(['customerUid', 'createdAt']);
+        allow delete: if isOwner(customerId) || isAdmin();
+      }
+    }
+
+    match /customerAddresses/{addressId} {
+      allow read: if (isAuthenticated() && resource.data.customerUid == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        isValidCustomerAddress(request.resource.data);
+      allow update: if ((isAuthenticated() && resource.data.customerUid == request.auth.uid) || isAdmin()) &&
+        isValidCustomerAddress(request.resource.data) &&
+        areImmutableFieldsUnchanged(['customerUid', 'createdAt']);
+      allow delete: if (isAuthenticated() && resource.data.customerUid == request.auth.uid) || isAdmin();
+    }
+
     // ===============================================================
-    // E-Commerce Blueprint Collections
+    // 4. Carts & Cart Items (mesbeauty / eulahskins — No Client Price Overrides)
     // ===============================================================
 
-    // Prepaid Orders: authenticated customers create own pending prepaid order;
-    // owner or admin read; admin updates (or owner update limited to
-    // thankYouPageReached == true and updatedAt == request.time); no client deletes
+    match /carts/{cartId} {
+      allow read: if isCartOwner(resource.data) || isAdmin();
+      allow create: if isValidCart(request.resource.data);
+      allow update: if (isCartOwner(resource.data) || isAdmin()) &&
+        isValidCart(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'customerUid', 'createdAt']);
+      allow delete: if isCartOwner(resource.data) || isAdmin();
+
+      match /items/{itemId} {
+        allow read: if isCartOwner(resource.data) || isAdmin();
+        allow create: if isValidCartItem(request.resource.data);
+        allow update: if (isCartOwner(resource.data) || isAdmin()) &&
+          isValidCartItem(request.resource.data) &&
+          areImmutableFieldsUnchanged(['uid', 'customerUid', 'productId', 'createdAt']);
+        allow delete: if isCartOwner(resource.data) || isAdmin();
+      }
+    }
+
+    match /cartItems/{itemId} {
+      allow read: if isCartOwner(resource.data) || isAdmin();
+      allow create: if isValidCartItem(request.resource.data);
+      allow update: if (isCartOwner(resource.data) || isAdmin()) &&
+        isValidCartItem(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'customerUid', 'productId', 'createdAt']);
+      allow delete: if isCartOwner(resource.data) || isAdmin();
+    }
+
+    // ===============================================================
+    // 5. Orders (Merged: hyphen prepaid client create + mesbeauty server-only)
+    // ===============================================================
+
     match /orders/{orderId} {
       allow read: if isOrderOwner() || isAdmin();
       allow create: if (isAuthenticated() && isValidPrepaidOrderCreate(request.resource.data)) ||
@@ -523,43 +864,51 @@ service cloud.firestore {
       allow delete: if false;
 
       match /items/{itemId} {
-        allow read: if (
-          isAuthenticated() && (
-            ('userId' in get(/databases/$(database)/documents/orders/$(orderId)).data &&
-             get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid) ||
-            ('customerUid' in get(/databases/$(database)/documents/orders/$(orderId)).data &&
-             get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid)
-          )
-        ) || isAdmin();
+        allow read: if isParentOrderOwner(orderId) || isAdmin();
         allow write: if false;
       }
 
       match /statusHistory/{eventId} {
-        allow read: if (
-          isAuthenticated() && (
-            ('userId' in get(/databases/$(database)/documents/orders/$(orderId)).data &&
-             get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid) ||
-            ('customerUid' in get(/databases/$(database)/documents/orders/$(orderId)).data &&
-             get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid)
-          )
-        ) || isAdmin();
+        allow read: if isParentOrderOwner(orderId) || isAdmin();
         allow write: if false;
       }
     }
 
-    // Abandoned Carts: PII-protected; authenticated client telemetry writes, admin read/delete
+    // ===============================================================
+    // 6. Storefront Telemetry, Capture & Messaging
+    // ===============================================================
+
     match /abandoned_carts/{cartKey} {
       allow read: if isAdmin();
-      allow create: if cartKey.size() >= 3 && cartKey.size() <= 260 &&
-        isValidAbandonedCart(request.resource.data) &&
-        ((isAuthenticated() && request.resource.data.updatedAt == request.time) || isAdmin());
-      allow update: if isValidAbandonedCart(request.resource.data) &&
-        areImmutableFieldsUnchanged(['storeBrand']) &&
-        ((isAuthenticated() && request.resource.data.updatedAt == request.time) || isAdmin());
+      allow create: if (
+          cartKey.size() >= 3 && cartKey.size() <= 260 &&
+          isValidAbandonedCart(request.resource.data) &&
+          ((isAuthenticated() && request.resource.data.updatedAt == request.time) || isAdmin())
+        ) || (
+          isAuthenticated() &&
+          request.resource.data.keys().hasAll(['site', 'status']) &&
+          !('storeBrand' in request.resource.data) &&
+          request.resource.data.site is string && request.resource.data.site.size() <= 100 &&
+          request.resource.data.status is string && request.resource.data.status.size() <= 50 &&
+          request.resource.data.keys().size() <= 40
+        );
+      allow update: if (
+          cartKey.size() >= 3 && cartKey.size() <= 260 &&
+          isValidAbandonedCart(request.resource.data) &&
+          areImmutableFieldsUnchanged(['storeBrand']) &&
+          ((isAuthenticated() && request.resource.data.updatedAt == request.time) || isAdmin())
+        ) || (
+          isAuthenticated() &&
+          request.resource.data.keys().hasAll(['site', 'status']) &&
+          !('storeBrand' in request.resource.data) &&
+          areImmutableFieldsUnchanged(['site']) &&
+          request.resource.data.site is string && request.resource.data.site.size() <= 100 &&
+          request.resource.data.status is string && request.resource.data.status.size() <= 50 &&
+          request.resource.data.keys().size() <= 40
+        );
       allow delete: if isAdmin();
     }
 
-    // Promo Emails: newsletter capture; schema-validated create, admin read/manage
     match /promo_emails/{docId} {
       allow read: if isAdmin();
       allow create: if isValidPromoEmail(request.resource.data) &&
@@ -569,14 +918,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Coupons: public read for active coupons only; admin create/update/delete
-    match /coupons/{couponId} {
-      allow read: if resource.data.isActive == true || isAdmin();
-      allow create, update: if isAdmin() && isValidCoupon(request.resource.data);
-      allow delete: if isAdmin();
-    }
-
-    // Contact Messages: schema-validated create with request.time; admin read/triage/delete
     match /contact_messages/{messageId} {
       allow read: if isAdmin();
       allow create: if isValidContactMessage(request.resource.data) &&
@@ -587,11 +928,59 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /newsletterSubscribers/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if isValidNewsletterSubscriber(request.resource.data);
+      allow update, delete: if false;
+    }
+
     // ===============================================================
-    // Admin & Operational Collections
+    // 7. Coupons & Shared Settings
     // ===============================================================
-    match /adminUsers/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
+
+    match /coupons/{couponId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow get: if docId in ['public', 'affiliate_program', 'mesbeauty_affiliate_program'] || isAdmin();
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ===============================================================
+    // 8. Server-Only & Admin Operational Collections
+    // ===============================================================
+
+    match /orderItems/{orderItemId} {
+      allow read: if (isAuthenticated() && resource.data.customerUid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /shippingQuotes/{quoteId} {
+      allow read: if (isAuthenticated() && resource.data.customerUid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /paymentTransactions/{txId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /paymentEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /inventory/{inventoryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /discounts/{discountId} {
+      allow read: if isAdmin();
       allow write: if false;
     }
 
@@ -600,9 +989,95 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    match /settings/{docId} {
-      allow read: if docId == 'public' || isAdmin();
+    match /adminUsers/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /analyticsEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // 9. Creator Collective & Affiliate Partner System (mesbeauty / eulahskins)
+    // ===============================================================
+
+    match /affiliates/{docId} {
+      allow read: if isAdmin() || (isAuthenticated() && (
+        docId == request.auth.uid ||
+        docId == 'mes_' + request.auth.uid ||
+        resource.data.uid == request.auth.uid
+      ));
+      allow create: if isAdmin() || (isAuthenticated() &&
+        (docId == request.auth.uid || docId == 'mes_' + request.auth.uid) &&
+        isValidAffiliateCreate(request.resource.data));
+      allow update: if isAdmin() || (isAuthenticated() &&
+        (docId == request.auth.uid || docId == 'mes_' + request.auth.uid) &&
+        isValidAffiliateUpdate(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    match /creator_pages/{slug} {
+      allow get: if resource.data.enabled == true || isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (isAuthenticated() &&
+        request.resource.data.uid == request.auth.uid &&
+        isValidCreatorPage(request.resource.data));
+      allow update: if isAdmin() || (isAuthenticated() &&
+        resource.data.uid == request.auth.uid &&
+        request.resource.data.uid == resource.data.uid &&
+        isValidCreatorPage(request.resource.data));
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+    }
+
+    match /affiliate_commissions/{id} {
+      allow read: if (isAuthenticated() && resource.data.affiliateUid == request.auth.uid) || isAdmin();
       allow write: if isAdmin();
+    }
+
+    match /affiliate_payouts/{id} {
+      allow read: if (isAuthenticated() && resource.data.affiliateUid == request.auth.uid) || isAdmin();
+      allow create: if isAdmin() || (isAuthenticated() && isValidAffiliatePayoutCreate(request.resource.data));
+      allow update, delete: if isAdmin();
+    }
+
+    match /affiliate_requests/{id} {
+      allow read: if (isAuthenticated() && resource.data.affiliateUid == request.auth.uid) || isAdmin();
+      allow create: if isAdmin() || (isAuthenticated() && isValidAffiliateRequestCreate(request.resource.data));
+      allow update, delete: if isAdmin();
+    }
+
+    match /affiliate_notifications/{uid}/items/{itemId} {
+      allow read: if (isAuthenticated() && request.auth.uid == uid) || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == uid &&
+        areImmutableFieldsUnchanged(['uid', 'affiliateUid', 'title', 'body', 'type', 'createdAt']) &&
+        (!('read' in request.resource.data) || request.resource.data.read is bool) &&
+        request.resource.data.keys().size() <= 25);
+    }
+
+    match /affiliate_clicks/{id} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.affiliateUid == request.auth.uid);
+      allow create: if isAdmin() || isValidAffiliateClick(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /affiliate_campaigns/{id} {
+      allow read: if isAuthenticated() || resource.data.active == true;
+      allow write: if isAdmin();
+    }
+
+    match /affiliate_admin_notes/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /affiliate_email_logs/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /affiliate_audit_logs/{id} {
+      allow read, write: if isAdmin();
     }
   }
 }

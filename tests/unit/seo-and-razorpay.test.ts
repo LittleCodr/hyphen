@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEED_ARTICLES, SEED_COLLECTIONS, SEED_PRODUCTS } from "@/data/seed-catalogue";
+import { VARIANT_PRICE_MAP } from "@/data/variant-prices.generated";
 import { formatINR } from "@/lib/pricing/calculator";
 import { verifyRazorpaySignature } from "@/lib/payments/razorpay";
 import {
@@ -141,6 +142,7 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
 
       const meta = buildProductMetadata(product);
       expect(String(meta.description)).toContain(formatINR(first.pricePaise));
+      expect(VARIANT_PRICE_MAP[first.id]?.[0]).toBe(first.pricePaise);
     }
 
     const xml = buildGoogleMerchantFeedXml(SEED_PRODUCTS);

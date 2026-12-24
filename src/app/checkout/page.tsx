@@ -925,10 +925,13 @@ export default function CheckoutPage() {
       };
 
       if (!cfOrderRes.ok || !cfOrderData.ok || !cfOrderData.paymentSessionId) {
-        setServerError(
+        const failMsg =
           cfOrderData.error ||
-            "Unable to initialize Cashfree payment session. Please try again."
-        );
+          "Unable to initialize Cashfree payment session. Please try again.";
+        void updateAbandonedCartStatus(cleanPhone, effectiveEmail, "failed", {
+          failedReason: failMsg.slice(0, 280),
+        });
+        setServerError(failMsg);
         setProcessing(false);
         return;
       }

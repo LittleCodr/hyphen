@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { VARIANT_PRICE_MAP } from "@/data/variant-prices.generated";
 import { trackEvent } from "@/lib/analytics/events";
 import { initializeAnonymousAuth } from "@/lib/firebase/firestore-sync";
 import {
@@ -46,7 +47,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { items?: CartItem[] };
-        if (Array.isArray(parsed.items)) setItems(parsed.items);
+        if (Array.isArray(parsed.items)) {
+          setItems(
+            parsed.items.map((item) => {
+              const latest = VARIANT_PRICE_MAP[item.variantId];
+              if (!latest) return item;
+              const [pricePaise, compareAtPricePaise] = latest;
+              return {
+                ...item,
+                unitPricePaise: pricePaise,
+                compareAtPricePaise:
+                  compareAtPricePaise > pricePaise ? compareAtPricePaise : undefined,
+              };
+            })
+          );
+        }
       }
     } catch {
       // ignore storage errors
