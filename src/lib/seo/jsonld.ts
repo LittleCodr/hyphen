@@ -1,5 +1,4 @@
 import { buildCanonicalUrl, SITE_URL } from "@/lib/seo/metadata";
-import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from "@/lib/pricing/calculator";
 import type { Collection, EditorialArticle, Product, ProductFAQ, Review } from "@/types/commerce";
 
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || "HYPHEN";
@@ -20,13 +19,12 @@ export function buildMerchantPolicySchema() {
   };
 }
 
-export function buildOfferShippingDetailsSchema(pricePaise: number) {
-  const isFree = pricePaise >= FREE_SHIPPING_THRESHOLD_PAISE;
+export function buildOfferShippingDetailsSchema() {
   return {
     "@type": "OfferShippingDetails",
     shippingRate: {
       "@type": "MonetaryAmount",
-      value: isFree ? "0.00" : (STANDARD_SHIPPING_PAISE / 100).toFixed(2),
+      value: "0.00",
       currency: "INR",
     },
     shippingDestination: {
@@ -184,7 +182,7 @@ function buildProductVariantOffersAndReviews(
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": ORG_ID, "@type": "Organization", name: BRAND_NAME },
-      shippingDetails: buildOfferShippingDetailsSchema(variant?.pricePaise ?? 0),
+      shippingDetails: buildOfferShippingDetailsSchema(),
       hasMerchantReturnPolicy: buildMerchantPolicySchema(),
     },
     ...(hasEligibleRating

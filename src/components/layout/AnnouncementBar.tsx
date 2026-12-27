@@ -6,15 +6,15 @@ import { ChevronLeft, ChevronRight, Sparkles, X } from "lucide-react";
 
 const MESSAGES = [
   {
-    text: "Complimentary shipping on orders above ₹499 • Use code GLOW10 for 10% off",
+    text: "FREE Delivery on ALL Orders — No Minimum Order! • Extra 10% off with GLOW10",
     href: "/shop",
   },
   {
-    text: "Science-backed actives, 100% Vegan & PETA certified • Shop New Launches",
-    href: "/collections/new-launch",
+    text: "30% OFF + FREE Pan-India Shipping on Every Order • Code WELCOME for 5% off",
+    href: "/collections/bestsellers",
   },
   {
-    text: "Flat ₹100 off on orders above ₹999 • Use code HYPHEN100",
+    text: "Flat ₹100 off above ₹999 (HYPHEN100) + Always FREE Shipping Pan-India",
     href: "/collections/bestsellers",
   },
 ];

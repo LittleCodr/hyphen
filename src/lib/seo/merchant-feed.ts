@@ -1,4 +1,3 @@
-import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from "@/lib/pricing/calculator";
 import { buildCanonicalUrl, SITE_URL } from "@/lib/seo/metadata";
 import type { Product } from "@/types/commerce";
 
@@ -45,10 +44,7 @@ export function projectMerchantFeedRows(products: Product[]): MerchantFeedRow[] 
           variant.isAvailable && variant.stockOnHand - variant.stockReserved > 0
             ? "in_stock"
             : "out_of_stock";
-        const shippingInr =
-          variant.pricePaise >= FREE_SHIPPING_THRESHOLD_PAISE
-            ? "0.00 INR"
-            : `${(STANDARD_SHIPPING_PAISE / 100).toFixed(2)} INR`;
+        const shippingInr = "0.00 INR";
 
         return {
           id: feedId,
@@ -83,10 +79,7 @@ export function buildGoogleMerchantFeedXml(products: Product[]): string {
             ? `<g:price>${(variant.compareAtPricePaise / 100).toFixed(2)} INR</g:price>\n      <g:sale_price>${priceInr}</g:sale_price>`
             : `<g:price>${priceInr}</g:price>`;
 
-        const shippingPrice =
-          variant.pricePaise >= FREE_SHIPPING_THRESHOLD_PAISE
-            ? "0.00 INR"
-            : `${(STANDARD_SHIPPING_PAISE / 100).toFixed(2)} INR`;
+        const shippingPrice = "0.00 INR";
 
         const additionalImages = product.gallery
           .map((g) => g.url)

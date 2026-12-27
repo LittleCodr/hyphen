@@ -102,6 +102,9 @@ export default function CartPage() {
 
           <aside className="h-fit rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--shadow-soft)] lg:col-span-4">
             <h2 className="font-display text-base font-semibold">Order Summary</h2>
+            <div className="mt-3 rounded-xl bg-[var(--color-bg-sage)] px-3.5 py-2 text-xs font-semibold text-[#15803d]">
+              ✓ FREE Pan-India Delivery Included — No Minimum Order!
+            </div>
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span>Subtotal</span>
@@ -115,7 +118,7 @@ export default function CartPage() {
               )}
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span className="tabular-nums">
+                <span className="font-semibold text-[var(--color-status-success)] tabular-nums">
                   {totals.shippingPaise === 0 ? "FREE" : formatINR(totals.shippingPaise)}
                 </span>
               </div>
@@ -140,7 +143,7 @@ export default function CartPage() {
             <div>
               <p className="text-xs font-medium text-[var(--color-ink-secondary)]">
                 {items.reduce((s, i) => s + i.quantity, 0)} items •{" "}
-                {totals.shippingPaise === 0 ? "Complimentary Shipping" : `Shipping ${formatINR(totals.shippingPaise)}`}
+                {totals.shippingPaise === 0 ? "FREE Pan-India Delivery" : `Shipping ${formatINR(totals.shippingPaise)}`}
               </p>
               <p className="text-base font-bold tabular-nums text-[#121212]">
                 Total: {formatINR(totals.totalPaise)}

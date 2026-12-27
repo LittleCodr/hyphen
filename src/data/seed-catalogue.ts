@@ -152,7 +152,7 @@ export const SEED_COLLECTIONS: Collection[] = [
       },
       {
         question: "What coupon codes work on HYPHEN bestsellers?",
-        answer: "Prepaid orders on shophyphen.in qualify for WELCOME (5% off), GLOW10 (10% off above ₹699), HYPHEN100 (₹100 off above ₹999), and HYPHEN15 (15% off above ₹1,499), plus free shipping at ₹499+.",
+        answer: "Prepaid orders on shophyphen.in qualify for WELCOME (5% off), GLOW10 (10% off above ₹699), HYPHEN100 (₹100 off above ₹999), and HYPHEN15 (15% off above ₹1,499), plus FREE pan-India shipping on all orders with no minimum.",
       },
     ],
   },
@@ -1139,7 +1139,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     keyTakeaways: [
       "Clear Vanilla & Peach balms (₹240) work well both under lipstick and as an overnight peptide lip mask.",
       "Tinted VIP shades—Hazel (Peachy Nude), Orchid (Mauve), Jelly Glaze (Red), Marshmallow (Pink), and Vintage (Plumish Brown)—add buildable sheer color with 1% Vitamin E & 2% Squalane at ₹279.",
-      "Buying the 3-pack Juicy Lips Or Nothing Kit (₹729) brings effective cost lower plus qualifies for free pan-India shipping and prepaid coupon savings.",
+      "Buying the 3-pack Juicy Lips Or Nothing Kit (₹729) brings effective cost lower plus qualifies for prepaid coupon savings on top of FREE pan-India shipping on all orders.",
     ],
     comparisonRows: [
       {
@@ -1221,7 +1221,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     keyTakeaways: [
       "Founded in 2023 with co-founder Kriti Sanon and parent entity Kreative Beauty Private Limited, built around merging multiple actives in single clean formulas.",
       "All 68 verified SKUs are priced transparently in INR (₹209 to ₹1,029 bundles) with disclosed customer review scores synced from verified purchases.",
-      "Prepaid checkout on shophyphen.in supports UPI, Cards & NetBanking with active discounts (WELCOME, GLOW10, HYPHEN100, HYPHEN15) and free India shipping at ₹499+.",
+      "Prepaid checkout on shophyphen.in supports UPI, Cards & NetBanking with active discounts (WELCOME, GLOW10, HYPHEN100, HYPHEN15) and FREE pan-India shipping on every order (no minimum cart value).",
     ],
     comparisonRows: [
       {
@@ -1276,7 +1276,7 @@ export const SEED_ARTICLES: EditorialArticle[] = [
     content: [
       "What sets HYPHEN apart in India's crowded skincare space is its 'hyphenated' multi-active philosophy: pairing proven actives (like Niacinamide + Alpha Arbutin, Vitamin C + Vitamin E + Ferulic Acid, or Ceramides + Peptides) with soothing botanicals to minimize complicated 8-step routines.",
       "Every formula on shophyphen.in lists active concentrations, size, INR pricing, usage steps, and verified customer review scores across 68 active SKUs—from ₹209 cleansers and ₹240 peptide lip balms up to ₹559 Copper Peptide serum and full AM/PM routine kits.",
-      "Prepaid checkout offers tiered coupon savings right in your bag: use code WELCOME for 5% off, GLOW10 for 10% off orders ₹699+, HYPHEN100 for ₹100 off ₹999+, or HYPHEN15 for 15% off ₹1,499+, with complimentary shipping above ₹499.",
+      "Prepaid checkout offers tiered coupon savings right in your bag: use code WELCOME for 5% off, GLOW10 for 10% off orders ₹699+, HYPHEN100 for ₹100 off ₹999+, or HYPHEN15 for 15% off ₹1,499+, with FREE pan-India shipping on every order regardless of cart value.",
     ],
     readTimeMinutes: 4,
     author: "HYPHEN Editorial & Formulation Desk",

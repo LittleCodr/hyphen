@@ -9,19 +9,20 @@ import {
 import type { Coupon } from "@/types/commerce";
 
 describe("Pricing & Coupon Calculator", () => {
-  it("calculates free shipping above threshold", () => {
-    const totals = calculateCartTotals([{ unitPricePaise: 57500, quantity: 1 }]);
-    expect(totals.subtotalPaise).toBe(57500);
-    expect(totals.shippingPaise).toBe(0);
-    expect(totals.totalPaise).toBe(57500);
-    expect(totals.amountToFreeShippingPaise).toBe(0);
-  });
+  it("gives free shipping on orders above ₹499 as well as small orders with no minimum cart value", () => {
+    expect(FREE_SHIPPING_THRESHOLD_PAISE).toBe(0);
+    expect(STANDARD_SHIPPING_PAISE).toBe(0);
 
-  it("adds standard shipping below threshold", () => {
-    const totals = calculateCartTotals([{ unitPricePaise: 39900, quantity: 1 }]);
-    expect(totals.shippingPaise).toBe(STANDARD_SHIPPING_PAISE);
-    expect(totals.totalPaise).toBe(39900 + STANDARD_SHIPPING_PAISE);
-    expect(totals.amountToFreeShippingPaise).toBe(FREE_SHIPPING_THRESHOLD_PAISE - 39900);
+    const high = calculateCartTotals([{ unitPricePaise: 57500, quantity: 1 }]);
+    expect(high.subtotalPaise).toBe(57500);
+    expect(high.shippingPaise).toBe(0);
+    expect(high.totalPaise).toBe(57500);
+    expect(high.amountToFreeShippingPaise).toBe(0);
+
+    const small = calculateCartTotals([{ unitPricePaise: 20900, quantity: 1 }]);
+    expect(small.shippingPaise).toBe(0);
+    expect(small.totalPaise).toBe(20900);
+    expect(small.amountToFreeShippingPaise).toBe(0);
   });
 
   it("applies percentage coupon with maxDiscount cap", () => {

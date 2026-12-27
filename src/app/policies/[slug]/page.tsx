@@ -196,14 +196,14 @@ const SHIPPING_POLICY: PolicyDoc = {
   title: "Shipping, Delivery & Returns Policy",
   eyebrow: "Kreative Beauty Private Limited",
   subtitle:
-    "Dispatch timelines, complimentary shipping threshold, 1-hour cancellation window, and 48-hour claim support across India.",
-  effectiveNote: "Pan-India Dispatch from Multiple Warehouses",
+    "Dispatch timelines, FREE shipping on all orders (no minimum), 1-hour cancellation window, and 48-hour claim support across India.",
+  effectiveNote: "Pan-India FREE Dispatch • No Minimum Order",
   sections: [
     {
       id: "delivery-timeline",
       heading: "1. Shipping Fees & Delivery Timeline",
       paragraphs: [
-        "Orders above ₹499 qualify for complimentary standard shipping across India. Orders below ₹499 carry a flat ₹49 shipping fee.",
+        "Every order on shophyphen.in qualifies for FREE standard shipping across India — with no minimum order value requirement.",
         "You will enjoy speedy deliveries from our multiple warehouses across the country, with a typical delivery period of 5 to 7 working days. Live shipment tracking is available on our Order Status page.",
       ],
     },

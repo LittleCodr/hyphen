@@ -47,14 +47,7 @@ export function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const freeShipProgress = Math.min(
-    100,
-    Math.round(
-      ((totals.freeShippingThresholdPaise - totals.amountToFreeShippingPaise) /
-        totals.freeShippingThresholdPaise) *
-        100
-    )
-  );
+  const freeShipProgress = 100;
 
   const handleCouponSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,16 +88,17 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Free shipping progress */}
-        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-warm)] px-6 py-3">
-          <p className="text-xs font-medium text-[#121212]">
-            {totals.amountToFreeShippingPaise === 0
-              ? "Complimentary shipping unlocked!"
-              : `Add ${formatINR(totals.amountToFreeShippingPaise)} more for free shipping.`}
+        {/* Free shipping promotion */}
+        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-sage)] px-6 py-3">
+          <p className="text-xs font-semibold text-[#15803d]">
+            FREE Pan-India Delivery Unlocked — No Minimum Order!
           </p>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/10">
+          <p className="mt-0.5 text-[11px] text-[#121212]/75">
+            Every order ships free across India • Use GLOW10 on ₹699+ for extra 10% off
+          </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10">
             <div
-              className="h-full rounded-full bg-[#121212] transition-all duration-300"
+              className="h-full rounded-full bg-[#15803d] transition-all duration-300"
               style={{ width: `${freeShipProgress}%` }}
             />
           </div>
@@ -266,8 +260,8 @@ export function CartDrawer() {
                 </div>
               )}
               <div className="flex justify-between text-[var(--color-ink-secondary)]">
-                <span>Shipping</span>
-                <span className="tabular-nums">
+                <span>Shipping (No Min. Order)</span>
+                <span className="font-semibold text-[var(--color-status-success)] tabular-nums">
                   {totals.shippingPaise === 0 ? "FREE" : formatINR(totals.shippingPaise)}
                 </span>
               </div>

@@ -9,8 +9,8 @@ import {
   ChevronRight,
   FlaskConical,
   HeartHandshake,
-  Leaf,
   ShieldCheck,
+  Truck,
 } from "lucide-react";
 import { useGsapContext } from "@/hooks/useGsapContext";
 import { MOTION_EASINGS, MOTION_TIMINGS } from "@/lib/motion/timings";
@@ -44,7 +44,7 @@ const HERO_SLIDES = [
 ];
 
 const TRUST_PILLARS = [
-  { icon: Leaf, label: "Clinically Formulated" },
+  { icon: Truck, label: "Free Delivery • No Min. Order" },
   { icon: FlaskConical, label: "Dermatologically Tested" },
   { icon: ShieldCheck, label: "Clean & 100% Vegan" },
   { icon: HeartHandshake, label: "Made For Indian Skin" },

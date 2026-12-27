@@ -1,7 +1,7 @@
 import type { CartItem, CartTotals, Coupon, FreeGiftItem } from "@/types/commerce";
 
-export const FREE_SHIPPING_THRESHOLD_PAISE = 49900; // INR 499
-export const STANDARD_SHIPPING_PAISE = 4900; // INR 49
+export const FREE_SHIPPING_THRESHOLD_PAISE = 0; // Free pan-India delivery on all orders (no minimum cart requirement)
+export const STANDARD_SHIPPING_PAISE = 0; // INR 0
 export const GST_RATE_PERCENT = 18; // Inclusive GST for skincare in India
 export const MAX_COUPON_DISCOUNT_RATIO = 0.35; // 35% max cap per blueprint
 
@@ -107,10 +107,7 @@ export function calculateCartTotals(
   );
   const netMerchandisePaise = Math.max(0, subtotalPaise - discountPaise);
 
-  const shippingPaise =
-    netMerchandisePaise === 0 || netMerchandisePaise >= FREE_SHIPPING_THRESHOLD_PAISE
-      ? 0
-      : STANDARD_SHIPPING_PAISE;
+  const shippingPaise = 0;
 
   const totalPaise = netMerchandisePaise + shippingPaise;
 

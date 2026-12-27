@@ -135,6 +135,10 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
       const ld = buildProductJsonLd(product);
       const offer = ld.offers as Record<string, unknown>;
       expect(offer.price).toBe((first.pricePaise / 100).toFixed(2));
+      const shipping = offer.shippingDetails as Record<string, unknown>;
+      const shippingRate = shipping.shippingRate as Record<string, unknown>;
+      expect(shippingRate.value).toBe("0.00");
+      expect(shippingRate.currency).toBe("INR");
       const spec = offer.priceSpecification as Record<string, unknown>;
       expect(spec["@type"]).toBe("UnitPriceSpecification");
       expect(spec.priceType).toBe("https://schema.org/StrikethroughPrice");
@@ -146,6 +150,7 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
     }
 
     const xml = buildGoogleMerchantFeedXml(SEED_PRODUCTS);
+    expect(xml).not.toContain("<g:price>49.00 INR</g:price>");
     for (const product of SEED_PRODUCTS) {
       const first = product.variants[0]!;
       expect(xml).toContain(`<g:price>${(first.compareAtPricePaise! / 100).toFixed(2)} INR</g:price>`);

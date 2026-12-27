@@ -1024,7 +1024,7 @@ export default function CheckoutPage() {
             Secure Checkout
           </h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-sage)] px-3.5 py-1 text-xs font-semibold text-[#15803d]">
-            <Lock className="h-3.5 w-3.5" /> 100% Prepaid Only (Cashfree UPI, Cards &amp; NetBanking)
+            <Lock className="h-3.5 w-3.5" /> FREE Pan-India Delivery • 100% Prepaid (UPI, Cards &amp; NetBanking)
           </span>
         </div>
 
@@ -1453,9 +1453,9 @@ export default function CheckoutPage() {
               )}
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span className="tabular-nums">
+                <span className="font-semibold text-[var(--color-status-success)] tabular-nums">
                   {totals.shippingPaise === 0
-                    ? "FREE"
+                    ? "FREE (No Min. Order)"
                     : formatINR(totals.shippingPaise)}
                 </span>
               </div>
@@ -1481,7 +1481,7 @@ export default function CheckoutPage() {
                 <p className="text-xs font-semibold text-[#121212]">
                   {items.reduce((s, i) => s + i.quantity, 0)} items •{" "}
                   {totals.shippingPaise === 0
-                    ? "Free Shipping"
+                    ? "Free Delivery (No Min.)"
                     : `Shipping ${formatINR(totals.shippingPaise)}`}
                 </p>
                 <p className="text-base font-bold tabular-nums text-[#121212]">
