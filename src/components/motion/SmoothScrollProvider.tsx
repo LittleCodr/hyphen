@@ -7,12 +7,14 @@ import { getGsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 
 /**
- * Coordinates Lenis smooth wheel scrolling with GSAP ScrollTrigger across routes
- * while preserving native scroll behavior inside drawers/modals and for reduced-motion users.
+ * Coordinates Lenis smooth wheel scrolling with GSAP ScrollTrigger across routes,
+ * resets scroll position to the top on page switches, and preserves native
+ * scroll behavior inside drawers/modals and for reduced-motion users.
  */
 export function SmoothScrollProvider() {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
+  const prevPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -45,12 +47,38 @@ export function SmoothScrollProvider() {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const { ScrollTrigger } = getGsap();
+    const isRouteSwitch =
+      prevPathRef.current !== null && prevPathRef.current !== pathname;
+    prevPathRef.current = pathname;
+
+    const resetToTop = () => {
+      if (window.location.hash) return;
+      const lenis = lenisRef.current;
+      if (lenis) {
+        lenis.stop();
+        lenis.scrollTo(0, { immediate: true, force: true });
+        lenis.start();
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    if (isRouteSwitch) {
+      resetToTop();
+    }
+
     const frame = requestAnimationFrame(() => {
-      lenisRef.current?.resize();
-      ScrollTrigger.refresh();
+      if (isRouteSwitch) {
+        resetToTop();
+      }
+      if (!prefersReducedMotion()) {
+        const { ScrollTrigger } = getGsap();
+        lenisRef.current?.resize();
+        ScrollTrigger.refresh();
+      }
     });
+
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
