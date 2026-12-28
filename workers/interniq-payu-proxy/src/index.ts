@@ -19,6 +19,11 @@ const ALLOWED_RETURN_ORIGINS = new Set([
   "https://www.myinternships.online",
   "https://internshipshub.in",
   "https://www.internshipshub.in",
+  "https://namonarayanaghee.com",
+  "https://www.namonarayanaghee.com",
+  "https://namonarayanaghee.store",
+  "https://www.namonarayanaghee.store",
+  "https://elvishyadav.pages.dev",
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:5173",
@@ -87,6 +92,17 @@ const BRAND_META: Record<string, BrandMeta> = {
     defaultEmailDomain: "candidate.internshipshub.in",
     defaultProduct: "InternshipsHub Registration",
   },
+  namonarayanaghee: {
+    tag: "namonarayanaghee",
+    badge: "NAMO NARAYANA™ ENCRYPTED PAY",
+    title: "Securing Namo Narayana Payment | PayU Gateway",
+    accentHex: "#4B2029",
+    defaultOrigin: "https://namonarayanaghee.com",
+    defaultSuccessPath: "/checkout/success",
+    defaultCancelPath: "/checkout",
+    defaultEmailDomain: "customer.namonarayanaghee.com",
+    defaultProduct: "Namo Narayana A2 Gir Cow Ghee",
+  },
 };
 
 const CORS_HEADERS: Record<string, string> = {
@@ -127,6 +143,9 @@ function resolveBrandMeta(brandOrSource?: string | null, returnUrlOrOrigin?: str
   if (hint.includes("myinternships")) return BRAND_META.myinternships;
   if (hint.includes("internshipshub") || hint.includes("masai") || hint.includes("ihub")) {
     return BRAND_META.internshipshub;
+  }
+  if (hint.includes("namonarayana") || hint.includes("elvishyadav")) {
+    return BRAND_META.namonarayanaghee;
   }
   return BRAND_META.shophyphen;
 }
@@ -742,10 +761,13 @@ const handler = {
         params.error ||
         "PayU payment was cancelled or could not be verified.";
 
+      const returnParsedPath = new URL(returnBase).pathname;
       const cancelPath =
         meta.tag === "myinternships" && udf4 && udf4 !== "interniq"
           ? `/apply/${udf4}`
-          : meta.defaultCancelPath;
+          : returnParsedPath.includes("/track-order")
+            ? "/track-order"
+            : meta.defaultCancelPath;
       const failDest = new URL(`${returnOrigin}${cancelPath}`);
       failDest.searchParams.set("orderId", orderId);
       failDest.searchParams.set("txnid", txnid);
