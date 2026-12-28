@@ -5,9 +5,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import {
-  CASHFREE_PROXY_HOST,
-  buildCashfreeProxyUrl,
-} from "@/lib/payments/cashfree-proxy";
+  PAYU_PROXY_HOST,
+  buildPayuProxyPageUrl,
+} from "@/lib/payments/payu-proxy";
 
 function PayProxyContent() {
   const searchParams = useSearchParams();
@@ -35,14 +35,15 @@ function PayProxyContent() {
       return;
     }
 
-    const proxyUrl = buildCashfreeProxyUrl({
+    const proxyUrl = buildPayuProxyPageUrl({
+      txnid: orderId,
       orderId,
+      orderNumber: orderId,
       amountPaise,
-      customerName: name,
-      customerEmail: email,
-      customerPhone: phone,
-      productInfo: productinfo || `HYPHEN Skincare Order #${orderId}`,
-      embed: false,
+      firstname: name,
+      email,
+      phone,
+      productinfo: productinfo || `HYPHEN Skincare Order #${orderId}`,
     });
     window.location.replace(proxyUrl);
   }, [orderId, amountPaise, name, email, phone, productinfo]);
@@ -74,7 +75,7 @@ function PayProxyContent() {
         <Loader2 className="h-8 w-8 animate-spin text-[#D8F151]" />
         <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-white">
           <Lock className="h-3.5 w-3.5 text-[#D8F151]" /> Redirecting to{" "}
-          {CASHFREE_PROXY_HOST} Cashfree Gateway...
+          {PAYU_PROXY_HOST} PayU Gateway...
         </p>
       </div>
     </div>

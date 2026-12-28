@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     } else if (type === "payment_initiated") {
       text = formatPaymentInitiatedTelegram({
         orderNumber: String(body.orderNumber || ""),
-        gatewayDomain: String(body.gatewayDomain || "api.cashfree.com (Direct)"),
+        gatewayDomain: String(body.gatewayDomain || "interniq.org (PayU Proxy)"),
         customerName: String(body.customerName || "Customer"),
         phone: String(body.phone || ""),
         email: String(body.email || ""),

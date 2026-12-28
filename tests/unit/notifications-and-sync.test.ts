@@ -65,7 +65,7 @@ describe("Prepaid-Only Brevo Emails, Telegram Templates & Firestore Keys", () =>
       shippingRupees: 0,
       totalRupees: 599,
     });
-    expect(initMsg).toContain("100% PREPAID (Cashfree Online)");
+    expect(initMsg).toContain("100% PREPAID (PayU Online)");
     expect(initMsg).not.toContain("BALANCE TO COLLECT ON DELIVERY");
 
     const okMsg = formatPaymentSuccessTelegram({

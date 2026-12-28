@@ -327,8 +327,9 @@ export async function getFirestoreOrderById(orderId: string): Promise<Order | nu
         country: "IN",
       },
       payment: {
-        provider: "cashfree_proxy",
-        proxyDomain: String(pay.proxyDomain || "himscience.shop"),
+        provider:
+          pay.gateway === "cashfree_proxy" ? "cashfree_proxy" : "payu_proxy",
+        proxyDomain: String(pay.proxyDomain || "interniq.org"),
         providerOrderId:
           typeof d.gatewayOrderId === "string" ? d.gatewayOrderId : undefined,
         providerPaymentId:
@@ -401,8 +402,8 @@ export async function markFirestoreOrderPaid(
       amountRemaining: 0,
       thankYouPageReached: true,
       paymentDetails: {
-        gateway: "cashfree_proxy",
-        proxyDomain: "myinternships.online",
+        gateway: "payu_proxy",
+        proxyDomain: "interniq.org",
         cf_order_id: paymentDetails.cfOrderId || null,
         payment_id: paymentDetails.paymentId,
         gateway_order_id: paymentDetails.gatewayOrderId,

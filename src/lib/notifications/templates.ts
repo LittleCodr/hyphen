@@ -143,7 +143,7 @@ export function buildOrderConfirmationEmail(params: {
                 <td>
                   <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#6B7280;letter-spacing:0.08em;">Order Reference</div>
                   <div style="margin-top:4px;font-family:monospace;font-size:16px;font-weight:700;color:#121212;">#${params.orderNumber}</div>
-                  ${params.paymentId ? `<div style="margin-top:4px;font-size:11px;color:#6B7280;">Cashfree Ref: ${params.paymentId}</div>` : ""}
+                  ${params.paymentId ? `<div style="margin-top:4px;font-size:11px;color:#6B7280;">Payment Ref: ${params.paymentId}</div>` : ""}
                 </td>
                 <td align="right" valign="top">
                   <div style="font-size:24px;font-weight:800;color:#121212;">${formatINR(params.totalPaise)}</div>
@@ -499,7 +499,7 @@ export function formatPaymentInitiatedTelegram(params: {
     "------------------------------",
     `Order ID: #${params.orderNumber}`,
     "Status: ⏳ PENDING GATEWAY PAYMENT",
-    "Payment Method: 100% PREPAID (Cashfree Online)",
+    "Payment Method: 100% PREPAID (PayU Online)",
     `Gateway Domain: ${params.gatewayDomain}`,
     "",
     "👤 Customer Details:",
@@ -553,7 +553,7 @@ export function formatPaymentSuccessTelegram(params: {
     `Order ID: #${params.orderNumber}`,
     `Payment ID: ${params.paymentId}`,
     "Status: ✅ 100% PAID & VERIFIED",
-    "Payment Mode: 100% PREPAID (Cashfree)",
+    "Payment Mode: 100% PREPAID (PayU)",
     "Courier Instruction: COLLECT ₹0 CASH ON DELIVERY",
     "",
     "👤 Customer Details:",

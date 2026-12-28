@@ -1,0 +1,30 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "interniq-payu-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-28",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "interniq.org/payu-proxy*",
+      "zone_name": "interniq.org"
+    },
+    {
+      "pattern": "interniq.org/api/payu/*",
+      "zone_name": "interniq.org"
+    },
+    {
+      "pattern": "www.interniq.org/payu-proxy*",
+      "zone_name": "interniq.org"
+    },
+    {
+      "pattern": "www.interniq.org/api/payu/*",
+      "zone_name": "interniq.org"
+    }
+  ]
+}

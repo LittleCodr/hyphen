@@ -11,7 +11,7 @@ import {
   fetchFirestoreAdminSnapshot,
   updateFirestoreOrderStatusClient,
 } from "@/lib/firebase/firestore-sync";
-import { listLocalOrders } from "@/lib/payments/cashfree-proxy";
+import { listLocalOrders } from "@/lib/payments/payu-proxy";
 import { formatINR } from "@/lib/pricing/calculator";
 import type {
   AuditLogEntry,

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Loader2,
@@ -10,7 +9,6 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
-  X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -21,26 +19,20 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
-  CASHFREE_PROXY_HOST,
-  CASHFREE_PROXY_ORIGIN,
-  buildCashfreeProxyUrl,
-  getLocalOrder,
+  PAYU_PROXY_HOST,
+  PAYU_PROXY_ORIGIN,
+  buildPayuProxyPageUrl,
   isAdminTestEmail,
   saveLocalOrder,
-} from "@/lib/payments/cashfree-proxy";
+} from "@/lib/payments/payu-proxy";
 import {
   createFirestoreOrder,
   initializeAnonymousAuth,
   logAbandonedCart,
-  markFirestoreOrderPaid,
-  markFirestoreThankYouReached,
   saveUserCheckoutProfile,
-  updateAbandonedCartStatus,
 } from "@/lib/firebase/firestore-sync";
 import {
-  captureAdAttribution,
   notifyPaymentInitiatedClient,
-  notifyPaymentSuccessClientFallback,
   trackAdLeadActionClient,
 } from "@/lib/notifications/client";
 import { formatINR, getFreeGiftsForCart } from "@/lib/pricing/calculator";
@@ -103,8 +95,7 @@ const FIELD_ORDER: CheckoutFieldKey[] = [
 ];
 
 export default function CheckoutPage() {
-  const router = useRouter();
-  const { items, coupon, couponError, totals, applyCoupon, removeCoupon, clearCart } =
+  const { items, coupon, couponError, totals, applyCoupon, removeCoupon } =
     useCart();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -139,12 +130,7 @@ export default function CheckoutPage() {
   const contactCompletedRef = useRef(false);
 
   const [processing, setProcessing] = useState(false);
-  const [verifyingPayment, setVerifyingPayment] = useState(false);
-  const [iframeUrl, setIframeUrl] = useState<string | null>(null);
-  const [isIframeOpen, setIsIframeOpen] = useState(false);
-  const [iframeOpened, setIframeOpened] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const activeSessionRef = useRef<ActiveOrderSession | null>(null);
 
   const adminTestActive = isAdminTestEmail(form.email);
   const freeGifts = useMemo(() => getFreeGiftsForCart(items), [items]);
@@ -497,266 +483,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const finalizeVerifiedOrder = useCallback(
-    async (
-      session: ActiveOrderSession,
-      payload: { paymentId?: string; cfOrderId?: string }
-    ) => {
-      setVerifyingPayment(true);
-      setServerError(null);
-
-      try {
-        let verifiedOnServer = false;
-        let resolvedPaymentId = payload.paymentId;
-        const localOrd =
-          getLocalOrder(session.orderId) || getLocalOrder(session.gatewayOrderId);
-
-        const serverVerifyRes = await fetch("/api/payments/cashfree-verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId: session.orderId,
-            gatewayOrderId: session.gatewayOrderId,
-            cfOrderId: payload.cfOrderId,
-            paymentId: payload.paymentId,
-            attribution: captureAdAttribution(),
-            orderSnapshot: localOrd
-              ? {
-                  orderNumber: localOrd.orderNumber,
-                  customerName: localOrd.shippingAddressSnapshot.name,
-                  customerEmail: localOrd.shippingAddressSnapshot.email,
-                  customerPhone: localOrd.shippingAddressSnapshot.phone,
-                  shippingAddress: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
-                  totalPaise: localOrd.totals.totalPaise,
-                  couponCode: localOrd.couponCode,
-                  items: localOrd.items.map((i) => ({
-                    name: i.productName,
-                    size: i.size,
-                    quantity: i.quantity,
-                    lineTotalPaise: i.lineTotalPaise,
-                  })),
-                }
-              : undefined,
-          }),
-        });
-
-        const data = (await serverVerifyRes.json().catch(() => ({}))) as {
-          verified?: boolean;
-          orderStatus?: string;
-          paymentId?: string;
-          error?: string;
-        };
-
-        if (!serverVerifyRes.ok || !data.verified) {
-          throw new Error(
-            data.error ||
-              `Payment verification pending (status: ${data.orderStatus || "UNKNOWN"}).`
-          );
-        }
-
-        verifiedOnServer = true;
-        if (data.paymentId) resolvedPaymentId = data.paymentId;
-
-        const finalPaymentId = resolvedPaymentId || `CF_${session.orderNumber}`;
-        if (localOrd) {
-          localOrd.status = "confirmed";
-          localOrd.payment.provider = "cashfree_proxy";
-          localOrd.payment.proxyDomain = CASHFREE_PROXY_HOST;
-          localOrd.payment.providerOrderId = session.gatewayOrderId;
-          localOrd.payment.providerPaymentId = finalPaymentId;
-          localOrd.payment.status = "captured";
-          localOrd.updatedAt = new Date().toISOString();
-          saveLocalOrder(localOrd);
-        }
-
-        await Promise.allSettled([
-          markFirestoreThankYouReached(session.orderId),
-          markFirestoreOrderPaid(session.orderId, {
-            paymentId: finalPaymentId,
-            cfOrderId: payload.cfOrderId,
-            gatewayOrderId: session.gatewayOrderId,
-          }),
-          updateAbandonedCartStatus(
-            session.customerPhone,
-            session.customerEmail,
-            "paid",
-            { orderId: session.orderId }
-          ),
-        ]);
-
-        if (!verifiedOnServer && localOrd) {
-          notifyPaymentSuccessClientFallback({
-            orderNumber: session.orderNumber,
-            paymentId: finalPaymentId,
-            customerName: localOrd.shippingAddressSnapshot.name,
-            phone: localOrd.shippingAddressSnapshot.phone,
-            email: localOrd.shippingAddressSnapshot.email,
-            address: `${localOrd.shippingAddressSnapshot.addressLine1}, ${localOrd.shippingAddressSnapshot.city}, ${localOrd.shippingAddressSnapshot.state} ${localOrd.shippingAddressSnapshot.postalCode}`,
-            items: localOrd.items.map((i) => ({
-              name: i.productName,
-              size: i.size,
-              qty: i.quantity,
-              lineTotalRupees: i.lineTotalPaise / 100,
-            })),
-            totalRupees: session.amountPaise / 100,
-          });
-        }
-
-        trackEvent("purchase", {
-          transaction_id: session.orderNumber,
-          currency: "INR",
-          value: session.amountPaise / 100,
-        });
-
-        clearCart();
-        try {
-          window.localStorage.removeItem(CHECKOUT_DRAFT_KEY);
-        } catch {
-          // ignore
-        }
-        toast(`Order ${session.orderNumber} confirmed!`, "success");
-        router.push(
-          `/checkout/success?orderId=${encodeURIComponent(
-            session.orderId
-          )}&gatewayOrderId=${encodeURIComponent(
-            session.gatewayOrderId
-          )}&paymentId=${encodeURIComponent(finalPaymentId)}${
-            payload.cfOrderId
-              ? `&cf_order_id=${encodeURIComponent(payload.cfOrderId)}`
-              : ""
-          }&gateway=cashfree&status=success`
-        );
-      } catch (err) {
-        setServerError(
-          err instanceof Error
-            ? err.message
-            : "Payment received, but verification encountered a delay. Please check Orders."
-        );
-      } finally {
-        setVerifyingPayment(false);
-        setProcessing(false);
-      }
-    },
-    [clearCart, router, toast]
-  );
-
-  const handleCancelledAttempt = useCallback(
-    (reason: string, errMessage?: string) => {
-      setIsIframeOpen(false);
-      setIframeUrl(null);
-      setIframeOpened(false);
-      setProcessing(false);
-      const session = activeSessionRef.current;
-      const phone = session?.customerPhone || cleanIndianPhone(form.phone);
-      const email =
-        session?.customerEmail ||
-        form.email.trim() ||
-        (phone ? synthesizeFallbackEmail(phone) : "");
-      setServerError(
-        errMessage ||
-          "Payment did not complete. Please retry to finish your HYPHEN order."
-      );
-      if (phone || email) {
-        void updateAbandonedCartStatus(phone, email, "failed", {
-          ...(session?.orderId ? { orderId: session.orderId } : {}),
-          failedReason: reason.slice(0, 280),
-        });
-      }
-      if (!errMessage) {
-        toast(
-          "Payment window closed. Complete your payment whenever you're ready.",
-          "info"
-        );
-      }
-    },
-    [form.email, form.phone, toast]
-  );
-
-  // Cross-Origin postMessage Listener strictly validated against myinternships.online
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.includes(CASHFREE_PROXY_HOST)) return;
-      const data = event.data as Record<string, unknown> | null;
-      if (!data || typeof data !== "object") return;
-
-      const msgType = typeof data.type === "string" ? data.type : "";
-      const session = activeSessionRef.current;
-
-      if (msgType === "SEAMLESS_PAYMENT_OPENED" || msgType === "CASHFREE_OPENED") {
-        setIframeOpened(true);
-        setProcessing(false);
-        return;
-      }
-
-      if (
-        msgType === "CASHFREE_SUCCESS" ||
-        msgType === "SEAMLESS_PAYMENT_SUCCESS"
-      ) {
-        setIsIframeOpen(false);
-        setIframeUrl(null);
-        setIframeOpened(false);
-        const nestedPayload =
-          typeof data.payload === "object" && data.payload !== null
-            ? (data.payload as Record<string, unknown>)
-            : null;
-        const resolvedOrderId =
-          (typeof nestedPayload?.orderId === "string" && nestedPayload.orderId) ||
-          (typeof nestedPayload?.order_id === "string" && nestedPayload.order_id) ||
-          (typeof data.orderId === "string" && data.orderId) ||
-          (typeof data.order_id === "string" && data.order_id) ||
-          session?.gatewayOrderId ||
-          "";
-        const paymentId =
-          (typeof nestedPayload?.paymentId === "string" && nestedPayload.paymentId) ||
-          (typeof nestedPayload?.cf_payment_id === "string" &&
-            nestedPayload.cf_payment_id) ||
-          (typeof nestedPayload?.payment_id === "string" &&
-            nestedPayload.payment_id) ||
-          (typeof data.paymentId === "string" && data.paymentId) ||
-          (typeof data.payment_id === "string" && data.payment_id) ||
-          (typeof data.cf_payment_id === "string" && data.cf_payment_id) ||
-          undefined;
-        const cfOrderId =
-          nestedPayload?.cf_order_id !== undefined
-            ? String(nestedPayload.cf_order_id)
-            : data.cf_order_id !== undefined
-            ? String(data.cf_order_id)
-            : undefined;
-
-        if (session) {
-          void finalizeVerifiedOrder(session, { paymentId, cfOrderId });
-        } else if (resolvedOrderId) {
-          clearCart();
-          router.push(
-            `/checkout/success?orderId=${encodeURIComponent(
-              resolvedOrderId
-            )}&gateway=cashfree&status=success`
-          );
-        }
-      } else if (
-        msgType === "CASHFREE_DISMISSED" ||
-        msgType === "SEAMLESS_PAYMENT_DISMISSED"
-      ) {
-        handleCancelledAttempt("Customer closed Cashfree payment modal");
-      } else if (
-        msgType === "CASHFREE_FAILED" ||
-        msgType === "CASHFREE_ERROR" ||
-        msgType === "SEAMLESS_PAYMENT_ERROR" ||
-        msgType === "SEAMLESS_PAYMENT_FAILED"
-      ) {
-        const errMsg =
-          typeof data.error === "string"
-            ? data.error
-            : "Payment was not completed. Please try again.";
-        handleCancelledAttempt(errMsg, errMsg);
-      }
-    };
-
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, [clearCart, finalizeVerifiedOrder, handleCancelledAttempt, router]);
-
-  if (items.length === 0 && !verifyingPayment) {
+  if (items.length === 0 && !processing) {
     return (
       <div className="container-editorial py-16 text-center">
         <h1 className="font-display text-2xl font-medium">Your bag is empty</h1>
@@ -919,8 +646,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "cashfree_proxy",
-          proxyDomain: CASHFREE_PROXY_HOST,
+          provider: "payu_proxy",
+          proxyDomain: PAYU_PROXY_HOST,
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -931,7 +658,7 @@ export default function CheckoutPage() {
             toStatus: "pending_payment",
             actor: effectiveEmail,
             source: "checkout",
-            reason: "Initiated 100% Prepaid Cashfree Payment Gateway checkout.",
+            reason: `Initiated 100% Prepaid PayU checkout via ${PAYU_PROXY_HOST}.`,
             timestamp: now,
           },
         ],
@@ -939,7 +666,6 @@ export default function CheckoutPage() {
         updatedAt: now,
       };
       saveLocalOrder(localPendingOrder);
-      activeSessionRef.current = session;
 
       void Promise.allSettled([
         createFirestoreOrder({
@@ -972,7 +698,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: `${CASHFREE_PROXY_HOST} (Proxy)`,
+        gatewayDomain: `${PAYU_PROXY_HOST} (PayU Proxy)`,
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -997,25 +723,23 @@ export default function CheckoutPage() {
           ? `${items[0]!.name} (${items[0]!.size})`
           : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
 
-      const proxyUrl = buildCashfreeProxyUrl({
-        orderId: session.gatewayOrderId,
-        internalOrderId: session.orderId,
+      const payuProxyUrl = buildPayuProxyPageUrl({
+        txnid: session.gatewayOrderId,
+        orderId: session.orderId,
+        orderNumber: session.orderNumber,
         amountPaise: session.amountPaise,
-        customerName: address.name,
-        customerEmail: effectiveEmail,
-        customerPhone: cleanPhone,
-        productInfo: productSummary,
-        embed: true,
+        productinfo: productSummary,
+        firstname: address.name,
+        email: effectiveEmail,
+        phone: cleanPhone,
       });
 
-      setIframeOpened(false);
-      setIframeUrl(proxyUrl);
-      setIsIframeOpen(true);
+      window.location.assign(payuProxyUrl);
     } catch (err) {
       setServerError(
         err instanceof Error
           ? err.message
-          : "Network error while preparing Cashfree payment gateway."
+          : "Network error while preparing PayU payment gateway."
       );
       setProcessing(false);
     }
@@ -1025,10 +749,15 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href={CASHFREE_PROXY_ORIGIN}
+        href={PAYU_PROXY_ORIGIN}
         crossOrigin="anonymous"
       />
-      <link rel="dns-prefetch" href={CASHFREE_PROXY_ORIGIN} />
+      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
+      <link
+        rel="preconnect"
+        href="https://secure.payu.in"
+        crossOrigin="anonymous"
+      />
 
       <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-5">
@@ -1056,7 +785,7 @@ export default function CheckoutPage() {
                 <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-cobalt)]" />
                 <span>
                   Admin Live Test Mode active for <strong>{form.email}</strong>{" "}
-                  — Cashfree gateway will charge <strong>₹1.00</strong>.
+                  — PayU gateway will charge <strong>₹1.00</strong>.
                 </span>
               </div>
             )}
@@ -1352,14 +1081,12 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={processing || verifyingPayment}
+              disabled={processing}
               data-testid="place-order-btn"
               className="w-full rounded-full bg-[var(--color-accent-lime)] py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#121212] transition-colors hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
             >
-              {verifyingPayment
-                ? "Verifying Payment with Cashfree..."
-                : processing
-                ? "Opening Cashfree Checkout..."
+              {processing
+                ? "Opening PayU Secure Checkout..."
                 : adminTestActive
                 ? `Pay ₹1.00 (Admin Test • Order Total ${formatINR(totals.totalPaise)})`
                 : `Pay ${formatINR(totals.totalPaise)} (100% Prepaid)`}
@@ -1367,7 +1094,7 @@ export default function CheckoutPage() {
 
             <p className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
               <ShieldCheck className="h-4 w-4" />
-              256-bit TLS encrypted Cashfree checkout. No COD — instant confirmation.
+              256-bit TLS encrypted PayU checkout. No COD — instant confirmation.
             </p>
           </form>
 
@@ -1518,13 +1245,11 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 form="checkout-form"
-                disabled={processing || verifyingPayment}
+                disabled={processing}
                 className="rounded-full bg-[var(--color-accent-lime)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#121212] shadow-xs hover:bg-[var(--color-accent-lime-hover)] disabled:opacity-50"
               >
-                {verifyingPayment
-                  ? "Confirming..."
-                  : processing
-                  ? "Opening..."
+                {processing
+                  ? "Opening PayU..."
                   : `Proceed to Pay ${
                       adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
                     }`}
@@ -1534,62 +1259,31 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      {/* HYPHEN-Branded Cross-Domain Cashfree Proxy Iframe Modal */}
-      {(isIframeOpen || verifyingPayment) && (
+      {/* HYPHEN-Branded Full-Screen PayU Gateway Redirect Overlay */}
+      {processing && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="HYPHEN Secure Cashfree Payment Gateway"
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/45 p-0 backdrop-blur-sm"
+          aria-label="HYPHEN Secure PayU Payment Gateway"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
         >
-          {(!iframeOpened || verifyingPayment) && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-              <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#121212] p-7 text-center text-white shadow-2xl">
-                <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D8F151]/35 bg-[#D8F151]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8F151]">
-                  <Lock className="h-3 w-3" /> HYPHEN™ Encrypted Pay
-                </div>
-                <div className="mt-5 flex justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D8F151]/30 bg-white/5">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#D8F151]" />
-                  </div>
-                </div>
-                <h3 className="mt-4 font-display text-lg font-medium text-white">
-                  {verifyingPayment
-                    ? "Confirming Payment..."
-                    : "Opening HYPHEN Cashfree"}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-white/70">
-                  {verifyingPayment
-                    ? "Verifying your payment status with Cashfree and locking in dispatch..."
-                    : `Preparing UPI QR, Cards & NetBanking for ${
-                        adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)
-                      }.`}
-                </p>
+          <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#121212] p-7 text-center text-white shadow-2xl">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D8F151]/35 bg-[#D8F151]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8F151]">
+              <Lock className="h-3 w-3" /> HYPHEN™ Encrypted Pay
+            </div>
+            <div className="mt-5 flex justify-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D8F151]/30 bg-white/5">
+                <Loader2 className="h-6 w-6 animate-spin text-[#D8F151]" />
               </div>
             </div>
-          )}
-
-          {isIframeOpen && (
-            <button
-              type="button"
-              onClick={() =>
-                handleCancelledAttempt("Customer closed Cashfree payment modal")
-              }
-              aria-label="Close payment window"
-              className="absolute right-4 top-4 z-[100000] flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white/95 text-[#121212] shadow-xl transition-transform hover:scale-105"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          )}
-
-          {isIframeOpen && iframeUrl && (
-            <iframe
-              src={iframeUrl}
-              title="HYPHEN Secure Cashfree Payment Gateway"
-              className="relative z-10 h-full w-full border-0 bg-transparent"
-              allow="payment *; clipboard-read *; clipboard-write *"
-            />
-          )}
+            <h3 className="mt-4 font-display text-lg font-medium text-white">
+              Opening HYPHEN PayU
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+              Redirecting to PayU Secure Checkout (UPI, Cards &amp; NetBanking) for{" "}
+              {adminTestActive ? "₹1.00" : formatINR(totals.totalPaise)}.
+            </p>
+          </div>
         </div>
       )}
     </>

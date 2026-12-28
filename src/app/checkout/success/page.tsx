@@ -18,6 +18,7 @@ import {
   saveLocalOrder,
   verifyCashfreeWithHub,
 } from "@/lib/payments/cashfree-proxy";
+import { verifyPayuWithHub } from "@/lib/payments/payu-proxy";
 import {
   getFirestoreOrderById,
   markFirestoreOrderPaid,
@@ -69,7 +70,7 @@ function CheckoutSuccessContent() {
     searchParams.get("cf_payment_id") ||
     undefined;
   const gatewayParam = (
-    searchParams.get("gateway") || "cashfree"
+    searchParams.get("gateway") || (rzpOrderId ? "razorpay" : "payu")
   ).toLowerCase();
   const statusParam = (searchParams.get("status") || "").toLowerCase();
   const errorParam = searchParams.get("error") || "";
@@ -94,7 +95,7 @@ function CheckoutSuccessContent() {
     if (statusParam === "failure" || statusParam === "failed") {
       setState("failed");
       setErrorMessage(
-        errorParam || "Your Cashfree payment was not completed. Please try again."
+        errorParam || "Your payment was not completed. Please try again."
       );
       return;
     }
@@ -170,16 +171,22 @@ function CheckoutSuccessContent() {
         return;
       }
 
-      // 2. Call Cloudflare Worker / backend Cashfree verification & notification dispatch
+      // 2. Call Cloudflare Worker / backend PayU (or legacy Cashfree) verification & notification dispatch
       try {
-        const res = await fetch("/api/payments/cashfree-verify", {
+        const verifyEndpoint =
+          gatewayParam === "cashfree"
+            ? "/api/payments/cashfree-verify"
+            : "/api/payments/payu-verify";
+        const res = await fetch(verifyEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId: hydratedOrd?.id || orderId,
             gatewayOrderId,
+            txnid: gatewayOrderId,
             cfOrderId,
             paymentId: paymentIdParam,
+            gatewayStatus: statusParam || "success",
             attribution: captureAdAttribution(),
             orderSnapshot: hydratedOrd
               ? {
@@ -208,11 +215,12 @@ function CheckoutSuccessContent() {
           };
           if (data.verified) {
             if (safetyTimer) clearTimeout(safetyTimer);
+            const fallbackPrefix = gatewayParam === "cashfree" ? "CF" : "PAYU";
             const finalPaymentId =
               data.paymentId ||
               data.order?.payment.providerPaymentId ||
               paymentIdParam ||
-              `CF_${gatewayOrderId}`;
+              `${fallbackPrefix}_${gatewayOrderId}`;
             const updatedOrder = data.order || hydratedOrd || null;
             if (updatedOrder) {
               updatedOrder.status = "confirmed";
@@ -252,13 +260,17 @@ function CheckoutSuccessContent() {
             orderStatus?: string;
             error?: string;
           };
-          if (errData.source === "cashfree_proxy" || errData.source === "cashfree_direct") {
+          if (
+            errData.source === "cashfree_proxy" ||
+            errData.source === "cashfree_direct" ||
+            errData.source === "payu_proxy"
+          ) {
             if (safetyTimer) clearTimeout(safetyTimer);
             if (!cancelled) {
               setState("failed");
               setErrorMessage(
                 errData.error ||
-                  `Payment not confirmed yet (Cashfree status: ${
+                  `Payment not confirmed yet (status: ${
                     errData.orderStatus || "PENDING"
                   }).`
               );
@@ -270,7 +282,65 @@ function CheckoutSuccessContent() {
         // Fallback to direct verification below
       }
 
-      // 3. Legacy Cashfree fallback only if explicitly ?gateway=cashfree
+      // 3. Direct proxy hub verification fallback
+      if (gatewayParam === "payu") {
+        const payuHub = await verifyPayuWithHub(
+          hydratedOrd?.payment.providerOrderId || gatewayOrderId,
+          orderId
+        );
+
+        if (safetyTimer) clearTimeout(safetyTimer);
+        if (cancelled) return;
+
+        if (payuHub.paid) {
+          const finalPaymentId =
+            payuHub.paymentId || paymentIdParam || `PAYU_${gatewayOrderId}`;
+          if (hydratedOrd) {
+            hydratedOrd.status = "confirmed";
+            hydratedOrd.payment.provider = "payu_proxy";
+            hydratedOrd.payment.status = "captured";
+            hydratedOrd.payment.providerPaymentId = finalPaymentId;
+            hydratedOrd.updatedAt = new Date().toISOString();
+            saveLocalOrder(hydratedOrd);
+            setOrder(hydratedOrd);
+
+            await Promise.allSettled([
+              markFirestoreOrderPaid(hydratedOrd.id, {
+                paymentId: finalPaymentId,
+                gatewayOrderId,
+              }),
+              updateAbandonedCartStatus(
+                hydratedOrd.shippingAddressSnapshot.phone,
+                hydratedOrd.shippingAddressSnapshot.email,
+                "paid",
+                { orderId: hydratedOrd.id }
+              ),
+            ]);
+
+            notifyPaymentSuccessClientFallback({
+              orderNumber: hydratedOrd.orderNumber,
+              paymentId: finalPaymentId,
+              customerName: hydratedOrd.shippingAddressSnapshot.name,
+              phone: hydratedOrd.shippingAddressSnapshot.phone,
+              email: hydratedOrd.shippingAddressSnapshot.email,
+              address: `${hydratedOrd.shippingAddressSnapshot.addressLine1}, ${hydratedOrd.shippingAddressSnapshot.city}, ${hydratedOrd.shippingAddressSnapshot.state} ${hydratedOrd.shippingAddressSnapshot.postalCode}`,
+              items: hydratedOrd.items.map((i) => ({
+                name: i.productName,
+                size: i.size,
+                qty: i.quantity,
+                lineTotalRupees: i.lineTotalPaise / 100,
+              })),
+              totalRupees: hydratedOrd.totals.totalPaise / 100,
+            });
+          }
+          clearCart();
+          setResolvedPaymentId(finalPaymentId);
+          setState("confirmed");
+          firePurchaseOnce(hydratedOrd, finalPaymentId);
+          return;
+        }
+      }
+
       if (gatewayParam === "cashfree") {
         const hub = await verifyCashfreeWithHub(
           hydratedOrd?.payment.providerOrderId || gatewayOrderId,
@@ -333,7 +403,8 @@ function CheckoutSuccessContent() {
       if (cancelled) return;
 
       if (statusParam === "success" || statusParam === "paid") {
-        const finalPaymentId = paymentIdParam || `CF_${gatewayOrderId}`;
+        const prefix = gatewayParam === "cashfree" ? "CF" : "PAYU";
+        const finalPaymentId = paymentIdParam || `${prefix}_${gatewayOrderId}`;
         if (hydratedOrd) {
           hydratedOrd.status = "confirmed";
           hydratedOrd.payment.status = "captured";
@@ -348,7 +419,7 @@ function CheckoutSuccessContent() {
         firePurchaseOnce(hydratedOrd, finalPaymentId);
       } else {
         setState("failed");
-        setErrorMessage("Payment not confirmed yet with Cashfree gateway.");
+        setErrorMessage("Payment not confirmed yet with PayU gateway.");
       }
     }
 
@@ -370,7 +441,7 @@ function CheckoutSuccessContent() {
               Confirming Your Payment...
             </h1>
             <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-              Verifying Cashfree transaction for reference{" "}
+              Verifying transaction for reference{" "}
               <span className="font-mono font-semibold">{gatewayOrderId}</span>.
             </p>
           </div>

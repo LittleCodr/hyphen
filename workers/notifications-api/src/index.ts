@@ -489,7 +489,7 @@ function buildOrderConfirmationEmail(params: {
                 <td>
                   <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#6B7280;">Order Reference</div>
                   <div style="margin-top:4px;font-family:monospace;font-size:16px;font-weight:700;color:#121212;">#${params.orderNumber}</div>
-                  <div style="margin-top:4px;font-size:11px;color:#6B7280;">Cashfree Ref: ${params.paymentId}</div>
+                  <div style="margin-top:4px;font-size:11px;color:#6B7280;">Payment Ref: ${params.paymentId}</div>
                 </td>
                 <td align="right" valign="top">
                   <div style="font-size:24px;font-weight:800;color:#121212;">${formatINR(params.totalPaise)}</div>
@@ -530,7 +530,7 @@ function buildOrderConfirmationEmail(params: {
     `Order Confirmed #${params.orderNumber}`,
     `Hi ${params.customerName},`,
     `Amount Paid Online: ${formatINR(params.totalPaise)} (₹0.00 cash due on delivery).`,
-    `Cashfree Ref: ${params.paymentId}`,
+    `Payment Ref: ${params.paymentId}`,
     `Delivery Address: ${params.shippingAddress}`,
     `Track Order: ${trackUrl}`,
   ].join("\n");
@@ -675,8 +675,8 @@ const handler = {
           "⚡ 2. PREPAID PAYMENT INITIATED ⚡",
           "------------------------------",
           `Order ID: #${body.orderNumber || ""}`,
-          "Payment Method: 100% PREPAID (Cashfree PG)",
-          `Gateway Domain: ${body.gatewayDomain || "myinternships.online (Proxy)"}`,
+          "Payment Method: 100% PREPAID (PayU PG)",
+          `Gateway Domain: ${body.gatewayDomain || "interniq.org (PayU Proxy)"}`,
           "",
           `👤 ${body.customerName || "Customer"} • ${body.phone || ""} • ${body.email || ""}`,
           `📍 ${body.address || ""}, ${body.city || ""}, ${body.state || ""} ${body.postalCode || ""}`,
@@ -792,8 +792,8 @@ const handler = {
         orderId,
         orderNumber,
         payment: {
-          provider: "cashfree_proxy",
-          proxyDomain: "myinternships.online",
+          provider: "payu_proxy",
+          proxyDomain: "interniq.org",
           providerOrderId: gatewayOrderId,
           amountPaise: Number(body.expectedTotalPaise || 0) || 100,
           currency: "INR",
@@ -827,11 +827,12 @@ const handler = {
         : String(body.amount || "1.00");
       const cleanPhone = String(body.phone || "").replace(/\D/g, "").slice(-10) || "9999999999";
 
-      const proxyRes = await fetch("https://octopusperfume.in/api/payu/hash", {
+      const proxyRes = await fetch("https://interniq.org/api/payu/hash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: body.orderId || txnid,
+          orderNumber: body.orderNumber || "",
           txnid,
           amount,
           firstname: String(body.firstname || "Customer").slice(0, 80),
@@ -842,20 +843,21 @@ const handler = {
           udf2: body.orderId || txnid,
           userId: body.orderId || txnid,
           udf3: body.orderNumber || "",
-          udf4: "shophyphen",
-          udf5: "",
+          udf4: "interniq",
+          udf5: "https://shophyphen.in",
+          returnOrigin: "https://shophyphen.in",
         }),
       });
 
       const data = (await proxyRes.json().catch(() => null)) as Record<string, unknown> | null;
       if (!proxyRes.ok || !data?.hash || !data?.key) {
         return json(
-          { error: String(data?.error || "Failed to generate PayU hash on octopusperfume.in.") },
+          { error: String(data?.error || "Failed to generate PayU hash on interniq.org.") },
           502
         );
       }
 
-      const callbackUrl = body.callbackUrl || String(data.surl || "https://octopusperfume.in/api/payu/callback");
+      const callbackUrl = body.callbackUrl || String(data.surl || "https://interniq.org/api/payu/callback");
       return json({
         ...data,
         surl: callbackUrl,
@@ -964,10 +966,15 @@ const handler = {
       let paymentMethod = body.paymentMode;
 
       try {
-        const verifyRes = await fetch("https://octopusperfume.in/api/payu/verify", {
+        const verifyRes = await fetch("https://interniq.org/api/payu/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderId: candidate, verifyOnly: true }),
+          body: JSON.stringify({
+            txnid: candidate,
+            gatewayOrderId: body.gatewayOrderId || candidate,
+            orderId: body.orderId || candidate,
+            verifyOnly: true,
+          }),
         });
         const verifyData = (await verifyRes.json().catch(() => null)) as {
           success?: boolean;
@@ -1045,7 +1052,7 @@ const handler = {
             "------------------------------",
             `Order ID: #${snap.orderNumber}`,
             `Payment ID: ${finalPaymentId}`,
-            `Status: ✅ 100% PAID & VERIFIED (PayU via octopusperfume.in)`,
+            `Status: ✅ 100% PAID & VERIFIED (PayU via interniq.org)`,
             paymentMethod ? `Mode: ${String(paymentMethod).toUpperCase()}` : "",
             "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
             "",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { listLocalOrders } from "@/lib/payments/cashfree-proxy";
+import { listLocalOrders } from "@/lib/payments/payu-proxy";
 import { formatINR } from "@/lib/pricing/calculator";
 import type { Order } from "@/types/commerce";
 
