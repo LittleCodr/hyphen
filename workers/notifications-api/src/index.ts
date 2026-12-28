@@ -920,6 +920,7 @@ const handler = {
         paymentId?: string;
         gatewayStatus?: string;
         paymentMode?: string;
+        proof?: string;
         attribution?: { utmSource?: string; utmCampaign?: string; fbclid?: string } | null;
         orderSnapshot?: {
           orderNumber: string;
@@ -973,6 +974,8 @@ const handler = {
             txnid: candidate,
             gatewayOrderId: body.gatewayOrderId || candidate,
             orderId: body.orderId || candidate,
+            ...(resolvedPaymentId ? { paymentId: resolvedPaymentId } : {}),
+            ...(body.proof ? { proof: body.proof } : {}),
             verifyOnly: true,
           }),
         });
@@ -988,14 +991,10 @@ const handler = {
           paymentMethod = verifyData.paymentMode || verifyData.transaction?.mode || paymentMethod;
         }
       } catch {
-        // Fallback below if callback already returned confirmed payment id
+        // Handled below
       }
 
-      const confirmed =
-        remoteVerified ||
-        ((body.gatewayStatus === "success" || body.gatewayStatus === "paid") && Boolean(resolvedPaymentId));
-
-      if (!confirmed) {
+      if (!remoteVerified) {
         return json(
           {
             verified: false,

@@ -83,7 +83,9 @@ export interface PayuHubVerifyResult {
  */
 export async function verifyPayuWithHub(
   primaryTxnId: string,
-  fallbackOrderId?: string
+  fallbackOrderId?: string,
+  paymentId?: string,
+  proof?: string
 ): Promise<PayuHubVerifyResult> {
   const candidates = Array.from(
     new Set(
@@ -101,7 +103,12 @@ export async function verifyPayuWithHub(
       const res = await fetch(PAYU_VERIFY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ txnid: candidate, orderId: fallbackOrderId || candidate }),
+        body: JSON.stringify({
+          txnid: candidate,
+          orderId: fallbackOrderId || candidate,
+          ...(paymentId ? { paymentId } : {}),
+          ...(proof ? { proof } : {}),
+        }),
         cache: "no-store",
       });
       const data = (await res.json().catch(() => null)) as {

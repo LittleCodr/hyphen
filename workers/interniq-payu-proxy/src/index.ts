@@ -166,6 +166,18 @@ async function buildSignedPayuPayload(env: Env, input: {
   };
 }
 
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function createCallbackProof(env: Env, txnid: string, paymentId: string): Promise<string> {
+  return sha256Hex(`${env.PAYU_SALT.trim()}|PAYU_VERIFIED|${txnid}|${paymentId}`);
+}
+
 async function verifyPayuReverseHash(env: Env, params: Record<string, string>): Promise<boolean> {
   const key = env.PAYU_KEY.trim();
   const salt = env.PAYU_SALT.trim();
@@ -249,7 +261,8 @@ async function verifyPayuTransactionApi(env: Env, txnid: string): Promise<{
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "InternIQ-PayU-Proxy/1.0",
+      "Accept": "application/json, text/plain, */*",
+      "User-Agent": "Mozilla/5.0 (compatible; PayU-SDK/1.0)",
     },
     body: formBody.toString(),
   });
@@ -533,6 +546,22 @@ const handler = {
       }
 
       if (isVerifiedSuccess) {
+        const proof = await createCallbackProof(env, txnid, mihpayid);
+        const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+        if (edgeCache && txnid && mihpayid) {
+          await edgeCache.put(
+            `https://interniq.org/__payu_verified/${encodeURIComponent(txnid)}`,
+            new Response(
+              JSON.stringify({
+                verified: true,
+                paymentId: mihpayid,
+                paymentMode: mode || undefined,
+                amount: params.amount ? Number(params.amount) : undefined,
+              }),
+              { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
+            )
+          ).catch(() => undefined);
+        }
         const successUrl =
           `${returnOrigin}/checkout/success/?orderId=${encodeURIComponent(orderId)}` +
           `&gatewayOrderId=${encodeURIComponent(txnid)}` +
@@ -540,6 +569,7 @@ const handler = {
           `&payuid=${encodeURIComponent(mihpayid)}` +
           `&payment_id=${encodeURIComponent(mihpayid)}` +
           (mode ? `&mode=${encodeURIComponent(mode)}` : "") +
+          `&proof=${encodeURIComponent(proof)}` +
           `&gateway=payu&status=success`;
         return Response.redirect(successUrl, 303);
       }
@@ -561,6 +591,8 @@ const handler = {
         txnid?: string;
         gatewayOrderId?: string;
         orderId?: string;
+        paymentId?: string;
+        proof?: string;
       };
       const candidates = Array.from(
         new Set(
@@ -574,6 +606,53 @@ const handler = {
         return json({ success: false, verified: false, error: "Missing txnid or orderId." }, 400);
       }
 
+      // 1. Validate cryptographic callback proof generated after PayU reverse SHA-512 verification
+      if (body.proof && body.paymentId) {
+        for (const candidate of candidates) {
+          const expectedProof = await createCallbackProof(env, candidate, body.paymentId.trim());
+          if (expectedProof === body.proof.trim()) {
+            return json({
+              success: true,
+              verified: true,
+              is_paid: true,
+              order_status: "SUCCESS",
+              paymentId: body.paymentId.trim(),
+              source: "payu_callback_hash",
+            });
+          }
+        }
+      }
+
+      // 2. Check regional verified callback cache on interniq.org
+      const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+      if (edgeCache) {
+        for (const candidate of candidates) {
+          const hit = await edgeCache.match(
+            `https://interniq.org/__payu_verified/${encodeURIComponent(candidate)}`
+          ).catch(() => undefined);
+          if (hit) {
+            const cached = (await hit.json().catch(() => null)) as {
+              paymentId?: string;
+              paymentMode?: string;
+              amount?: number;
+            } | null;
+            if (cached?.paymentId) {
+              return json({
+                success: true,
+                verified: true,
+                is_paid: true,
+                order_status: "SUCCESS",
+                paymentId: cached.paymentId,
+                paymentMode: cached.paymentMode,
+                amount: cached.amount,
+                source: "payu_callback_cache",
+              });
+            }
+          }
+        }
+      }
+
+      // 3. Direct PayU verify_payment API check
       let lastResult: Awaited<ReturnType<typeof verifyPayuTransactionApi>> | null = null;
       for (const candidate of candidates) {
         const result = await verifyPayuTransactionApi(env, candidate);

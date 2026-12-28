@@ -74,6 +74,8 @@ function CheckoutSuccessContent() {
   ).toLowerCase();
   const statusParam = (searchParams.get("status") || "").toLowerCase();
   const errorParam = searchParams.get("error") || "";
+  const proofParam = searchParams.get("proof") || undefined;
+  const modeParam = searchParams.get("mode") || undefined;
 
   const [state, setState] = useState<"verifying" | "confirmed" | "failed">(
     "verifying"
@@ -186,6 +188,8 @@ function CheckoutSuccessContent() {
             txnid: gatewayOrderId,
             cfOrderId,
             paymentId: paymentIdParam,
+            proof: proofParam,
+            paymentMode: modeParam,
             gatewayStatus: statusParam || "success",
             attribution: captureAdAttribution(),
             orderSnapshot: hydratedOrd
@@ -286,7 +290,9 @@ function CheckoutSuccessContent() {
       if (gatewayParam === "payu") {
         const payuHub = await verifyPayuWithHub(
           hydratedOrd?.payment.providerOrderId || gatewayOrderId,
-          orderId
+          orderId,
+          paymentIdParam,
+          proofParam
         );
 
         if (safetyTimer) clearTimeout(safetyTimer);
@@ -429,7 +435,18 @@ function CheckoutSuccessContent() {
       cancelled = true;
       if (safetyTimer) clearTimeout(safetyTimer);
     };
-  }, [orderId, gatewayOrderId, cfOrderId, paymentIdParam, statusParam, gatewayParam, errorParam, clearCart]);
+  }, [
+    orderId,
+    gatewayOrderId,
+    cfOrderId,
+    paymentIdParam,
+    proofParam,
+    modeParam,
+    statusParam,
+    gatewayParam,
+    errorParam,
+    clearCart,
+  ]);
 
   return (
     <div className="container-editorial py-14 lg:py-20">
