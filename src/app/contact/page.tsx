@@ -14,9 +14,9 @@ import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Contact HYPHEN | Skincare Support, FAQs & Customer Care",
+  title: "Contact HYPHEN | Srijan Rai • Customer Care & Support",
   description:
-    "Get in touch with HYPHEN Customer Care (Kreative Beauty Pvt. Ltd.): email care@shophyphen.in, WhatsApp +91 9004082257, order support, and grievance redressal.",
+    "Get in touch with HYPHEN Customer Care (operated by Srijan Rai, A-431 Durga Gali Mandawali, Delhi 110092): email care@shophyphen.in, WhatsApp +91 9004082257, order support, and grievance redressal.",
   canonicalPath: "/contact",
 });
 
@@ -44,7 +44,7 @@ export default function ContactPage() {
             Contact Us
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-secondary)] sm:text-base">
-            Get in touch with us at HYPHEN. Whether you need order-related help, collaboration &amp; media support, or grievance assistance, our Mumbai team is ready to assist.
+            Get in touch with us at shophyphen.in. Whether you need order-related help, collaboration &amp; media support, or grievance assistance, our New Delhi customer care team led by Srijan Rai is ready to assist.
           </p>
 
           {/* Direct Action Cards matching letshyphen.com/pages/contact-us */}
@@ -77,7 +77,7 @@ export default function ContactPage() {
             </a>
 
             <a
-              href="mailto:care@letshyphen.com"
+              href="mailto:care@shophyphen.in"
               className="group flex items-center justify-between gap-4 rounded-2xl border border-[#121212]/10 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#121212]"
             >
               <div className="flex items-center gap-4">
@@ -89,7 +89,7 @@ export default function ContactPage() {
                     For Collaborations, Media Opportunities, or more
                   </p>
                   <p className="mt-0.5 font-display text-lg font-semibold text-[#121212]">
-                    care@letshyphen.com
+                    care@shophyphen.in
                   </p>
                   <p className="text-xs text-[var(--color-ink-secondary)]">
                     Reach out to us directly via email
@@ -118,31 +118,28 @@ export default function ContactPage() {
               <div className="mt-5 space-y-5 text-sm">
                 <div className="rounded-2xl bg-[var(--color-bg-well)] p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    Registered Address
+                    Store Operator / Proprietor
                   </p>
-                  <p className="mt-1.5 leading-relaxed text-[#121212]">
-                    No. A-304, Boomerang Building, Chandivali Farm Road, Chandivali, Mumbai- 400072, Maharashtra
+                  <p className="mt-1.5 font-semibold leading-relaxed text-[#121212]">
+                    Srijan Rai
                   </p>
                 </div>
 
                 <div className="rounded-2xl bg-[var(--color-bg-well)] p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    Corporate Address
+                    Registered Business Address
                   </p>
                   <p className="mt-1.5 leading-relaxed text-[#121212]">
-                    A1/304, Kanakia BOOMERANG, Chandivali, Powai, Mumbai, Maharashtra, 400072
+                    A-431, Durga Gali, Mandawali, Delhi - 110092, India
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[#FFFDF8] p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    Corporate Identification Number (CIN)
+                    Operational Dispatch &amp; Support Office
                   </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#121212]">
-                    U24299MH2022PTC471250
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--color-ink-secondary)]">
-                    Kreative Beauty Private Limited
+                  <p className="mt-1 font-medium text-[#121212]">
+                    A-431, Durga Gali, Mandawali, East Delhi, Delhi - 110092
                   </p>
                 </div>
               </div>
@@ -158,16 +155,16 @@ export default function ContactPage() {
               <dl className="mt-4 space-y-3 text-sm">
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    Grievance Officer Name
+                    Proprietor &amp; Grievance Officer
                   </dt>
                   <dd className="mt-0.5 font-semibold text-[#121212]">
-                    Mohit Jain
+                    Srijan Rai
                   </dd>
                 </div>
                 <div className="flex items-center gap-2 text-[#121212]">
                   <Mail className="h-4 w-4 text-[var(--color-ink-muted)]" />
-                  <a href="mailto:care@letshyphen.com" className="font-medium underline">
-                    care@letshyphen.com
+                  <a href="mailto:care@shophyphen.in" className="font-medium underline">
+                    care@shophyphen.in
                   </a>
                 </div>
                 <div className="flex items-center gap-2 text-[#121212]">
@@ -194,6 +191,12 @@ export default function ContactPage() {
                   className="rounded-full bg-[var(--color-bg-well)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
                 >
                   Terms &amp; Conditions
+                </Link>
+                <Link
+                  href="/policies/refund-policy"
+                  className="rounded-full bg-[var(--color-bg-well)] px-3.5 py-1.5 text-[#121212] hover:bg-[var(--color-accent-lime)]"
+                >
+                  Refund Policy
                 </Link>
                 <Link
                   href="/orders"

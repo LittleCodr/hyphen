@@ -491,7 +491,7 @@ export default async function HomePage() {
                 How do pan-India shipping &amp; prepaid orders work?
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                All orders on shophyphen.in are 100% prepaid via Cashfree (UPI, Cards &amp; NetBanking). Shipping is completely FREE on ALL orders across India with no minimum cart value required and 5–7 working day delivery.
+                All orders on shophyphen.in are 100% prepaid online via PayU (UPI, Cards &amp; NetBanking). Shipping is completely FREE on ALL orders across India with no minimum cart value required and 5–7 working day delivery.
               </p>
             </div>
           </div>

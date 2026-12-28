@@ -65,9 +65,17 @@ export function buildOrganizationSchema() {
     },
     image: `${SITE_URL}/assets/brand/identity/og-image.jpg`,
     description:
-      "Authorized HYPHEN skincare store co-founded by Kriti Sanon under Kreative Beauty Private Limited, offering science-backed 100% vegan daily skincare.",
+      "HYPHEN Skincare store on shophyphen.in operated by Srijan Rai (A-431, Durga Gali, Mandawali, Delhi - 110092), offering science-backed 100% vegan daily skincare co-founded by Kriti Sanon.",
     email: "care@shophyphen.in",
     telephone: "+91-90040-82257",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "A-431, Durga Gali, Mandawali",
+      addressLocality: "Delhi",
+      addressRegion: "Delhi",
+      postalCode: "110092",
+      addressCountry: "IN",
+    },
     founder: {
       "@type": "Person",
       name: "Kriti Sanon",
@@ -337,9 +345,9 @@ export function buildAboutPageSchema() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "@id": `${canonicalUrl}#about`,
-    name: "About HYPHEN Skincare (Co-Founded by Kriti Sanon)",
+    name: "About HYPHEN Skincare (shophyphen.in)",
     description:
-      "HYPHEN is an Indian D2C skincare brand launched in 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited.",
+      "shophyphen.in is operated by Srijan Rai at A-431, Durga Gali, Mandawali, Delhi - 110092, offering 100% vegan HYPHEN skincare launched in 2023 and co-founded by Kriti Sanon.",
     url: canonicalUrl,
     mainEntity: { "@id": ORG_ID },
     about: [
