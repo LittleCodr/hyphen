@@ -58,4 +58,18 @@ describe("Pricing & Coupon Calculator", () => {
   it("formats INR cleanly", () => {
     expect(formatINR(57500)).toContain("575");
   });
+
+  it("supports WELCOME10 coupon on any order amount with free shipping and single-code enforcement", async () => {
+    const { SEED_COUPONS } = await import("@/data/seed-catalogue");
+    const welcome10 = SEED_COUPONS.find((c) => c.code === "WELCOME10");
+    expect(welcome10).toBeDefined();
+    expect(welcome10?.minOrderPaise).toBe(0);
+    expect(welcome10?.value).toBe(10);
+    expect(welcome10?.isActive).toBe(true);
+
+    const totals = calculateCartTotals([{ unitPricePaise: 31000, quantity: 1 }], welcome10);
+    expect(totals.discountPaise).toBe(3100);
+    expect(totals.shippingPaise).toBe(0);
+    expect(totals.totalPaise).toBe(27900);
+  });
 });

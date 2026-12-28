@@ -1311,6 +1311,16 @@ export const SEED_ARTICLES: EditorialArticle[] = [
 
 export const SEED_COUPONS: Coupon[] = [
   {
+    id: "cpn-welcome-first10",
+    code: "WELCOME10",
+    description: "10% off your first order + Free Pan-India Delivery",
+    type: "percentage",
+    value: 10,
+    minOrderPaise: 0,
+    maxDiscountPaise: 30000,
+    isActive: true,
+  },
+  {
     id: "cpn-welcome10",
     code: "GLOW10",
     description: "10% off on orders above INR 699",

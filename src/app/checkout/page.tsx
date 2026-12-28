@@ -204,15 +204,27 @@ export default function CheckoutPage() {
     }
   }, []);
 
+  const applyCouponRef = useRef<boolean>(false);
+
   // Apply ?coupon= query param or saved draft coupon once cart items & draft are ready
   useEffect(() => {
-    if (!draftHydrated || items.length === 0 || coupon) return;
+    if (!draftHydrated || items.length === 0 || coupon || applyCouponRef.current) return;
     try {
       const params = new URLSearchParams(window.location.search);
       const urlCoupon = params.get("coupon")?.trim().toUpperCase();
-      if (urlCoupon) {
-        setCouponInput(urlCoupon);
-        void applyCoupon(urlCoupon, form.email);
+      let draftCoupon = "";
+      if (!urlCoupon) {
+        const raw = window.localStorage.getItem(CHECKOUT_DRAFT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { couponCode?: string };
+          draftCoupon = (parsed.couponCode || "").trim().toUpperCase();
+        }
+      }
+      const targetCode = (urlCoupon || draftCoupon).split(/[,\s]+/)[0] || "";
+      if (targetCode) {
+        applyCouponRef.current = true;
+        setCouponInput(targetCode);
+        void applyCoupon(targetCode, form.email);
       }
     } catch {
       // Ignore URL parse errors
@@ -1418,8 +1430,8 @@ export default function CheckoutPage() {
                   <input
                     type="text"
                     value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Promo code (e.g. GLOW10)"
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Privilege code (e.g. WELCOME10)"
                     className="flex-1 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-xs uppercase focus:outline-none"
                   />
                   <button
@@ -1431,6 +1443,9 @@ export default function CheckoutPage() {
                   </button>
                 </form>
               )}
+              <p className="mt-1.5 text-[11px] text-[var(--color-ink-muted)]">
+                One coupon code may be applied per order.
+              </p>
               {couponError && (
                 <p className="mt-1.5 text-xs text-red-600">{couponError}</p>
               )}

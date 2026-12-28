@@ -24,6 +24,10 @@ const firebaseConfig = {
   appId:
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID ||
     "1:468130197887:web:3b1460a8ec522e1923aa4a",
+  measurementId:
+    process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ||
+    process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ||
+    "G-6V79DBCEV3",
 };
 
 export function isFirebaseClientConfigured(): boolean {

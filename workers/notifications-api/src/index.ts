@@ -52,6 +52,16 @@ interface WorkerCoupon {
 
 const BUILTIN_COUPONS: WorkerCoupon[] = [
   {
+    id: "cpn-welcome-first10",
+    code: "WELCOME10",
+    description: "10% off your first order + Free Pan-India Delivery",
+    type: "percentage",
+    value: 10,
+    minOrderPaise: 0,
+    maxDiscountPaise: 30000,
+    isActive: true,
+  },
+  {
     id: "cpn-welcome10",
     code: "GLOW10",
     description: "10% off on orders above INR 699",
@@ -251,6 +261,7 @@ async function sendBrevoEmail(
     textContent: string;
     tag?: string;
     entityRefId?: string;
+    transactionalDirect?: boolean;
   }
 ): Promise<{ ok: boolean; error?: string }> {
   if (!env.BREVO_API_KEY) return { ok: false, error: "Missing BREVO_API_KEY" };
@@ -260,6 +271,14 @@ async function sendBrevoEmail(
   const senderEmail = env.BREVO_SENDER_EMAIL || "care@shophyphen.in";
   const senderName = env.BREVO_SENDER_NAME || "HYPHEN Care";
   const supportEmail = env.BREVO_SUPPORT_EMAIL || "care@shophyphen.in";
+
+  const headers: Record<string, string> = {};
+  if (params.tag) headers["X-Mailin-Tag"] = params.tag;
+  if (params.entityRefId) headers["X-Entity-Ref-ID"] = params.entityRefId;
+  if (!params.transactionalDirect) {
+    headers["Auto-Submitted"] = "auto-generated";
+    headers["List-Unsubscribe"] = `<mailto:${supportEmail}?subject=unsubscribe>`;
+  }
 
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -275,12 +294,7 @@ async function sendBrevoEmail(
         subject: params.subject,
         htmlContent: params.htmlContent,
         textContent: params.textContent,
-        headers: {
-          ...(params.tag ? { "X-Mailin-Tag": params.tag } : {}),
-          "Auto-Submitted": "auto-generated",
-          ...(params.entityRefId ? { "X-Entity-Ref-ID": params.entityRefId } : {}),
-          "List-Unsubscribe": `<mailto:${supportEmail}?subject=unsubscribe>`,
-        },
+        headers,
       }),
     });
     if (!res.ok) {
@@ -291,6 +305,63 @@ async function sendBrevoEmail(
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Brevo error" };
   }
+}
+
+function escapeEmailHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildWelcomePrivilegeEmail(params: {
+  skinGoal?: string;
+  code: string;
+  supportEmail: string;
+}) {
+  const safeCode = escapeEmailHtml(params.code);
+  const cleanGoal = params.skinGoal?.trim();
+  const safeGoal = cleanGoal ? escapeEmailHtml(cleanGoal) : "";
+  const continueUrl = `https://shophyphen.in/collections/bestsellers?coupon=${encodeURIComponent(params.code)}`;
+
+  const goalHtml = safeGoal
+    ? `<p style="margin:0 0 14px;">We noted your focus on <strong>${safeGoal}</strong> and saved your first-order code below.</p>`
+    : "";
+  const goalText = cleanGoal
+    ? `We noted your focus on ${cleanGoal} and saved your first-order code below.\n\n`
+    : "";
+
+  const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:24px 16px;background-color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Poppins',Arial,sans-serif;color:#121212;font-size:15px;line-height:1.65;">
+  <div style="max-width:560px;margin:0 auto;">
+    <p style="margin:0 0 14px;">Hi there,</p>
+    <p style="margin:0 0 14px;">Thank you for connecting with HYPHEN Skincare.</p>
+    ${goalHtml}
+    <p style="margin:0 0 14px;">Your personal welcome code is <strong style="font-family:monospace;letter-spacing:0.06em;">${safeCode}</strong>. Enter it at checkout on shophyphen.in for 10% savings on your first order along with complimentary pan-India shipping.</p>
+    <p style="margin:0 0 18px;"><a href="${continueUrl}" style="color:#121212;font-weight:600;text-decoration:underline;">Complete your routine on shophyphen.in &rarr;</a></p>
+    <p style="margin:0 0 18px;color:#404040;">If you have any questions about choosing a cleanser, serum, ceramide cream, or sunscreen for your skin, simply reply to this email.</p>
+    <p style="margin:0;color:#404040;">Warm regards,<br />HYPHEN Care Team<br /><a href="https://shophyphen.in" style="color:#404040;text-decoration:none;">shophyphen.in</a> &middot; ${escapeEmailHtml(params.supportEmail)}</p>
+  </div>
+</body>
+</html>`;
+
+  const textContent =
+    `Hi there,\n\n` +
+    `Thank you for connecting with HYPHEN Skincare.\n\n` +
+    goalText +
+    `Your personal welcome code is ${params.code}. Enter it at checkout on shophyphen.in for 10% savings on your first order along with complimentary pan-India shipping.\n\n` +
+    `Complete your routine: ${continueUrl}\n\n` +
+    `If you have any questions about choosing a product for your skin, simply reply to this email.\n\n` +
+    `Warm regards,\nHYPHEN Care Team\nshophyphen.in (${params.supportEmail})`;
+
+  return {
+    subject: `Your HYPHEN access code: ${params.code}`,
+    htmlContent,
+    textContent,
+  };
 }
 
 async function sendBrevoBatch(
@@ -963,6 +1034,7 @@ const handler = {
           textContent: emailDoc.textContent,
           tag: "order-confirmation",
           entityRefId: snap.orderNumber,
+          transactionalDirect: true,
         });
         brevoSent = brevoResult.ok;
 
@@ -1163,6 +1235,7 @@ const handler = {
           textContent: emailDoc.textContent,
           tag: "order-confirmation",
           entityRefId: snap.orderNumber,
+          transactionalDirect: true,
         });
         brevoSent = brevoResult.ok;
 
@@ -1268,6 +1341,68 @@ const handler = {
       discountPaise = Math.min(discountPaise, subtotalPaise);
 
       return json({ valid: true, coupon, discountPaise });
+    }
+
+    if (pathname === "/api/welcome-popup" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        email?: string;
+        skinGoal?: string;
+        page?: string;
+        visitorId?: string;
+        userAgentSummary?: string;
+      };
+      const cleanEmail = String(body.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return json({ ok: false, error: "Please enter a valid email address." }, 400);
+      }
+
+      const supportEmail = env.BREVO_SUPPORT_EMAIL || env.BREVO_SENDER_EMAIL || "care@shophyphen.in";
+      const cleanGoal = body.skinGoal ? String(body.skinGoal).trim().slice(0, 80) : undefined;
+      const emailDoc = buildWelcomePrivilegeEmail({
+        skinGoal: cleanGoal,
+        code: "WELCOME10",
+        supportEmail,
+      });
+
+      const tgLines = [
+        "✨ HYPHEN SKINCARE — WELCOME POPUP LEAD",
+        "------------------------------",
+        `📧 Email: ${cleanEmail}`,
+        "🎟️ Code Issued: WELCOME10 (10% Off + Free Pan-India Delivery)",
+        cleanGoal ? `🧴 Skin Goal: ${cleanGoal}` : "",
+        `📍 Location: ${geo.city}, ${geo.region}, ${geo.country} (PIN: ${geo.zip || "-"})`,
+        `🌐 IP: ${geo.ip} | ISP: ${geo.isp}`,
+        `📱 Device: ${geo.deviceSummary}${body.userAgentSummary ? ` (${body.userAgentSummary})` : ""}`,
+        `📄 Page: ${body.page || "/"}`,
+        body.visitorId ? `🆔 Visitor ID: ${body.visitorId}` : "",
+        `⏰ Time: ${formatIST()}`,
+        "------------------------------",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const [brevoRes, tgRes] = await Promise.all([
+        sendBrevoEmail(env, {
+          to: [{ email: cleanEmail }],
+          replyTo: { email: supportEmail, name: env.BREVO_SENDER_NAME || "HYPHEN Care" },
+          subject: emailDoc.subject,
+          htmlContent: emailDoc.htmlContent,
+          textContent: emailDoc.textContent,
+          tag: "welcome-popup",
+          entityRefId: `welcome_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          transactionalDirect: true,
+        }),
+        sendTelegram(env, tgLines, false),
+      ]);
+
+      return json({
+        ok: true,
+        code: "WELCOME10",
+        emailSent: brevoRes.ok,
+        emailError: brevoRes.ok ? undefined : brevoRes.error,
+        telegramSent: tgRes.ok,
+        message: "WELCOME10 unlocked & sent to your inbox.",
+      });
     }
 
     if (pathname === "/api/newsletter" && request.method === "POST") {
@@ -1397,6 +1532,7 @@ const handler = {
           textContent: `Hi ${body.customerName || "there"}, your HYPHEN order #${orderLabel} status is now ${readableStatus}.${body.courierPartner ? ` Courier: ${body.courierPartner}.` : ""}${body.trackingNumber ? ` AWB: ${body.trackingNumber}.` : ""} Track at https://shophyphen.in/orders/`,
           tag: "order-status-update",
           entityRefId: orderLabel,
+          transactionalDirect: true,
         });
         emailSent = res.ok;
       }

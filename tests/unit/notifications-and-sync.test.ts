@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { normalizeCartKeys } from "@/lib/firebase/firestore-sync";
 import {
@@ -79,5 +81,25 @@ describe("Prepaid-Only Brevo Emails, Telegram Templates & Firestore Keys", () =>
     });
     expect(okMsg).toContain("COLLECT ₹0 CASH ON DELIVERY");
     expect(okMsg).toContain("Dispatched to ananya@example.com");
+  });
+
+  it("keeps WelcomePrivilegePopup & Worker strictly HYPHEN-branded (no eclair) and transactional-direct", () => {
+    const popupSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/marketing/WelcomePrivilegePopup.tsx"),
+      "utf8"
+    );
+    expect(popupSrc).toContain("HYPHEN SKINCARE");
+    expect(popupSrc).toContain("WELCOME10");
+    expect(popupSrc).toContain("hyphen_checkout_data_v1");
+    expect(popupSrc).not.toMatch(/eclair/i);
+
+    const workerSrc = fs.readFileSync(
+      path.join(process.cwd(), "workers/notifications-api/src/index.ts"),
+      "utf8"
+    );
+    expect(workerSrc).toContain("/api/welcome-popup");
+    expect(workerSrc).toContain("HYPHEN SKINCARE — WELCOME POPUP LEAD");
+    expect(workerSrc).toContain("transactionalDirect: true");
+    expect(workerSrc).not.toMatch(/eclair/i);
   });
 });

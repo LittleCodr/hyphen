@@ -10,6 +10,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
+import { WelcomePrivilegePopup } from "@/components/marketing/WelcomePrivilegePopup";
 import {
   buildOrganizationSchema,
   buildWebsiteSchema,
@@ -120,6 +121,7 @@ export default function RootLayout({
                   {children}
                 </main>
                 <Footer />
+                <WelcomePrivilegePopup />
               </CartProvider>
             </WishlistProvider>
           </ToastProvider>
