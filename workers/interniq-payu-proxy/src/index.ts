@@ -13,7 +13,15 @@ const DEFAULT_STORE_ORIGIN = "https://shophyphen.in";
 const ALLOWED_RETURN_ORIGINS = new Set([
   "https://shophyphen.in",
   "https://www.shophyphen.in",
+  "https://thesouledstore.online",
+  "https://www.thesouledstore.online",
+  "https://myinternships.online",
+  "https://www.myinternships.online",
+  "https://internshipshub.in",
+  "https://www.internshipshub.in",
   "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:5173",
   "http://127.0.0.1:3000",
 ]);
 
@@ -21,6 +29,65 @@ const ADMIN_TEST_EMAILS = new Set([
   "littlecodr@gmail.com",
   "hurkinds@gmail.com",
 ]);
+
+interface BrandMeta {
+  tag: string;
+  badge: string;
+  title: string;
+  accentHex: string;
+  defaultOrigin: string;
+  defaultSuccessPath: string;
+  defaultCancelPath: string;
+  defaultEmailDomain: string;
+  defaultProduct: string;
+}
+
+const BRAND_META: Record<string, BrandMeta> = {
+  shophyphen: {
+    tag: "shophyphen",
+    badge: "HYPHEN™ ENCRYPTED PAY",
+    title: "Securing HYPHEN Payment | PayU Gateway",
+    accentHex: "#D8F151",
+    defaultOrigin: "https://shophyphen.in",
+    defaultSuccessPath: "/checkout/success/",
+    defaultCancelPath: "/checkout/",
+    defaultEmailDomain: "customer.shophyphen.in",
+    defaultProduct: "HYPHEN Skincare Order",
+  },
+  thesouledstore: {
+    tag: "thesouledstore",
+    badge: "THE SOULED STORE™ PAY",
+    title: "Securing The Souled Store Order | PayU",
+    accentHex: "#10B981",
+    defaultOrigin: "https://thesouledstore.online",
+    defaultSuccessPath: "/checkout/success",
+    defaultCancelPath: "/checkout",
+    defaultEmailDomain: "customer.thesouledstore.online",
+    defaultProduct: "The Souled Store Order",
+  },
+  myinternships: {
+    tag: "myinternships",
+    badge: "MYINTERNSHIPS™ PAY",
+    title: "Securing Application | PayU Gateway",
+    accentHex: "#10B981",
+    defaultOrigin: "https://myinternships.online",
+    defaultSuccessPath: "/thank-you",
+    defaultCancelPath: "/thank-you",
+    defaultEmailDomain: "candidate.myinternships.online",
+    defaultProduct: "MyInternships Priority Pass",
+  },
+  internshipshub: {
+    tag: "internshipshub",
+    badge: "INTERNSHIPSHUB™ PAY",
+    title: "Securing Registration | PayU Gateway",
+    accentHex: "#10B981",
+    defaultOrigin: "https://internshipshub.in",
+    defaultSuccessPath: "/payment-success",
+    defaultCancelPath: "/payment-success",
+    defaultEmailDomain: "candidate.internshipshub.in",
+    defaultProduct: "InternshipsHub Registration",
+  },
+};
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -54,15 +121,40 @@ function escapeHtml(val: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function resolveSafeReturnOrigin(candidate?: string | null): string {
-  if (!candidate) return DEFAULT_STORE_ORIGIN;
-  try {
-    const origin = new URL(candidate).origin;
-    if (ALLOWED_RETURN_ORIGINS.has(origin)) return origin;
-  } catch {
-    // fallback below
+function resolveBrandMeta(brandOrSource?: string | null, returnUrlOrOrigin?: string | null): BrandMeta {
+  const hint = `${brandOrSource || ""} ${returnUrlOrOrigin || ""}`.toLowerCase();
+  if (hint.includes("souled")) return BRAND_META.thesouledstore;
+  if (hint.includes("myinternships")) return BRAND_META.myinternships;
+  if (hint.includes("internshipshub") || hint.includes("masai") || hint.includes("ihub")) {
+    return BRAND_META.internshipshub;
   }
-  return DEFAULT_STORE_ORIGIN;
+  return BRAND_META.shophyphen;
+}
+
+function resolveSafeReturnUrl(
+  candidateUrl?: string | null,
+  candidateOrigin?: string | null,
+  brandMeta?: BrandMeta
+): string {
+  const meta = brandMeta || BRAND_META.shophyphen;
+
+  for (const raw of [candidateUrl, candidateOrigin]) {
+    if (!raw) continue;
+    try {
+      const parsed = new URL(raw);
+      if (ALLOWED_RETURN_ORIGINS.has(parsed.origin)) {
+        const cleanPath =
+          parsed.pathname && parsed.pathname !== "/"
+            ? parsed.pathname.replace(/[^a-zA-Z0-9/_-]/g, "")
+            : meta.defaultSuccessPath;
+        return `${parsed.origin}${cleanPath}`;
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+
+  return `${meta.defaultOrigin || DEFAULT_STORE_ORIGIN}${meta.defaultSuccessPath}`;
 }
 
 function resolveAmountString(rawAmount: unknown, rawAmountPaise: unknown, email: string): string {
@@ -87,42 +179,73 @@ async function sha512Hex(input: string): Promise<string> {
     .join("");
 }
 
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function createCallbackProof(env: Env, txnid: string, paymentId: string): Promise<string> {
+  return sha256Hex(`${env.PAYU_SALT.trim()}|PAYU_VERIFIED|${txnid}|${paymentId}`);
+}
+
 async function buildSignedPayuPayload(env: Env, input: {
   txnid: string;
   orderId?: string;
   orderNumber?: string;
+  plan?: string;
+  from?: string;
+  brand?: string;
+  source?: string;
   amount?: unknown;
   amountPaise?: unknown;
   firstname?: string;
   email?: string;
   phone?: string;
   productinfo?: string;
+  returnUrl?: string;
   returnOrigin?: string;
+  udf1?: string;
+  udf2?: string;
+  udf3?: string;
+  udf4?: string;
+  udf5?: string;
 }) {
   const key = env.PAYU_KEY.trim();
   const salt = env.PAYU_SALT.trim();
 
+  const meta = resolveBrandMeta(
+    input.brand || input.source || input.udf1,
+    input.returnUrl || input.returnOrigin || input.udf5
+  );
+
   const txnid = sanitizePipeField(input.txnid, 40);
   const phone = String(input.phone ?? "").replace(/\D/g, "").slice(-10) || "9999999999";
   const rawEmail = sanitizePipeField(input.email, 100);
-  const email = rawEmail && rawEmail.includes("@") ? rawEmail : `${phone}@customer.shophyphen.in`;
+  const email = rawEmail && rawEmail.includes("@") ? rawEmail : `${phone}@${meta.defaultEmailDomain}`;
   const firstname = sanitizePipeField(input.firstname || "Customer", 60) || "Customer";
   const productinfo =
-    sanitizePipeField(input.productinfo || `HYPHEN Skincare Order ${input.orderNumber || txnid}`, 100) ||
-    "HYPHEN Skincare Order";
+    sanitizePipeField(
+      input.productinfo || `${meta.defaultProduct} ${input.orderNumber || txnid}`,
+      100
+    ) || meta.defaultProduct;
   const amount = resolveAmountString(input.amount, input.amountPaise, email);
 
-  const udf1 = "shophyphen";
-  const udf2 = sanitizePipeField(input.orderId || txnid, 80);
-  const udf3 = sanitizePipeField(input.orderNumber || "", 40);
-  const udf4 = "interniq";
-  const udf5 = resolveSafeReturnOrigin(input.returnOrigin);
+  const udf1 = sanitizePipeField(input.udf1 || meta.tag, 40) || meta.tag;
+  const udf2 = sanitizePipeField(input.udf2 || input.orderId || txnid, 80);
+  const udf3 = sanitizePipeField(input.udf3 || input.plan || input.orderNumber || "", 50);
+  const udf4 = sanitizePipeField(input.udf4 || input.from || "interniq", 80) || "interniq";
+  const udf5 = resolveSafeReturnUrl(
+    input.returnUrl || (input.udf5?.startsWith("http") ? input.udf5 : undefined),
+    input.returnOrigin,
+    meta
+  );
 
   const surl = `${PROXY_ORIGIN}/api/payu/callback`;
   const furl = `${PROXY_ORIGIN}/api/payu/callback`;
 
-  // PayU SHA-512 formula:
-  // sha512(key|txnid|amount|productinfo|firstname|email|udf1|udf2|udf3|udf4|udf5||||||SALT)
   const hashString = [
     key,
     txnid,
@@ -163,19 +286,8 @@ async function buildSignedPayuPayload(env: Env, input: {
     udf5,
     hash,
     service_provider: "payu_paisa",
+    brandMeta: meta,
   };
-}
-
-async function sha256Hex(input: string): Promise<string> {
-  const bytes = new TextEncoder().encode(input);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function createCallbackProof(env: Env, txnid: string, paymentId: string): Promise<string> {
-  return sha256Hex(`${env.PAYU_SALT.trim()}|PAYU_VERIFIED|${txnid}|${paymentId}`);
 }
 
 async function verifyPayuReverseHash(env: Env, params: Record<string, string>): Promise<boolean> {
@@ -310,7 +422,10 @@ async function verifyPayuTransactionApi(env: Env, txnid: string): Promise<{
   };
 }
 
-function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayuPayload>>): Response {
+function renderAutoSubmitHtml(
+  payload: Awaited<ReturnType<typeof buildSignedPayuPayload>>
+): Response {
+  const { brandMeta } = payload;
   const hiddenInputs = Object.entries({
     key: payload.key,
     txnid: payload.txnid,
@@ -341,7 +456,7 @@ function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayu
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
-  <title>Securing HYPHEN Payment | PayU Gateway</title>
+  <title>${escapeHtml(brandMeta.title)}</title>
   <style>
     body {
       margin: 0;
@@ -368,9 +483,9 @@ function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayu
       display: inline-block;
       padding: 5px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(216,241,81,0.35);
-      background: rgba(216,241,81,0.1);
-      color: #D8F151;
+      border: 1px solid ${brandMeta.accentHex}55;
+      background: ${brandMeta.accentHex}1A;
+      color: ${brandMeta.accentHex};
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.16em;
@@ -380,8 +495,8 @@ function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayu
       width: 44px;
       height: 44px;
       margin: 22px auto 16px;
-      border: 3px solid rgba(216,241,81,0.2);
-      border-top-color: #D8F151;
+      border: 3px solid rgba(255,255,255,0.14);
+      border-top-color: ${brandMeta.accentHex};
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -391,7 +506,7 @@ function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayu
     .btn {
       margin-top: 20px;
       display: inline-block;
-      background: #D8F151;
+      background: ${brandMeta.accentHex};
       color: #121212;
       border: 0;
       border-radius: 999px;
@@ -406,7 +521,7 @@ function renderAutoSubmitHtml(payload: Awaited<ReturnType<typeof buildSignedPayu
 </head>
 <body>
   <div class="card">
-    <div class="badge">HYPHEN™ ENCRYPTED PAY</div>
+    <div class="badge">${escapeHtml(brandMeta.badge)}</div>
     <div class="spinner"></div>
     <h1>Opening PayU Secure Checkout</h1>
     <p>Preparing UPI, Cards &amp; NetBanking for <strong>&#8377;${escapeHtml(payload.amount)}</strong>...</p>
@@ -458,6 +573,7 @@ const handler = {
         keyConfigured: Boolean(env.PAYU_KEY),
         saltConfigured: Boolean(env.PAYU_SALT),
         oauthConfigured: Boolean(env.PAYU_CLIENT_ID && env.PAYU_CLIENT_SECRET),
+        supportedBrands: Object.keys(BRAND_META),
       });
     }
 
@@ -472,34 +588,63 @@ const handler = {
         txnid,
         orderId: typeof body.orderId === "string" ? body.orderId : txnid,
         orderNumber: typeof body.orderNumber === "string" ? body.orderNumber : undefined,
+        plan: typeof body.plan === "string" ? body.plan : undefined,
+        from: typeof body.from === "string" ? body.from : undefined,
+        brand: typeof body.brand === "string" ? body.brand : undefined,
+        source: typeof body.source === "string" ? body.source : undefined,
         amount: body.amount,
         amountPaise: typeof body.amountPaise === "number" ? body.amountPaise : undefined,
         firstname: typeof body.firstname === "string" ? body.firstname : undefined,
         email: typeof body.email === "string" ? body.email : undefined,
         phone: typeof body.phone === "string" ? body.phone : undefined,
         productinfo: typeof body.productinfo === "string" ? body.productinfo : undefined,
+        returnUrl: typeof body.returnUrl === "string" ? body.returnUrl : undefined,
         returnOrigin: typeof body.returnOrigin === "string" ? body.returnOrigin : undefined,
+        udf1: typeof body.udf1 === "string" ? body.udf1 : undefined,
+        udf2: typeof body.udf2 === "string" ? body.udf2 : undefined,
+        udf3: typeof body.udf3 === "string" ? body.udf3 : undefined,
+        udf4: typeof body.udf4 === "string" ? body.udf4 : undefined,
+        udf5: typeof body.udf5 === "string" ? body.udf5 : undefined,
       });
 
-      return json(signed);
+      const { brandMeta: _omitted, ...publicPayload } = signed;
+      return json(publicPayload);
     }
 
     if (pathname === "/payu-proxy" || pathname.startsWith("/payu-proxy/")) {
       const sp = url.searchParams;
-      const txnid = sanitizePipeField(sp.get("txnid") || sp.get("orderId") || "", 40);
+      const pathBrand = pathname.split("/").filter(Boolean)[1] || "";
+      const txnid = sanitizePipeField(
+        sp.get("txnid") || sp.get("order_id") || sp.get("orderId") || "",
+        40
+      );
       if (!txnid) {
         return new Response("Missing txnid", { status: 400 });
       }
       const signed = await buildSignedPayuPayload(env, {
         txnid,
-        orderId: sp.get("orderId") || txnid,
-        orderNumber: sp.get("udf3") || sp.get("orderNumber") || "",
+        orderId: sp.get("orderId") || sp.get("uid") || txnid,
+        orderNumber: sp.get("orderNumber") || undefined,
+        plan: sp.get("plan") || sp.get("udf3") || undefined,
+        from: sp.get("from") || sp.get("slug") || sp.get("udf4") || undefined,
+        brand: sp.get("brand") || pathBrand || undefined,
+        source: sp.get("source") || pathBrand || undefined,
         amount: sp.get("amount"),
+        amountPaise: sp.get("amountPaise") ? Number(sp.get("amountPaise")) : undefined,
         firstname: sp.get("firstname") || sp.get("name") || "Customer",
         email: sp.get("email") || "",
         phone: sp.get("phone") || "",
-        productinfo: sp.get("productinfo") || "HYPHEN Skincare Order",
-        returnOrigin: sp.get("udf5") || sp.get("returnOrigin") || undefined,
+        productinfo: sp.get("productinfo") || undefined,
+        returnUrl:
+          sp.get("returnUrl") ||
+          sp.get("redirectUrl") ||
+          (sp.get("udf5")?.startsWith("http") ? sp.get("udf5") || undefined : undefined),
+        returnOrigin: sp.get("returnOrigin") || undefined,
+        udf1: sp.get("udf1") || undefined,
+        udf2: sp.get("udf2") || undefined,
+        udf3: sp.get("udf3") || undefined,
+        udf4: sp.get("udf4") || undefined,
+        udf5: sp.get("udf5") || undefined,
       });
 
       return renderAutoSubmitHtml(signed);
@@ -524,8 +669,15 @@ const handler = {
       }
 
       const txnid = params.txnid || params.orderId || "";
-      const orderId = params.udf2 || url.searchParams.get("orderId") || txnid;
-      const returnOrigin = resolveSafeReturnOrigin(params.udf5);
+      const udf1 = params.udf1 || "";
+      const udf2 = params.udf2 || "";
+      const udf3 = params.udf3 || "";
+      const udf4 = params.udf4 || "";
+      const orderId = udf2 || url.searchParams.get("orderId") || txnid;
+
+      const meta = resolveBrandMeta(udf1, params.udf5);
+      const returnBase = resolveSafeReturnUrl(params.udf5, params.udf5, meta);
+      const returnOrigin = new URL(returnBase).origin;
       const rawStatus = (params.status || params.txnStatus || "").toLowerCase();
       let mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
       let mode = params.mode || "";
@@ -562,16 +714,26 @@ const handler = {
             )
           ).catch(() => undefined);
         }
-        const successUrl =
-          `${returnOrigin}/checkout/success/?orderId=${encodeURIComponent(orderId)}` +
-          `&gatewayOrderId=${encodeURIComponent(txnid)}` +
-          `&txnid=${encodeURIComponent(txnid)}` +
-          `&payuid=${encodeURIComponent(mihpayid)}` +
-          `&payment_id=${encodeURIComponent(mihpayid)}` +
-          (mode ? `&mode=${encodeURIComponent(mode)}` : "") +
-          `&proof=${encodeURIComponent(proof)}` +
-          `&gateway=payu&status=success`;
-        return Response.redirect(successUrl, 303);
+
+        const dest = new URL(returnBase);
+        dest.searchParams.set("orderId", orderId);
+        dest.searchParams.set("order_id", txnid);
+        dest.searchParams.set("gatewayOrderId", txnid);
+        dest.searchParams.set("txnid", txnid);
+        dest.searchParams.set("payuid", mihpayid);
+        dest.searchParams.set("payment_id", mihpayid);
+        if (params.amount) dest.searchParams.set("amount", params.amount);
+        if (udf3) dest.searchParams.set("plan", udf3);
+        if (udf2) {
+          dest.searchParams.set("uid", udf2);
+          dest.searchParams.set("id", udf2);
+        }
+        if (udf4 && udf4 !== "interniq") dest.searchParams.set("from", udf4);
+        if (mode) dest.searchParams.set("mode", mode);
+        dest.searchParams.set("proof", proof);
+        dest.searchParams.set("gateway", "payu");
+        dest.searchParams.set("status", "success");
+        return Response.redirect(dest.toString(), 303);
       }
 
       const errMsg =
@@ -579,11 +741,20 @@ const handler = {
         params.field9 ||
         params.error ||
         "PayU payment was cancelled or could not be verified.";
-      const failedUrl =
-        `${returnOrigin}/checkout/?orderId=${encodeURIComponent(orderId)}` +
-        `&txnid=${encodeURIComponent(txnid)}` +
-        `&gateway=payu&status=failed&payment_error=${encodeURIComponent(errMsg)}`;
-      return Response.redirect(failedUrl, 303);
+
+      const cancelPath =
+        meta.tag === "myinternships" && udf4 && udf4 !== "interniq"
+          ? `/apply/${udf4}`
+          : meta.defaultCancelPath;
+      const failDest = new URL(`${returnOrigin}${cancelPath}`);
+      failDest.searchParams.set("orderId", orderId);
+      failDest.searchParams.set("txnid", txnid);
+      if (udf2) failDest.searchParams.set("uid", udf2);
+      if (udf3) failDest.searchParams.set("plan", udf3);
+      failDest.searchParams.set("gateway", "payu");
+      failDest.searchParams.set("status", "failed");
+      failDest.searchParams.set("payment_error", errMsg);
+      return Response.redirect(failDest.toString(), 303);
     }
 
     if (pathname === "/api/payu/verify" && request.method === "POST") {
@@ -627,9 +798,9 @@ const handler = {
       const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
       if (edgeCache) {
         for (const candidate of candidates) {
-          const hit = await edgeCache.match(
-            `https://interniq.org/__payu_verified/${encodeURIComponent(candidate)}`
-          ).catch(() => undefined);
+          const hit = await edgeCache
+            .match(`https://interniq.org/__payu_verified/${encodeURIComponent(candidate)}`)
+            .catch(() => undefined);
           if (hit) {
             const cached = (await hit.json().catch(() => null)) as {
               paymentId?: string;
