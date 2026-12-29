@@ -17,19 +17,14 @@ import { assetPath } from "@/lib/utils/paths";
 export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About HYPHEN Skincare | Operated by Srijan Rai | shophyphen.in",
+  title: "About HYPHEN Skincare | Founded 2023 by Kriti Sanon & Best Products",
   description:
-    "Learn about HYPHEN Skincare (shophyphen.in), operated by Srijan Rai at A-431, Durga Gali, Mandawali, Delhi - 110092. Explore all 68 100% vegan, PETA-certified formulas co-founded by Kriti Sanon.",
+    "Learn about HYPHEN, launched July 2023 and co-founded by Kriti Sanon under Kreative Beauty Pvt. Ltd. Explore all 68 100% vegan, PETA-certified Indian skincare formulas, prices & FAQs.",
   canonicalPath: "/about",
   imageUrl: "/assets/founders/authorized-brand-imagery/kriti-sanon-campaign-desktop.webp",
 });
 
 const ABOUT_FAQS = [
-  {
-    question: "Who operates shophyphen.in and what is the registered business address?",
-    answer:
-      "shophyphen.in is operated by Srijan Rai, with our registered business and customer care address at A-431, Durga Gali, Mandawali, Delhi - 110092, India. For order support or inquiries, contact care@shophyphen.in or +91 9004082257.",
-  },
   {
     question: "Who founded HYPHEN skincare and when did it launch?",
     answer:
@@ -48,7 +43,7 @@ const ABOUT_FAQS = [
   {
     question: "Where can I buy genuine HYPHEN skincare products online in India with offers?",
     answer:
-      "Shop all 68 verified HYPHEN formulas directly on shophyphen.in with 100% prepaid online payments (PayU UPI, Cards & NetBanking), coupon codes (WELCOME, GLOW10, HYPHEN100, HYPHEN15), and FREE pan-India shipping on ALL orders with no minimum cart value.",
+      "Shop all 68 verified HYPHEN formulas directly on shophyphen.in with 100% prepaid Cashfree (UPI, Cards & NetBanking), coupon codes (WELCOME, GLOW10, HYPHEN100, HYPHEN15), and FREE pan-India shipping on ALL orders with no minimum cart value.",
   },
 ];
 
@@ -187,12 +182,6 @@ export default async function AboutPage() {
               </h1>
               <p className="mt-5 text-base leading-relaxed text-[var(--color-ink-secondary)]">
                 We combine multiple ingredients in one product to offer result-driven solutions to give you MORE &amp; MORE, because YOU DESERVE TO HAVE IT ALL! Co-founded by Kriti Sanon, HYPHEN blends proven clinical actives with clean, everyday skincare crafted for Indian weather.
-              </p>
-              <p className="mt-3 text-sm font-medium text-[#121212]">
-                Storefront operated by <strong>Srijan Rai</strong> •{" "}
-                <span className="text-[var(--color-ink-secondary)]">
-                  A-431, Durga Gali, Mandawali, Delhi - 110092 • care@shophyphen.in
-                </span>
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-[#121212]">
@@ -577,32 +566,20 @@ export default async function AboutPage() {
                 HYPHEN Brand Profile
               </span>
               <h2 className="mt-3 font-display text-2xl font-semibold text-[#121212]">
-                HYPHEN Skincare &amp; Storefront Details
+                HYPHEN Skincare by Kriti Sanon — Key Facts
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                Operated by <strong className="text-[#121212]">Srijan Rai</strong> from{" "}
-                <strong className="text-[#121212]">A-431, Durga Gali, Mandawali, Delhi - 110092</strong>, delivering 100% vegan, PETA-certified clinical skincare formulations co-founded by Kriti Sanon across India.
-              </p>
               <dl className="mt-4 divide-y divide-[var(--color-border-subtle)] text-xs">
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="font-semibold text-[var(--color-ink-muted)]">Store Operator / Proprietor</dt>
-                  <dd className="text-right font-semibold text-[#121212]">Srijan Rai</dd>
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Co-Founder</dt>
+                  <dd className="text-right font-medium text-[#121212]">Kriti Sanon</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="font-semibold text-[var(--color-ink-muted)]">Registered Address</dt>
-                  <dd className="text-right font-medium text-[#121212]">
-                    A-431, Durga Gali, Mandawali, Delhi - 110092
-                  </dd>
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Parent Entity</dt>
+                  <dd className="text-right font-medium text-[#121212]">Kreative Beauty Pvt. Ltd.</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="font-semibold text-[var(--color-ink-muted)]">Brand Co-Founder</dt>
-                  <dd className="text-right font-medium text-[#121212]">Kriti Sanon (Launched July 2023)</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="font-semibold text-[var(--color-ink-muted)]">Customer Care</dt>
-                  <dd className="text-right font-medium text-[#121212]">
-                    care@shophyphen.in • +91 9004082257
-                  </dd>
+                  <dt className="font-semibold text-[var(--color-ink-muted)]">Launch Year</dt>
+                  <dd className="text-right font-medium text-[#121212]">July 2023</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-semibold text-[var(--color-ink-muted)]">Formulations</dt>
@@ -614,9 +591,7 @@ export default async function AboutPage() {
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-semibold text-[var(--color-ink-muted)]">Checkout &amp; Shipping</dt>
-                  <dd className="text-right font-medium text-[#121212]">
-                    100% Prepaid (UPI, Cards &amp; NetBanking) • Free Shipping Always
-                  </dd>
+                  <dd className="text-right font-medium text-[#121212]">100% Prepaid Cashfree • Free Shipping Always</dd>
                 </div>
               </dl>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">

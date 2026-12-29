@@ -8,7 +8,7 @@ import { notifyContactFormClient } from "@/lib/notifications/client";
 const SUPPORT_FAQS = [
   {
     q: "How can I cancel my HYPHEN order?",
-    a: "You may cancel your order before dispatch or within 1 hour of placing it (whichever comes first) by contacting us at 7262007070 or care@shophyphen.in. Partial cancellations of individual items are not permitted once an order is placed.",
+    a: "You may cancel your order before dispatch or within 1 hour of placing it (whichever comes first) by contacting us at 7262007070 or care@letshyphen.com. Partial cancellations of individual items are not permitted once an order is placed.",
   },
   {
     q: "When will I receive my order and refund?",
@@ -20,7 +20,7 @@ const SUPPORT_FAQS = [
   },
   {
     q: "How do I update my personal account information?",
-    a: "You can update your profile directly in your Account settings or reach out to Customer Care at +91 9004082257 or care@shophyphen.in.",
+    a: "You can update your profile directly in your Account settings or reach out to Customer Care at +91 9004082257 or care@letshyphen.com.",
   },
 ];
 
@@ -68,10 +68,10 @@ export function ContactSupportClient() {
         <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
           Need help with an order, collaboration inquiry, or choosing the right routine? Fill in the form or write to{" "}
           <a
-            href="mailto:care@shophyphen.in"
+            href="mailto:care@letshyphen.com"
             className="font-semibold text-[#121212] underline hover:text-[var(--color-accent-cobalt)]"
           >
-            care@shophyphen.in
+            care@letshyphen.com
           </a>
           .
         </p>
@@ -102,7 +102,7 @@ export function ContactSupportClient() {
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <a
-                    href={`mailto:care@shophyphen.in?subject=${encodeURIComponent(
+                    href={`mailto:care@letshyphen.com?subject=${encodeURIComponent(
                       `[HYPHEN Care] ${topic}${orderId ? ` - ${orderId}` : ""}`
                     )}&body=${encodeURIComponent(
                       `Name: ${name}\nEmail: ${email}\nOrder ID: ${orderId || "N/A"}\n\n${message}`

@@ -133,8 +133,7 @@ export function Footer() {
                 <li><Link href="/about" className="hover:text-[#d8f151]">About Us</Link></li>
                 <li><Link href="/contact" className="hover:text-[#d8f151]">Contact Support</Link></li>
                 <li><Link href="/orders" className="hover:text-[#d8f151]">Track Order</Link></li>
-                <li><Link href="/policies/shipping-policy" className="hover:text-[#d8f151]">Shipping &amp; Delivery</Link></li>
-                <li><Link href="/policies/refund-policy" className="hover:text-[#d8f151]">Refund &amp; Cancellation</Link></li>
+                <li><Link href="/policies/shipping-policy" className="hover:text-[#d8f151]">Shipping &amp; Returns</Link></li>
                 <li><Link href="/policies/privacy-policy" className="hover:text-[#d8f151]">Privacy Policy</Link></li>
                 <li><Link href="/policies/terms-conditions" className="hover:text-[#d8f151]">Terms &amp; Conditions</Link></li>
               </ul>
@@ -143,7 +142,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/55 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} shophyphen.in • Operated by Srijan Rai • A-431, Durga Gali, Mandawali, Delhi - 110092</p>
+          <p>© {new Date().getFullYear()} HYPHEN Skincare Platform. Pending written authorization for shophyphen.in launch.</p>
           <div className="flex gap-6">
             <a href="/sitemap.xml" className="hover:text-white">Sitemap</a>
             <a href="/merchant-feed.xml" className="hover:text-white">Merchant Feed</a>

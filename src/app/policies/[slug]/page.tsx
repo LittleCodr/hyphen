@@ -21,16 +21,16 @@ interface PolicyDoc {
 
 const PRIVACY_POLICY: PolicyDoc = {
   title: "HYPHEN Privacy Policy",
-  eyebrow: "shophyphen.in • Srijan Rai",
+  eyebrow: "Kreative Beauty Private Limited",
   subtitle:
-    "How shophyphen.in (operated by Srijan Rai) collects, uses, safeguards, and discloses personal information across our storefront.",
+    "How Kreative Beauty Pvt. Ltd. collects, uses, safeguards, and discloses personal information across letshyphen.com and our storefront.",
   effectiveNote: "IT Rules (SPI Rules), 2011 Compliant",
   sections: [
     {
       id: "introduction",
       heading: "1. Introduction",
       paragraphs: [
-        "We take security and privacy with utmost regard. Following is the information about policies and procedures of shophyphen.in (operated by Srijan Rai, A-431, Durga Gali, Mandawali, Delhi - 110092) and the collection, usage, disclosure, and dissemination of information. By visiting this Website you agree to be bound by the terms and conditions of this privacy policy (“Privacy Policy”). We have created this Privacy Policy to demonstrate our commitment to the protection of your privacy and your personal information. By use of the Website, you expressly consent to our use and disclosure of your personal information in accordance with this Privacy Policy.",
+        "We take security and privacy with utmost regard. Following is the information about policies and procedures of Kreative Beauty Pvt. Ltd. and the collection, usage, disclosure, and dissemination of information. By visiting this Website you agree to be bound by the terms and conditions of this privacy policy (“Privacy Policy”). We have created this Privacy Policy to demonstrate our commitment to the protection of your privacy and your personal information. By use of the Website, you expressly consent to our use and disclosure of your personal information in accordance with this Privacy Policy.",
         "BY CONFIRMING THAT YOU ARE BOUND BY THIS PRIVACY POLICY (BY THE MEANS PROVIDED ON THIS WEBSITE), BY USING THE SERVICES OR BY OTHERWISE GIVING US YOUR INFORMATION, YOU AGREE TO THE PRACTICES AND POLICIES OUTLINED IN THIS PRIVACY POLICY. YOU HEREBY CONSENT TO OUR COLLECTION, USE AND SHARING OF YOUR INFORMATION AS DESCRIBED IN THIS PRIVACY POLICY. IF YOU USE THE SERVICES ON BEHALF OF SOMEONE ELSE (SUCH AS YOUR CHILD) OR AN ENTITY, YOU REPRESENT THAT YOU ARE AUTHORIZED BY SUCH INDIVIDUAL OR ENTITY TO ACCEPT THIS PRIVACY POLICY ON SUCH INDIVIDUAL’S OR ENTITY’S BEHALF.",
         "If our privacy policy undergoes a change, User shall be informed about the changes in the policy. To make sure you are aware of any changes, please review this policy periodically.",
         "We receive information about you from various sources, including but not limited to: (i) if you register for the Site and the Offerings, through your user account on the Offerings (your “Account”); (ii) your use of the Offerings generally; and (iii) from third party websites and services. When you use the Offerings, you are consenting to the collection, transfer, storage, disclosure and other uses of your information as described in this Privacy Policy.",
@@ -81,7 +81,7 @@ const PRIVACY_POLICY: PolicyDoc = {
       paragraphs: [
         "Our website takes appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data.",
         "Our website restricts access to your personally identifying information to employees or third parties whenever it is necessary who need to know that information in order to operate, develop or improve our services.",
-        "Updating Your Information: When you register with our website, we may contact you from time to time about updating your content to provide features which we believe may benefit you. You are responsible for maintaining the accuracy of the information you submit to us, such as your contact information provided as part of account registration. If your personal information changes, you may correct, delete inaccuracies, or amend information by making the change on your profile information page on the Website or by contacting us at +91 9004082257 & care@shophyphen.in.",
+        "Updating Your Information: When you register with our website, we may contact you from time to time about updating your content to provide features which we believe may benefit you. You are responsible for maintaining the accuracy of the information you submit to us, such as your contact information provided as part of account registration. If your personal information changes, you may correct, delete inaccuracies, or amend information by making the change on your profile information page on the Website or by contacting us at +91 9004082257 & care@letshyphen.com.",
         "We will make good faith efforts to make requested changes in our then active databases as soon as reasonably practicable. If you provide any information that is untrue, inaccurate, out of date or incomplete, or we have reasonable grounds to suspect so, we may, at our sole discretion, discontinue the provision of any services to you.",
       ],
     },
@@ -100,16 +100,17 @@ const PRIVACY_POLICY: PolicyDoc = {
       heading: "7. Exclusion of Liability, Links & Consent",
       paragraphs: [
         "Exclusion of Liability: The Services may enable you to communicate with other Users or to post information to be accessed by others, whereupon other users may collect such data. Such users, including any moderators or administrators, are not our authorized representatives or agents, and their opinions or statements do not necessarily reflect ours. We expressly disclaim any liability for reliance on or misuse of information made available in such manner.",
-        "Links to Other Sites: Our Website links to other websites that may collect personally identifiable information about you. shophyphen.in is not responsible for the privacy practices or the content of those linked websites.",
+        "Links to Other Sites: Our Website links to other websites that may collect personally identifiable information about you. letshyphen.com is not responsible for the privacy practices or the content of those linked websites.",
         "Your Consent: By using the Website and/or providing your information, you consent to the collection and use of the information you disclose on the Website in accordance with this Privacy Policy. Any changes to this Privacy Policy will be posted on this page so you are always aware of what information we collect, how we use it, and under what circumstances we disclose it.",
+        "*Kreative Beauty Private Limited is a subsidiary of Pep Technologies Private Limited, with Pep Technologies holding a majority (51%+) stake and exercising management control. Both entities operate under common ownership and are officially affiliated companies under the Companies Act, 2013.",
       ],
     },
     {
       id: "grievance-officer",
       heading: "8. Grievance Officer",
       paragraphs: [
-        "In accordance with the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 and rules made thereunder, the contact details of the Proprietor & Grievance Officer are provided below:",
-        "Srijan Rai (shophyphen.in), A-431, Durga Gali, Mandawali, Delhi - 110092 | Customer Care No.: +91-9004082257 | Email: care@shophyphen.in | Time: Mon to Sat (9:30 AM to 6:30 PM).",
+        "In accordance with the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 and rules made thereunder, the contact details of the Grievance Officer are provided below:",
+        "Kreative Beauty Pvt. Ltd., No. A-304, Boomerang Building, Chandivali Farm Road, Chandivali, Mumbai- 400072, Maharashtra | Customer Care No.: +91-9004082257 | Email: care@letshyphen.com | Time: Mon to Fri (9:30 AM to 6:30 PM).",
       ],
     },
   ],
@@ -117,17 +118,17 @@ const PRIVACY_POLICY: PolicyDoc = {
 
 const TERMS_CONDITIONS: PolicyDoc = {
   title: "Terms & Conditions",
-  eyebrow: "shophyphen.in • Srijan Rai",
+  eyebrow: "Kreative Beauty Private Limited",
   subtitle:
-    "Electronic record in terms of the Information Technology Act, 2000 and Consumer Protection (E-Commerce) Rules, 2020 governing access and orders on shophyphen.in.",
-  effectiveNote: "Last Updated: December 2026",
+    "Electronic record in terms of the Information Technology Act, 2000 and Consumer Protection (E-Commerce) Rules, 2020 governing access and orders on HYPHEN.",
+  effectiveNote: "Last Revision: 26/07/2023",
   sections: [
     {
       id: "electronic-record",
       heading: "1. Electronic Record & Binding Agreement",
       paragraphs: [
-        "THIS DOCUMENT IS AN ELECTRONIC RECORD IN TERMS OF INFORMATION TECHNOLOGY ACT, 2000 (“IT ACT”) AND RULES ISSUED THEREUNDER, AS APPLICABLE AND THE PROVISIONS PERTAINING TO ELECTRONIC RECORDS IN VARIOUS STATUTES AS AMENDED BY THE IT ACT AND IS PUBLISHED IN ACCORDANCE WITH THE PROVISIONS OF APPLICABLE LAWS, INCLUDING THE CONSUMER PROTECTION (E-COMMERCE) RULES 2020 AND ANY AMENDMENTS THERETO, THAT REQUIRE PUBLISHING THE RULES AND REGULATIONS, PRIVACY POLICY AND TERMS AND CONDITIONS FOR ACCESS OR USAGE OF THE WEBSITE. THIS ELECTRONIC RECORD IS GENERATED BY A COMPUTER SYSTEM AND DOES NOT REQUIRE ANY PHYSICAL OR DIGITAL SIGNATURES.",
-        "PLEASE READ THESE TERMS AND CONDITIONS (“T&C”) CAREFULLY. BY ACCESSING, BROWSING, USING SHOPHYPHEN.IN OR AVAILING ANY OF THE PRODUCTS OF SHOPHYPHEN.IN OPERATED BY SRIJAN RAI (HEREINAFTER REFERRED TO AS “WEBSITE”, “PLATFORM”, “US”, OR “WE”), YOU—INCLUDING ANY PERSON WHO BROWSES OR ORDERS PRODUCTS—AGREE TO BE BOUND BY ALL OF THE T&C MENTIONED HEREUNDER.",
+        "LAST REVISION: [26/07/2023]. THIS DOCUMENT IS AN ELECTRONIC RECORD IN TERMS OF INFORMATION TECHNOLOGY ACT, 2000 (“IT ACT”) AND RULES ISSUED THEREUNDER, AS APPLICABLE AND THE PROVISIONS PERTAINING TO ELECTRONIC RECORDS IN VARIOUS STATUTES AS AMENDED BY THE IT ACT AND IS PUBLISHED IN ACCORDANCE WITH THE PROVISIONS OF APPLICABLE LAWS, INCLUDING THE CONSUMER PROTECTION (E-COMMERCE) RULES 2020 AND ANY AMENDMENTS THERETO, THAT REQUIRE PUBLISHING THE RULES AND REGULATIONS, PRIVACY POLICY AND TERMS AND CONDITIONS FOR ACCESS OR USAGE OF THE WEBSITE. THIS ELECTRONIC RECORD IS GENERATED BY A COMPUTER SYSTEM AND DOES NOT REQUIRE ANY PHYSICAL OR DIGITAL SIGNATURES.",
+        "PLEASE READ THESE TERMS AND CONDITIONS (“T&C”) CAREFULLY. BY ACCESSING, BROWSING, USING WWW.LETSHYPHEN.COM OR AVAILING ANY OF THE PRODUCTS OF KREATIVE BEAUTY PRIVATE LIMITED (HEREINAFTER REFERRED TO AS “WEBSITE”, “PLATFORM”, “COMPANY”, “US”, OR “WE”), YOU—INCLUDING ANY PERSON WHO BROWSES OR ORDERS PRODUCTS—AGREE TO BE BOUND BY ALL OF THE T&C MENTIONED HEREUNDER.",
         "ACCESSING, BROWSING OR OTHERWISE USING THIS WEBSITE INDICATES YOUR AGREEMENT TO THESE TERMS. If you do not agree to any of the terms enumerated in this T&C or the Policies, please do not use the Platform. We reserve the right to block any user and permanently disable any user account if we believe in our sole discretion that actions of such user breach our fair usage policy or T&C.",
         "Revision of T&C & Privacy Practices: We reserve the unilateral right to revise these T&C at any time by posting the new version on this Website. Your continued use of the Website following modifications constitutes acceptance of the revised T&C and Privacy Policy.",
       ],
@@ -139,7 +140,7 @@ const TERMS_CONDITIONS: PolicyDoc = {
         "Terms of Offer: The Website offers for sale certain products (“Products”), including trial products and products offered free of cost. Products described on the Website and any samples thereof are for personal use only; you may not sell or resell any Products or samples unless agreed otherwise. We reserve the right to cancel or reduce quantities or suspend availability without prior notice.",
         "While describing our Products on the Website, we endeavour to be as accurate as possible. However, the Website may contain typographical errors or inaccuracies relating to descriptions, pricing, or availability, and Product pictures are indicative. We reserve the right to correct errors or update information at any time (with intimation sent to the registered email ID and mobile number if after order submission).",
         "Customer Solicitation: By accessing the Website, placing an order, or sending information, you consent to receive transactional, promotional, and commercial communications via email, SMS, phone call, or Website notices.",
-        "Proprietary Rights & Tax: All brand names, trademarks, trade dress, product packaging, layouts, images, text, graphics, logos, and software displayed on the Website remain the property of their respective owners and Kreative Beauty Private Limited. You may not copy, reproduce, duplicate, re-publish, re-sell, or distribute any Products or website material. You are responsible for paying any applicable taxes (GST) on purchases.",
+        "Proprietary Rights & Tax: All brand names, trademarks, trade dress, product packaging, layouts, images, text, graphics, logos, and software displayed on the Website are the exclusive intellectual property of Kreative Beauty Private Limited or its licensors/affiliates. You may not copy, reproduce, duplicate, re-publish, re-sell, or distribute any Products or website material. You are responsible for paying any applicable taxes (GST) on purchases.",
       ],
     },
     {
@@ -158,7 +159,7 @@ const TERMS_CONDITIONS: PolicyDoc = {
       paragraphs: [
         "As a valued customer, you may cancel your order before it is dispatched or within One (1) hour of placing it, depending on whichever comes first. Partial cancellations or cancelling individual items from an order after it has been placed are not allowed.",
         "To initiate a cancellation, contact us at 7262007070 and submit your request within One (1) hour of placing the order. Once dispatched or past the 1-hour window, cancellation requests cannot be accepted due to operational constraints.",
-        "If you prepaid for your order and cancel within One (1) hour, we will initiate a full refund within 24–48 business hours once our team processes your request, and the amount is credited back to your original payment method within 5–7 working days.",
+        "If you prepaid for your order and cancel within One (1) hour, we will initiate a full refund. The refund process typically takes around 24–48 business hours once our team processes your request.",
         "For hygiene reasons, we cannot accommodate order cancellations or returns after delivery. Damages due to neglect, improper usage, or wrong application are not covered. Gift kits are not applicable for exchange or refund, and exchanges due to allergic reactions are not applicable.",
       ],
     },
@@ -166,8 +167,8 @@ const TERMS_CONDITIONS: PolicyDoc = {
       id: "shipping-payment",
       heading: "5. Shipping, Delivery & Payment Modes",
       paragraphs: [
-        "Shipping & Delivery Policy: All orders ship FREE across India from our dispatch hubs with no minimum order value and a typical delivery period of 5 to 7 working days. In case of damaged, wrong, or incomplete orders, report the issue within 48 hours of delivery for a full refund or replacement. An unboxing video is recommended for damaged/wrong/incomplete order claims.",
-        "Mode of Payment: All orders on shophyphen.in are 100% Prepaid via UPI, Credit Cards, Debit Cards, Net Banking, and supported Digital Wallets through encrypted PayU payment processing.",
+        "Shipping & Delivery Policy: Orders ship from our multiple warehouses across India with a typical delivery period of 5 to 7 working days. In case of damaged, wrong, or incomplete orders, report the issue within 48 hours of delivery for a full refund or replacement. An unboxing video is recommended for damaged/wrong/incomplete order claims.",
+        "Mode of Payment: Payments for products on the Website may be made via Credit Cards, Debit Cards, Net Banking, Cash on Delivery (COD), and supported Digital Wallets. Card and Net Banking options process orders fastest.",
       ],
     },
     {
@@ -176,16 +177,16 @@ const TERMS_CONDITIONS: PolicyDoc = {
       paragraphs: [
         "Disclaimer of Warranties: Your use of the Website and/or Products is at your sole risk on an “as is” and “as available” basis without express or implied warranties of merchantability, fitness for a particular purpose, or non-infringement.",
         "Health Disclaimer: Our Products are not intended to diagnose, treat, cure, or prevent any disease. Consult a physician before use if pregnant, nursing, taking medication, or managing medical conditions. Results vary from person to person. Always perform a patch test on the hand before application and discontinue immediately if irritation occurs.",
-        "Limitation of Liability, Termination & Indemnity: To the fullest extent permitted by law, shophyphen.in and its operator Srijan Rai shall not be liable for indirect, incidental, special, punitive, or consequential damages arising from Website use or interruption. No claim may be brought more than One (1) year after the cause of action arose. You agree to indemnify the Website operator against claims arising from breach of these T&C or applicable laws.",
+        "Limitation of Liability, Termination & Indemnity: To the fullest extent permitted by law, neither Kreative Beauty Private Limited nor its holding company, affiliates, partners, or licensors shall be liable for indirect, incidental, special, punitive, or consequential damages arising from Website use or interruption. No claim may be brought more than One (1) year after the cause of action arose. You agree to indemnify the Company against claims arising from breach of these T&C or applicable laws.",
       ],
     },
     {
       id: "governing-law-contact",
       heading: "7. Governing Law, Arbitration & Grievance Contact",
       paragraphs: [
-        "Governing Law & Jurisdiction: These Terms and Policies shall be governed by the laws of India, with exclusive jurisdiction vested in the Courts at New Delhi, India. Disputes shall be referred to arbitration in accordance with the Arbitration and Conciliation Act, 1996 with the seat and venue in New Delhi. We are not liable for delays caused by Force Majeure events beyond reasonable control.",
-        "Entire Agreement & Contact: This T&C constitutes the entire agreement between you and shophyphen.in (operated by Srijan Rai). For inquiries regarding Products or Terms, email care@shophyphen.in.",
-        "Proprietor & Grievance Officer: Srijan Rai | Email: care@shophyphen.in | Phone: +91-9004082257 | Contact Days: Monday–Saturday (9:30 AM to 6:30 PM IST) | Registered Address: A-431, Durga Gali, Mandawali, Delhi - 110092, India.",
+        "Governing Law & Jurisdiction: These Terms and Policies shall be governed by the laws of India, with exclusive jurisdiction vested in the Courts at Mumbai. Disputes shall be referred to arbitration in accordance with the Arbitration and Conciliation Act, 1996 with the seat and venue in Mumbai. The Company is not liable for delays caused by Force Majeure events beyond reasonable control.",
+        "Entire Agreement & Contact: This T&C constitutes the entire agreement between you and Kreative Beauty Private Limited. For inquiries regarding Products or Terms, email care@letshyphen.com.",
+        "Privacy & Grievance Officer: Email: care@letshyphen.com | Phone: +91-9004082257 | Contact Days: Monday–Saturday (9:30 AM to 6:30 PM; Grievance desk Mon–Fri 9:00 AM to 6:30 PM) | Registered Address: Kreative Beauty Pvt. Ltd., No. A-304, Boomerang Building, Chandivali Farm Road, Chandivali, Mumbai- 400072, Maharashtra.",
       ],
     },
   ],
@@ -193,7 +194,7 @@ const TERMS_CONDITIONS: PolicyDoc = {
 
 const SHIPPING_POLICY: PolicyDoc = {
   title: "Shipping, Delivery & Returns Policy",
-  eyebrow: "shophyphen.in • Srijan Rai",
+  eyebrow: "Kreative Beauty Private Limited",
   subtitle:
     "Dispatch timelines, FREE shipping on all orders (no minimum), 1-hour cancellation window, and 48-hour claim support across India.",
   effectiveNote: "Pan-India FREE Dispatch • No Minimum Order",
@@ -203,15 +204,15 @@ const SHIPPING_POLICY: PolicyDoc = {
       heading: "1. Shipping Fees & Delivery Timeline",
       paragraphs: [
         "Every order on shophyphen.in qualifies for FREE standard shipping across India — with no minimum order value requirement.",
-        "Orders are dispatched from A-431, Durga Gali, Mandawali, Delhi - 110092 and partner fulfillment centers across the country, with a typical delivery period of 5 to 7 working days. Live shipment tracking is available on our Order Status page.",
+        "You will enjoy speedy deliveries from our multiple warehouses across the country, with a typical delivery period of 5 to 7 working days. Live shipment tracking is available on our Order Status page.",
       ],
     },
     {
       id: "cancellations",
       heading: "2. Order Cancellations & Refunds",
       paragraphs: [
-        "You may cancel your order before it is dispatched or within One (1) hour of placing it, whichever comes first. Contact us at 7262007070 or care@shophyphen.in immediately with your Order ID. Partial item cancellations after order placement are not allowed.",
-        "Prepaid orders cancelled within the eligible 1-hour pre-dispatch window receive a full refund initiated within 24–48 business hours, credited to your original payment method in 5–7 working days.",
+        "You may cancel your order before it is dispatched or within One (1) hour of placing it, whichever comes first. Contact us at 7262007070 or care@letshyphen.com immediately with your Order ID. Partial item cancellations after order placement are not allowed.",
+        "Prepaid orders cancelled within the eligible 1-hour pre-dispatch window receive a full refund initiated within 24–48 business hours.",
       ],
     },
     {
@@ -219,41 +220,7 @@ const SHIPPING_POLICY: PolicyDoc = {
       heading: "3. Damaged, Wrong or Incomplete Orders",
       paragraphs: [
         "For hygiene reasons, opened or delivered skincare items cannot be returned or exchanged. Gift kits and allergic reactions are also excluded from exchange/refund.",
-        "However, in the event you receive a damaged, wrong, or incomplete order, report it within 48 hours of delivery to care@shophyphen.in or WhatsApp +91 9004082257 (an unboxing video is recommended) for a prompt replacement or full refund.",
-      ],
-    },
-  ],
-};
-
-const REFUND_POLICY: PolicyDoc = {
-  title: "Refund & Cancellation Policy",
-  eyebrow: "shophyphen.in • Srijan Rai",
-  subtitle:
-    "Clear pre-dispatch order cancellation window, prepaid refund timelines, and 48-hour damaged or incorrect shipment protection.",
-  effectiveNote: "24–48 Hr Initiation • 5–7 Working Day Bank Credit",
-  sections: [
-    {
-      id: "cancellation-window",
-      heading: "1. Order Cancellation Policy",
-      paragraphs: [
-        "You may cancel any prepaid order before dispatch or within One (1) hour of placing it, whichever occurs earlier. Partial cancellations of individual items from a multi-item order are not supported once placed.",
-        "To request cancellation, email care@shophyphen.in or call/WhatsApp +91 9004082257 (Cancellation desk: 7262007070) immediately with your Order ID.",
-      ],
-    },
-    {
-      id: "refund-timeline",
-      heading: "2. Refund Processing & Timelines",
-      paragraphs: [
-        "For eligible cancellations made before dispatch (within 1 hour of order placement) or approved damaged/wrong-item claims, we initiate 100% of the paid amount within 24–48 business hours.",
-        "Refunds are credited strictly back to the original payment source (UPI, Credit Card, Debit Card, or NetBanking) within 5–7 working days depending on your issuing bank.",
-      ],
-    },
-    {
-      id: "returns-eligibility",
-      heading: "3. Damaged, Wrong or Missing Items",
-      paragraphs: [
-        "Due to cosmetic hygiene standards, opened or delivered skincare products cannot be returned after delivery unless damaged, defective, wrong, or incomplete on arrival.",
-        "Please share an unboxing video and order ID within 48 hours of delivery with our New Delhi support desk (Srijan Rai, A-431, Durga Gali, Mandawali, Delhi - 110092 • care@shophyphen.in) for a free replacement or full refund.",
+        "However, in the event you receive a damaged, wrong, or incomplete order, report it within 48 hours of delivery to care@letshyphen.com or WhatsApp +91 9004082257 (an unboxing video is recommended) for a prompt replacement or full refund.",
       ],
     },
   ],
@@ -264,7 +231,6 @@ const POLICIES: Record<string, PolicyDoc> = {
   terms: TERMS_CONDITIONS,
   "terms-conditions": TERMS_CONDITIONS,
   "shipping-policy": SHIPPING_POLICY,
-  "refund-policy": REFUND_POLICY,
 };
 
 export async function generateStaticParams() {
@@ -395,16 +361,6 @@ export default async function PolicyPage({
                     }`}
                   >
                     Shipping &amp; Returns
-                  </Link>
-                  <Link
-                    href="/policies/refund-policy"
-                    className={`rounded-full px-3.5 py-1.5 ${
-                      slug === "refund-policy"
-                        ? "bg-[#121212] text-white"
-                        : "bg-[var(--color-bg-well)] text-[#121212] hover:bg-[var(--color-accent-lime)]"
-                    }`}
-                  >
-                    Refund Policy
                   </Link>
                 </div>
               </div>

@@ -33,7 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/policies/privacy-policy",
     "/policies/terms-conditions",
     "/policies/shipping-policy",
-    "/policies/refund-policy",
   ].map((route) => ({
     url: buildCanonicalUrl(route),
     lastModified: BASELINE_LASTMOD,
