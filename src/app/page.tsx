@@ -19,8 +19,27 @@ import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
 import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
 import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { formatINR } from "@/lib/pricing/calculator";
+import { buildFaqSchema, buildItemListSchema } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
+
+const HOME_FAQS = [
+  {
+    question: "Who founded HYPHEN skincare?",
+    answer:
+      "HYPHEN (Kreative Beauty Private Limited) was launched in July 2023 and co-founded by Kriti Sanon to bring multi-active, 100% vegan, PETA-certified everyday formulations crafted for Indian skin.",
+  },
+  {
+    question: "Which HYPHEN bestsellers are most popular?",
+    answer:
+      "Customer favorites include All I Need Sunscreen SPF 50 PA++++, Matte Max SPF 70+, Golden Hour Glow Serum, Ceramides Milky Toner Essence, Ceramide Barrier Repair Creams, Peptide Lip Balms (₹240+), and 4% Tranexamic Acid Serum.",
+  },
+  {
+    question: "How do pan-India shipping and prepaid orders work on shophyphen.in?",
+    answer:
+      "All orders on shophyphen.in are 100% prepaid online via PayU (UPI, Cards & NetBanking). Shipping is completely FREE on all orders across India with no minimum cart value required and 5–7 working day delivery.",
+  },
+];
 
 export const metadata: Metadata = buildPageMetadata({
   title: "HYPHEN Skincare & Products | Official Brand Store (Co-Founded by Kriti Sanon)",
@@ -82,8 +101,32 @@ export default async function HomePage() {
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+  const homeFaqSchema = buildFaqSchema(HOME_FAQS);
+  const homeListSchema = buildItemListSchema({
+    name: "HYPHEN Bestselling Skincare Formulas",
+    description:
+      "Top customer-rated HYPHEN serums, sunscreens SPF 50+/70+, ceramide moisturizers, and peptide lip balms.",
+    path: "/",
+    items: (bestsellers.length > 0 ? bestsellers : products)
+      .slice(0, 12)
+      .map((p) => ({
+        name: p.name,
+        path: `/products/${p.slug}`,
+        imageUrl: p.image.url || undefined,
+      })),
+  });
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            homeListSchema,
+            ...(homeFaqSchema ? [homeFaqSchema] : []),
+          ]),
+        }}
+      />
       <HeroSection />
 
       {/* Organic Pastel Category Discovery Strip */}

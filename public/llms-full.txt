@@ -1,0 +1,652 @@
+# HYPHEN Skincare (shophyphen.in)
+
+> HYPHEN is an Indian D2C skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. All formulations are 100% vegan, PETA-certified cruelty-free, dermatologically tested, and engineered for Indian humidity and skin concerns. All orders on https://shophyphen.in qualify for FREE pan-India shipping with no minimum cart value.
+
+## Key Store Facts
+- **Brand Name:** HYPHEN (Parent Entity: Kreative Beauty Private Limited)
+- **Co-Founder:** Kriti Sanon (Launched July 2023)
+- **Storefront URL:** https://shophyphen.in/
+- **Active Canonical Catalogue:** 62 core SKUs (68 total SKU variants including edition aliases)
+- **INR Price Range:** ₹209 to ₹1,029
+- **Shipping:** 100% FREE Pan-India Shipping on all orders (no minimum cart value; 5–7 working day delivery)
+- **Prepaid Payment Methods:** UPI, Credit/Debit Cards & NetBanking via PayU
+- **Active Coupons:** WELCOME10 (10% off your first order + Free Pan-India Delivery) | GLOW10 (10% off on orders above INR 699) | HYPHEN100 (Flat INR 100 off on orders above INR 999) | WELCOME (5% off welcome treat on all prepaid orders) | HYPHEN15 (15% off on orders above INR 1,499)
+- **Structured Feeds:** [XML Sitemap](https://shophyphen.in/sitemap.xml) | [Google Image Sitemap](https://shophyphen.in/image-sitemap.xml) | [Google Merchant Center Feed](https://shophyphen.in/merchant-feed.xml) | [Full Product Catalog Reference](https://shophyphen.in/llms-full.txt)
+
+## Curated Collections
+- [Bestsellers](https://shophyphen.in/collections/bestsellers/): Top-moving HYPHEN daily essentials across Barrier Care, Peptide Lip Balms, Serums, and SPF.
+- [Sunscreens (SPF 50+ & SPF 70+)](https://shophyphen.in/collections/sunscreens/): Broad-spectrum SPF 50 PA++++ and SPF 70+ PA++++ sunscreens formulated for zero white cast in humid Indian weather.
+- [Peptide Lip Balms & Lip Care](https://shophyphen.in/collections/lip-balms/): Vitamin-infused Peptide Lip Balms enriched with 1% Vitamin E, 2% Squalane, and peptides in clear Vanilla and sheer tints under ₹300.
+- [Ceramide & Barrier Repair Care](https://shophyphen.in/collections/ceramide-barrier-care/): Clinical 2%–7% Ceramide moisturizers, 3% Panthenol SOS Recovery Cream, 2% Cica Exosomes oil-free gel, and Ceramide Milky Toner for dry and sensitive skin.
+- [Face Serums](https://shophyphen.in/collections/face-serums/): Active-led face serums featuring 10% Vitamin C, 4% Tranexamic Acid, 0.05% & 0.1% Retinal, Copper Peptides, and 10% Azelaic Acid.
+- [Face Moisturizers](https://shophyphen.in/collections/moisturizers/): Every HYPHEN daily facial moisturizer across oil-free Cica Exosomes, 2%–7% Ceramides, Kakadu Plum brightening, and 3% Panthenol SOS care.
+- [Face Cleansers](https://shophyphen.in/collections/cleansers/): Barrier-conscious face cleansers with 10% Fermented Rice Water, Ceramides, 2% Salicylic Acid, or 2% AHA/BHA.
+- [New Launches](https://shophyphen.in/collections/new-launch/): Latest releases including Hydra Biome Mist, SOS Recovery Cream, and Filter Shield SPF 50.
+- [Glow & Pigmentation](https://shophyphen.in/collections/glow-range/): Vitamin C, Tranexamic Acid, Kojic Acid, and Fermented Rice Water formulations.
+- [Hydration Essentials](https://shophyphen.in/collections/hydrating-range/): Ceramides, Panthenol, Madecassoside, and Cica Exosomes for barrier comfort.
+- [Masks, Toners & Mists](https://shophyphen.in/collections/masks-toners-mists/): Ceramides Milky Toner Essence, Hydra Biome Fermented Rice Mist, Triple Clay Mask, and 44% Fermented Rice Water Serum Pads.
+- [Skincare Combos & Gift Kits](https://shophyphen.in/collections/combos-gift-kits/): Pre-paired AM & PM skincare combos, Peptide Lip Balm trio kits, and acne or hydration duos built for routine simplicity and savings.
+- [Body Care](https://shophyphen.in/collections/body-care/): Daily barrier-supporting body wash and brightening barrier body lotion crafted with glycerin, trehalose, and ceramides.
+
+## Bestselling Formulas (Verified Ratings & Prices)
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 100ml](https://shophyphen.in/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml/): 100ml at ₹400 • 4.8★ (130 reviews) • Actives: 2% Ceramide Peptide Complex 5, 5% Aloe Vera Extracts Tamanu Oil Chia Se, 2% Ceramide Peptide Complex, 5% Cica Extracts and 5
+- [VITAMIN INFUSED PEPTIDE LIP BALM - VANILLA 10G](https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-vanilla-10g/): 10G at ₹240 • 4.8★ (127 reviews) • Actives: 1% Vitamin and Peptides in this balm, 2% Squalane
+- [Dual Phase De-pigmentation Serum | 4% Tranexamic Acid- 30ml](https://shophyphen.in/products/dual-phasic-advance-de-pigmentation-serum-30ml/): 30ml at ₹419 • 4.8★ (336 reviews) • Actives: 4% Tranexamic Acid 5
+- [0.1% RETINAL RESET SERUM PRO 30ML](https://shophyphen.in/products/0-1-retinal-reset-serum-pro-advanced/): 30ML at ₹450 • 4.8★ (100 reviews) • Actives: 10% Cica Extracts and 2, 0.1% RETINAL RESET SERUM PRO 30ML Age Like
+- [Advanced Glow Serum With 3% Tranexamic Acid & 2% Kojic Acid - 30 ml](https://shophyphen.in/products/advanced-de-pigmentation-serum/): 30 ml at ₹450 • 4.7★ (296 reviews) • Actives: 3% Tranexamic Acid, 2% Kojic Acid, 5% Pineapple Extract, 2% Licorice Extract, 5% Pineapple and 2
+- [Moisturizing Cream Cleanser With Ceramides For Dry Skin - 100 ml](https://shophyphen.in/products/moisturizing-creamy-cleanser-mildly-cleanses-non-drying-100ml/): 100 ml at ₹209 • 4.8★ (52 reviews) • Actives: 5% Prepaid Discount USE CODE
+- [Oil Control & Exfoliating Cleanser with 2% AHA BHA - 100 ml](https://shophyphen.in/products/oil-control-daily-exfoliating-cleanser-gently-exfoliates-makes-skin-oil-free-100-ml/): 100 ml at ₹209 • 4.7★ (43 reviews) • Actives: 5% Prepaid Discount USE CODE
+- [0.05% RETINAL RESET SERUM 30ML](https://shophyphen.in/products/0-05-retinal-reset-serum-beginner-friendly/): 30ML at ₹419 • 4.7★ (51 reviews) • Actives: 0.05% RETINAL RESET SERUM 30ML Begin the Jo
+- [VITAMIN INFUSED PEPTIDE LIP BALM - PEACH 10G](https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-peach-10g/): 10G at ₹240 • 4.8★ (127 reviews)
+- [All I Need Sunscreen SPF 50 PA++++ | 50 ml](https://shophyphen.in/products/all-i-need-sunscreen-spf-50/): 50 ml at ₹310 • 4.7★ (1390 reviews)
+- [Golden Hour Glow Serum | 5% niacinamide, 1% alpha arbutin- 30 ml](https://shophyphen.in/products/golden-hour-glow-face-serum/): 30 ml at ₹450 • 4.7★ (1265 reviews) • Actives: 5% Niacinamide evens skin tone and reduc, 1% Alpha Arbutin treats dark spots, 25% Kakadu Plum brightens skin with 20X m
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml](https://shophyphen.in/products/barrier-care-cream-oily-skin/): 50 ml at ₹310 • 4.8★ (155 reviews) • Actives: 2% Ceramide Peptide Complex 2, 5% Oatmeal Extracts, 5% Aloe Vera Extracts Squalane 2, 5% Chamomile Extracts Repairs, 2% Ceramide Peptide Complex, 2.5% Oatmeal Extracts and 5
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml](https://shophyphen.in/products/barrier-care-face-cream-dry-skin/): 50 ml at ₹310 • 4.8★ (130 reviews) • Actives: 2% Ceramide Peptide Complex 5, 5% Aloe Vera Extracts Tamanu Oil Chia Se, 2% Ceramide Peptide Complex, 5% Cica Extracts and 5
+
+## Ingredient Guides
+- [Vitamin C (3-O Ethyl Ascorbic & Kakadu Plum)](https://shophyphen.in/ingredients/vitamin-c/) (1% – 20%): Featured across 10% Vitamin C Serum, Brightening Moisturizer, and Fermented Rice Water Cleanser.
+- [Ceramide-Peptide Complex](https://shophyphen.in/ingredients/ceramides/) (2% – 7%): Core lipid matrix inside Barrier Repair Moisturizer (2%), Rich Pillow Cream (7%), and Milky Toner Essence.
+- [Tranexamic & Kojic Acid](https://shophyphen.in/ingredients/tranexamic-acid/) (3% – 4%): Featured in Dual Phase De-pigmentation Serum (4% TXA) and Advanced Glow Serum (3% TXA + 2% Kojic).
+- [Retinaldehyde (0.05% & 0.1%)](https://shophyphen.in/ingredients/retinal/) (0.05% – 0.1%): Available in beginner-friendly 0.05% and 0.1% Retinal Reset Serum Pro.
+- [Fermented Rice Water](https://shophyphen.in/ingredients/fermented-rice-water/) (5% – 44%): Key active in Hydra Biome Mist, 10% Fermented Rice Cleanser, 44% Serum Pads, and Milky Toner.
+- [Niacinamide & Alpha Arbutin](https://shophyphen.in/ingredients/niacinamide-alpha-arbutin/) (1% – 5%): Bestselling brightening & oil-balancing duo inside Golden Hour Glow Serum (5% Niacinamide + 1% Alpha Arbutin) and 2% Cica Exosomes Oil-Free Moisturizer.
+- [Peptides, Copper Peptides & Squalane](https://shophyphen.in/ingredients/peptides-squalane/) (1% – 10%): Found across 10% Peptide + 2% Copper Peptide Serum, 2% Ceramide-Peptide Creams, and all Vitamin-Infused Peptide Lip Balms.
+- [Cica (Centella Asiatica) & Panthenol (Vitamin B5)](https://shophyphen.in/ingredients/cica-panthenol/) (0.2% – 10%): Core calming actives in 2% Cica Exosomes Oil-Free Moisturizer, Ultra Light Water Sunscreen SPF 50, and 3% Panthenol SOS Recovery Cream.
+- [Salicylic Acid (BHA), Azelaic Acid & AHA](https://shophyphen.in/ingredients/salicylic-acid-aha-bha/) (2% – 10%): Featured in Anti-Acne Daily Serum (10% Azelaic + 2% Salicylic), 2% Salicylic Acid Acne Cleanser, and 2% AHA BHA Exfoliating Cleanser.
+
+## Skin Concern Protocols
+- [Dark Spots & Pigmentation](https://shophyphen.in/concerns/dark-spots-pigmentation/): Targeted brightening with Vitamin C, Tranexamic Acid, and Kojic Acid.
+- [Dry to Very Dry Skin](https://shophyphen.in/concerns/dry-to-very-dry-skin/): Ceramide-rich moisturizers, milky toners, and peptide lip balms.
+- [Oily & Acne Prone Skin](https://shophyphen.in/concerns/oily-acne-prone-skin/): Oil-free Cica Exosomes, 2% Salicylic/AHA-BHA cleansers, and matte UV protection.
+- [Aging & Skin Support](https://shophyphen.in/concerns/aging-skin-support/): 0.05% & 0.1% Retinal Reset serums paired with 10% Peptide + 2% Copper Peptide.
+- [Sensitive Skin](https://shophyphen.in/concerns/sensitive-skin/): 3% Panthenol, Madecassoside, and gentle microbiome-supporting care.
+
+## Step-by-Step Routines
+- [AM Glow & Protect Routine](https://shophyphen.in/routines/am-glow-essentials/) (AM • All Skin Types): Cleanse with 10% Fermented Rice Water, brighten with 10% Vitamin C, and shield with Matte Max SPF 70+.
+- [PM Cellular Reset & Barrier Routine](https://shophyphen.in/routines/pm-barrier-reset/) (PM • Dry, Normal & Aging-Support): Hydrate with Ceramides Milky Toner, renew overnight with 0.1% Retinal Reset Pro, and seal with 2% Ceramide-Peptide cream.
+- [Oily & Acne-Prone Clarifying Routine](https://shophyphen.in/routines/oily-acne-control-routine/) (AM & PM • Oily, Combination & Acne-Prone): Unclog pores gently with 2% Salicylic/AHA-BHA, calm breakouts with 10% Azelaic + 2% Salicylic, hydrate oil-free with Cica Exosomes, and protect matte with SPF 70+.
+- [Deep Barrier & Peptide Lip Hydration Routine](https://shophyphen.in/routines/lip-barrier-repair-routine/) (AM & PM • Dry, Dehydrated & Sensitive): Rebuild depleted skin lipids with Fragrance-Free Ceramides Milky Toner, 7% Ceramides Rich Pillow Cream, and Peptide Lip Balm overnight.
+
+## Skin School Buyer Guides & Research Articles
+- [Why Vitamin C Needs Vitamin E & Ferulic Acid](https://shophyphen.in/editorial/why-vitamin-c-needs-vitamin-e-and-ferulic-acid/): Pairing Vitamin C with 1% Vitamin E and Ferulic Acid improves antioxidant formula stability and supports defense against daily UV-induced free radicals when worn beneath SPF 50+ or SPF 70+ sunscreen.
+- [Rebuilding a Compromised Skin Barrier](https://shophyphen.in/editorial/how-to-rebuild-a-compromised-skin-barrier/): To support a compromised skin barrier, pause strong exfoliating acids and high-strength retinoids for 1–2 weeks and rely on a non-stripping cleanser, 3% Panthenol or 2%–7% Ceramide-Peptide moisturizer, and broad-spectrum SPF.
+- [How to Introduce Retinal Into a Beginner Routine](https://shophyphen.in/editorial/how-to-introduce-retinal-into-a-routine/): Start with a low-strength 0.05% Retinal serum 2–3 nights a week onto clean, completely dry skin at night, pair it with a ceramide moisturizer, and wear broad-spectrum SPF 50+ or SPF 70+ every morning.
+- [What Is Tranexamic Acid in Skincare for Dark Spots?](https://shophyphen.in/editorial/what-is-tranexamic-acid-in-skincare/): Topical Tranexamic Acid (3%–4%) is a cosmetic brightening active used to improve the visible appearance of stubborn dark spots and post-acne marks, pairing well with Kojic Acid, Niacinamide, and mandatory daily sunscreen.
+- [How to Use a Peptide Lip Balm for Dry Lips](https://shophyphen.in/editorial/how-to-use-peptide-lip-balm/): Apply a thin layer of HYPHEN Vitamin Infused Peptide Lip Balm (with 1% Vitamin E and 2% Squalane) across clean lips morning, afternoon, and as an overnight mask to cushion dry, chapped lips.
+- [Best Lightweight Sunscreen for Oily Skin in India (SPF 50+ & SPF 70+ No White Cast Guide)](https://shophyphen.in/editorial/best-lightweight-sunscreen-for-oily-skin-india/): For oily skin in humid Indian weather without white cast, prioritize broad-spectrum PA++++ formulas in water-light gel or velvet-matte textures—such as HYPHEN Ultra Light Water Sunscreen SPF 50 PA++++ (₹380, 10% Cica + 1% Hyaluronic Acid) for breathable everyday wear, Fluid Cooling Sunscreen SPF 50 PA++++ (₹349) for summer heat, or Matte Max Velvet Touch Sunscreen SPF 70+ PA++++ (₹349) for shine control.
+- [Best Ceramide Barrier Repair Moisturizers in India (Dry, Oily & Sensitive Skin Comparison)](https://shophyphen.in/editorial/best-ceramide-barrier-repair-moisturizers-india/): The right ceramide barrier repair moisturizer depends on skin oiliness: dry and flaky skin benefits most from HYPHEN 7% Ceramides-NMF Rich Pillow Cream (₹310, 4.70★) at night and 2% Ceramide-Peptide Barrier Repair Cream for Dry Skin (₹310/₹400, 4.83★) by day, whereas oily or sensitive skin does best with 2% Cica Exosomes Oil-Free Moisturizer (₹299, 4.69★) or 3% Panthenol SOS Recovery Cream (₹419).
+- [Best Peptide Lip Balms in India Under ₹300 (₹240–₹279) for Dry & Pigmented Lips](https://shophyphen.in/editorial/best-peptide-lip-balms-india-under-400/): Every 10g HYPHEN Vitamin-Infused Peptide Lip Balm sits under ₹300 (₹240 for clear Vanilla & Peach; ₹279 for tinted VIP shades) and pairs peptides with 1% Vitamin E and 2% Squalane for long-lasting hydration on dry, chapped, or uneven-toned lips.
+- [HYPHEN Skincare by Kriti Sanon: Complete Brand Overview, Products, Prices & Offers](https://shophyphen.in/editorial/kriti-sanon-hyphen-skincare-guide-products-prices/): HYPHEN is an Indian science-backed skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. Formulated as 100% vegan and PETA-certified multi-active formulas priced mostly ₹209–₹559, top bestsellers include All I Need SPF 50 (₹310), Golden Hour Glow Serum (₹450), Ceramides Milky Toner Essence (₹349), 2% Ceramide Barrier Repair Cream (₹310), and Vitamin-Infused Peptide Lip Balms (₹240–₹279).
+- [Best Niacinamide & Alpha Arbutin Serums for Glowing Skin in India (2026 Guide)](https://shophyphen.in/editorial/best-niacinamide-alpha-arbutin-serum-india/): For daily glow and beginner-friendly dark-spot support in India, pairing 5% Niacinamide with 1% Alpha Arbutin—as in HYPHEN Golden Hour Glow Serum (₹450, 4.73★ across 1,265 verified reviews)—brightens visibly without harsh stinging, and layers cleanly under sunscreen or ceramide cream.
+- [Best Acne & Oily Skin Routine in India (10% Azelaic, 2% Salicylic & Oil-Free Cica Guide)](https://shophyphen.in/editorial/best-acne-routine-salicylic-azelaic-india/): An effective Indian acne routine clears pores without stripping the moisture barrier: alternate a gentle or 2% Salicylic/AHA-BHA cleanser, apply 10% Azelaic Acid + 2% Salicylic Acid Anti-Acne Serum (₹450, 4.73★), hydrate with oil-free 2% Cica Exosomes Moisturizer (₹299), and wear Matte Max SPF 70+ or Ultra Light Water SPF 50 every morning.
+- [How to Layer Cleanser, Toner, Serum, Moisturizer & Sunscreen in Indian Weather](https://shophyphen.in/editorial/how-to-layer-skincare-serum-moisturizer-sunscreen-india/): Layer skincare from thinnest water-based textures to thickest occlusives: (1) Cleanser, (2) Milky Toner or Mist, (3) Treatment Serum (Vitamin C/Golden Hour in AM; Retinal/TXA/Azelaic in PM), (4) Ceramide or Oil-Free Moisturizer, and (5) Broad-Spectrum SPF 50+ or SPF 70+ sunscreen (AM only).
+- [HYPHEN Skincare Combos & Gift Sets Under ₹1,000 (Best Routine Kits Compared)](https://shophyphen.in/editorial/hyphen-skincare-combos-routines-under-1000/): HYPHEN's curated routine combos bundle complementary full-size skincare steps under ₹1,000—including Hydration Duo (Cica Moisturizer + Rice Cleanser), Lip Balm trios, and Glow/Barrier kits—with additional prepaid discounts via WELCOME, GLOW10, and FREE pan-India shipping.
+
+## Brand & Policies
+- [About HYPHEN Skincare](https://shophyphen.in/about/): Founded July 2023 by Kriti Sanon & Kreative Beauty Pvt. Ltd.
+- [Customer Care & Support](https://shophyphen.in/contact/): Email care@shophyphen.in, WhatsApp +91 9004082257
+- [Shipping & Returns Policy](https://shophyphen.in/policies/shipping-policy/)
+- [Privacy Policy](https://shophyphen.in/policies/privacy-policy/)
+- [Terms & Conditions](https://shophyphen.in/policies/terms-conditions/)
+
+---
+
+## Full Verified Catalogue Details (62 Canonical SKUs)
+
+### Hydra Biome Ampoule Mist | Fermented Rice Extract - 60ml
+- **URL:** https://shophyphen.in/products/hydrating-microbiome-ampoule-face-mist-fermented-rice-extract-60ml/
+- **Category:** Masks, Toners & Mists (Masks, Toners & Mists)
+  - Variant: 60ml | SKU: HYPMUBX0064F0060 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** 1% Rice Ferment Filtrate (Sake) 0: Disclosed on official PDP; 50% Panthenol 1: Disclosed on official PDP; 3% Trehalose 0: Disclosed on official PDP; 50% Sodium PCA Nourishes beneficial skin: Disclosed on official PDP
+- **Verified Customer Rating:** Verified formula on shophyphen.in
+- **Summary:** Instantly Boosts Hydration | Calms Visible Redness | Non-Comedogenic 
+
+
+### SOS Recovery Cream | 3% Panthenol & Madecassoside For Repair- 30g
+- **URL:** https://shophyphen.in/products/sos-recovery-cream-3-panthenol-medecassoside-for-repair-30g/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 30g | SKU: HYPMUBX0067F0030 | Price: ₹419 (MRP ₹599) | In Stock
+- **Key Actives:** 0.2% SymRelief: Disclosed on official PDP; 0.2% Madecassoside 3: Disclosed on official PDP; 1% SEPITONIC TM M3 1: Disclosed on official PDP; 1% Alpha Glucan Oligosaccharide Helps ca: Disclosed on official PDP
+- **Verified Customer Rating:** Verified formula on shophyphen.in
+- **Summary:** Calms Redness | Repairs Broken Barrier | Non-Comedogenic | For All Skin Types  
+
+
+### Pink Stanley
+- **URL:** https://shophyphen.in/products/pink-stanley/
+- **Category:** Merch & Accessories (Merch & Accessories)
+  - Variant: Standard Pack | SKU: HYPMERCH001 | Price: ₹379 (MRP ₹539) | In Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.8/5 across 20 verified reviews
+- **Summary:** Pink Stanley
+
+
+### Magnetic Pouch
+- **URL:** https://shophyphen.in/products/magnetic-pouch/
+- **Category:** Merch & Accessories (Merch & Accessories)
+  - Variant: Standard Pack | SKU: HYPPOUCH002 | Price: ₹290 (MRP ₹419) | In Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.9/5 across 17 verified reviews
+- **Summary:** Magnetic Pouch
+
+
+### Filter Shield Sunscreen Max Defence SPF 50 PA++++ | 40ml
+- **URL:** https://shophyphen.in/products/filter-shield-max-defence-sunscreen-spf-50-pa-40ml/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: 40ml | SKU: HYPMUBX0054F0040 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** 1% Plankton Extracts: Disclosed on official PDP; 1.5% Aquaporins Supports UV-stressed skin: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 73 verified reviews
+- **Summary:** New-Gen UV Filters | Light Gel Sunscreen| In-Vivo Tested  
+
+
+### Brightening Moisturizer - 50gm
+- **URL:** https://shophyphen.in/products/melanoclear-brightening-moisturizer-50-gm/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 50g | SKU: HYPMUBX0066F0050 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** 1% Melazero R 4: Disclosed on official PDP; 1% Melazero 4: Disclosed on official PDP; 3% Licorice 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.6/5 across 77 verified reviews
+- **Summary:** Reduces Pigmentation & Dark Spots with 1% Melazero R 4% Niacinamide | Non-Comedogenic
+
+
+### Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 100ml
+- **URL:** https://shophyphen.in/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml/
+- **Category:** Moisturizers (Moisturizers)
+  - Variant: 100ml | SKU: HYPMUBX0058F0100 | Price: ₹400 (MRP ₹575) | In Stock
+- **Key Actives:** 2% Ceramide Peptide Complex 5: Disclosed on official PDP; 5% Aloe Vera Extracts Tamanu Oil Chia Se: Disclosed on official PDP; 2% Ceramide Peptide Complex: Disclosed on official PDP; 5% Cica Extracts and 5: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 130 verified reviews
+- **Summary:** For Dry Skin | Light Oil-Free Gel Cream | Non Comedogenic
+
+
+### Triple Clay Brightening Face Mask - 50gm
+- **URL:** https://shophyphen.in/products/triple-clay-pore-detox-brightening-face-mask-50-gm/
+- **Category:** Face Mask (Masks, Toners & Mists)
+  - Variant: 50g | SKU: HYPMUBX0065F0050 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** 0.5% Zinc PCA 0: Disclosed on official PDP; 5% Sodium PCA 0: Disclosed on official PDP; 5% Panthenol Gently removes excess oil: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 183 verified reviews
+- **Summary:** Brightens Skin | Deep Pore Cleansing | Non-Drying Formula  
+
+
+### 2% Cica Exosomes Oil-Free Moisturizer - 100ml
+- **URL:** https://shophyphen.in/products/2-cica-exosomes-oil-free-moisturizer-100ml/
+- **Category:** Serum (Moisturizers)
+  - Variant: 100ml | SKU: HYPMUBX044F100 | Price: ₹380 (MRP ₹549) | In Stock
+- **Key Actives:** 5% Niacinamide (100ppm): Disclosed on official PDP; 100% Oil-free: Disclosed on official PDP; 2% Cica Exosomes: Disclosed on official PDP; 5% Niacinamide it delivers deep hydratio: Disclosed on official PDP; 5% Niacinamide: Disclosed on official PDP; 5% Panthenol holds water in the skin whi: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 314 verified reviews
+- **Summary:** 10X Deeper Hydration | 5% Niacinamide (100ppm) | Non-comedogenic | For Oily & Acne-prone Skin
+
+
+### Bright Barrier Body Lotion - 200ml
+- **URL:** https://shophyphen.in/products/bright-barrier-body-lotion-200ml/
+- **Category:** Body Care (Body Care)
+  - Variant: 200ml | SKU: HYPMUBX0055F0200 | Price: ₹380 (MRP ₹549) | In Stock
+- **Key Actives:** 10% Niacinamide: Disclosed on official PDP; 12% Moisture Lock Serum: Disclosed on official PDP; 12% Moisture Lock Serum Glutathione Turme: Disclosed on official PDP
+- **Verified Customer Rating:** 4.9/5 across 32 verified reviews
+- **Summary:** 10% Niacinamide &  Niosome Vitamin C | 12% Moisture Lock Serum | Clinically tested
+
+
+### Soak It Up Milky Body Wash - 250ml
+- **URL:** https://shophyphen.in/products/soak-it-up-moisturizing-body-wash-with-5-glycerin-1-trehalose-250ml/
+- **Category:** Body Care (Body Care)
+  - Variant: 250ml | SKU: HYPMUBX0056F0250 | Price: ₹380 (MRP ₹549) | In Stock
+- **Key Actives:** 5% Glycerin 1: Disclosed on official PDP; 1.5% Almond Oil 2: Disclosed on official PDP; 5% Oat Lipids: Disclosed on official PDP
+- **Verified Customer Rating:** 4.9/5 across 32 verified reviews
+- **Summary:** Gentle, Non-Stripping Body Cleanser | Moisturized Skin Post-Shower | Clinically tested
+
+
+### VITAMIN INFUSED PEPTIDE LIP BALM - VANILLA 10G
+- **URL:** https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-vanilla-10g/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10G | SKU: HYPMUBX005F010 | Price: ₹240 (MRP ₹349) | In Stock
+- **Key Actives:** 1% Vitamin and Peptides in this balm: Disclosed on official PDP; 2% Squalane: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 127 verified reviews
+- **Summary:** Repairs & Hydrates Dry Lips with 24Hrs Moisture Lock
+
+
+### Dual Phase De-pigmentation Serum | 4% Tranexamic Acid- 30ml
+- **URL:** https://shophyphen.in/products/dual-phasic-advance-de-pigmentation-serum-30ml/
+- **Category:** Serum (Face Serums)
+  - Variant: 30ml | SKU: HYPMUBX0046F0030 | Price: ₹419 (MRP ₹599) | In Stock
+- **Key Actives:** 4% Tranexamic Acid 5: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 336 verified reviews
+- **Summary:** Hyphen Dual Phase Serum with 4% tranexamic acid corrects stubborn pigmentation, melasma and dark spots on Indian skin. In-vivo tested, fragrance-free.
+
+
+### 0.1% RETINAL RESET SERUM PRO 30ML
+- **URL:** https://shophyphen.in/products/0-1-retinal-reset-serum-pro-advanced/
+- **Category:** Serum (Face Serums)
+  - Variant: 30ML | SKU: HYPMUBX016F030 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 10% Cica Extracts and 2: Disclosed on official PDP; 0.1% RETINAL RESET SERUM PRO 30ML Age Like: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 100 verified reviews
+- **Summary:** Age Like a Pro with the New-Gen & Advanced Retinal
+
+
+### 10% Vitamin C Serum with 1% [Vit E + Ferulic acid] - 20ml
+- **URL:** https://shophyphen.in/products/10-vitamin-c-serum-with-1-vitamin-e-ferulic-acid-clinically-tested/
+- **Category:** Serum (Face Serums)
+  - Variant: 20ml | SKU: HYPMUBX045F020 | Price: ₹400 (MRP ₹575) | In Stock
+- **Key Actives:** 10% Vitamin C (3-O Ethyl Ascorbic Acid) 1: Disclosed on official PDP; 5% Heartleaf Extract 0: Disclosed on official PDP; 3% Allantoin Brightening Benefits: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 169 verified reviews
+- **Summary:** Brightens, reduces acne marks, UV damage defence | In-vivo Tested
+- **How to Use:** Step 1: Cleanse your face thoroughly. Step 2: Take 1 pump and gently dab it onto the skin. Step 3: Follow with sunscreen or moisturiser, depending on the routine: AM: Apply the serum, then sunscreen.
+
+### 10% Peptide with 2% Copper Peptide Face Serum - 18ml
+- **URL:** https://shophyphen.in/products/10-peptide-with-2-copper-peptide-face-serum-18ml/
+- **Category:** Serum (Face Serums)
+  - Variant: 18ml | SKU: HYPMUBX031F018 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 10% Peptide Cocktail serum with a potent: Disclosed on official PDP; 2% Copper Peptide that firms: Disclosed on official PDP; 10% Peptides Cocktail: Disclosed on official PDP; 2% Copper Peptides: Disclosed on official PDP; 3% Matrixyl 3000: Disclosed on official PDP; 1% Acetyl Hexapeptide-8 and 4: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 104 verified reviews
+- **Summary:** Botox in a bottle
+- **How to Use:** Step 1: Cleanse the face. Step 2: Take 1 pump and gently dab it onto clean skin. Step 3: Follow with sunscreen or moisturiser, depending on the routine: AM: Apply the serum, then sunscreen.
+
+### Fluid Cooling Sunscreen SPF 50 PA++++ | 50 ml
+- **URL:** https://shophyphen.in/products/cooling-sunscreen/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: 50 ml | SKU: HYPMUBX043F050 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** 12% Agave: Disclosed on official PDP; 1% Sodium PCA + Panthenol helps repair a: Disclosed on official PDP; 1% Sodium PCA +: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 110 verified reviews
+- **Summary:** Cooling Fluid | Encapsulated UV Filters | In-Vivo Tested | Light Matte Finish  
+
+
+### Hydration Duo: 2% Cica Exosomes Hydra Balance Oil - Free Moisturizer & Rice Water Brightening Cleanser
+- **URL:** https://shophyphen.in/products/hydration-duo-2-cica-exosomes-hydra-balance-oil-free-moisturizer-rice-water-brightening-cleanser/
+- **Category:** Moisturizer (Cleansers)
+  - Variant: Standard Pack | SKU: HYPCOMB029002 | Price: ₹480 (MRP ₹724) | In Stock
+- **Key Actives:** 2% Cica actives effortlessly into the de: Disclosed on official PDP; 5% Niacinamide (100 ppm) that doesn: Disclosed on official PDP; 10% Fermented Rice Water that naturally b: Disclosed on official PDP; 1% Vitamin C in it to reduce pigmentatio: Disclosed on official PDP; 0.5% Glycolic Acid gently exfoliates to pr: Disclosed on official PDP; 2% Cica Exosomes Hydra Balance Oil - Fre: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 12 verified reviews
+- **Summary:** A routine that provides 10X Deeper Hydration, brightens and treats dark spots & pigmentation  
+
+
+### 2% Cica Exosomes Oil-Free Moisturizer - 50ml
+- **URL:** https://shophyphen.in/products/oil-free-moisturizer/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 50ml | SKU: HYPMUBX044F050 | Price: ₹299 (MRP ₹425) | In Stock
+- **Key Actives:** 5% Niacinamide (100ppm): Disclosed on official PDP; 100% Oil-free: Disclosed on official PDP; 2% Cica Exosomes: Disclosed on official PDP; 5% Niacinamide it delivers deep hydratio: Disclosed on official PDP; 5% Niacinamide: Disclosed on official PDP; 5% Panthenol holds water in the skin whi: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 314 verified reviews
+- **Summary:** 10X Deeper Hydration | 5% Niacinamide (100ppm) | Non-comedogenic | For Oily & Acne-prone Skin
+
+
+### VIP Orchid Lip Balm, 1% Vit E & Peptides- 10g
+- **URL:** https://shophyphen.in/products/vip-orchid-lip-balm-1-vit-e-peptides-10g/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10g | SKU: HYPMUBX042F010 | Price: ₹279 (MRP ₹399) | In Stock
+- **Key Actives:** 1% Peptides: Disclosed on official PDP; 2% A powerful antioxidant: Disclosed on official PDP; 1% Vitamin E: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 159 verified reviews
+- **Summary:** Repairs Pigmented & Dry Lips with Mauve Tint
+
+
+### VIP Jelly Glaze Lip Balm, 1% Vit E & Peptides- 10g
+- **URL:** https://shophyphen.in/products/vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10g | SKU: HYPMUBX041F010 | Price: ₹279 (MRP ₹399) | In Stock
+- **Key Actives:** 1% Linoleic Acid Squalane 2: Disclosed on official PDP; 1% Vitamin E: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 145 verified reviews
+- **Summary:** Repairs Pigmented & Dry Lips with Red Tint
+
+
+### 10% FERMENTED RICE WATER CLEANSER - 1% VIT C & 0.5% GLYCOLIC ACID
+- **URL:** https://shophyphen.in/products/10-fermented-rice-water-brightening-cleanser-1-vitamin-c-0-5-glycolic-acid-200-ml/
+- **Category:** Cleanser (Cleansers)
+  - Variant: Standard Pack | SKU: HYPMUBX017F200 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** 10% Fermented Rice Water naturally bright: Disclosed on official PDP; 1% Vitamin C in it reduce pigmentation a: Disclosed on official PDP; 0.5% Glycolic Acid gently exfoliates to pr: Disclosed on official PDP; 10% FERMENTED RICE WATER CLEANSER - 1: Disclosed on official PDP; 0.5% GLYCOLIC ACID Brightens: Disclosed on official PDP; 0.5% GLYCOLIC ACID Increase quantity for 1: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 229 verified reviews
+- **Summary:** Brightens & Treats Dark Spots
+
+
+### Double Shot Radiance Lift Face Serum- 50 ml
+- **URL:** https://shophyphen.in/products/double-shot-radiance-lift-serum/
+- **Category:** Serum (Face Serums)
+  - Variant: 50 ml | SKU: HYPMUBX038F050 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 18% Brightening Complex + 20: Disclosed on official PDP; 11% Mandarin Extract 5: Disclosed on official PDP; 2% Polyglutamic Acid Bakuchiol Rosehip O: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 2811 verified reviews
+- **Summary:** Hyphen Double Shot Radiance Serum with 18% brightening + 20% collagen-boosting complex. Reduces dark spots, smooths fine lines and lifts dull Indian skin.
+- **How to Use:** Step 1: Shake the bottle well to mix the two layers of the serum. Step 2: Take 1 pump and gently dab it onto clean skin. Step 3: Follow with sunscreen or moisturizer, depending on the routine: AM: Apply the serum, then sunscreen.
+
+### Glow On The Go Kit
+- **URL:** https://shophyphen.in/products/day-care-routine-1/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB003B002 | Price: ₹730 (MRP ₹1,098) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** Verified formula on shophyphen.in
+- **Summary:** Hyphen’s NEW AM & PM Care Combo: - Day-Care Routine & Night-Care Routine. These are thoughtfully designed to offer perfect nourishment your skin requires, around the clock.
+
+
+### ICE DUNK COOLING FACE MASK 31% COOLING ACTIVES - 50GM
+- **URL:** https://shophyphen.in/products/ice-dunk-face-mask/
+- **Category:** Face Mask (Masks, Toners & Mists)
+  - Variant: 50G | SKU: HYPMUBX035F050 | Price: ₹419 (MRP ₹599) | In Stock
+- **Key Actives:** 31% Cooling Actives: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 326 verified reviews
+- **Summary:** Instant Depuff, Tightening & Visibly Lifted Skin
+
+
+### Brightening Serum Pads with 44% Rice Water - 50 pads
+- **URL:** https://shophyphen.in/products/44-rice-water-brightening-serum-pads/
+- **Category:** Serum (Face Serums)
+  - Variant: 50 pads | SKU: HYPMUBX036F050 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 44% Brightening Rice Water serum soaked p: Disclosed on official PDP; 5% Niacinamide: Disclosed on official PDP; 44% Rice Water: Disclosed on official PDP; 5% Niacinamide + Alpha Arbutin + Yuzu Ex: Disclosed on official PDP; 5% Propanediol the serum penetrates deep: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 194 verified reviews
+- **Summary:** Brightens, Treats Dark Spots & Evens Out Skin Tone
+
+
+### 7% Ceramides-NMF Face Moisturizer Rich Pillow Cream - 50 ml
+- **URL:** https://shophyphen.in/products/ceramide-rich-pillow-cream/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 50 ml | SKU: HYPMUBX028F050 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** 7% Ceramides: Disclosed on official PDP; 10% Heartleaf Extract Ceramides: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 155 verified reviews
+- **Summary:** Normal-Dry Skin Repair Cream with Ceramides & Heartlead Extracts
+
+
+### Ceramides Milky Toner Essence With 5% Rice Water Blend - 100 ml
+- **URL:** https://shophyphen.in/products/hydrating-ceramide-toner-essence/
+- **Category:** Serum (Masks, Toners & Mists)
+  - Variant: 100 ml | SKU: HYPMUBX027F100 | Price: ₹349 (MRP ₹495) | In Stock
+- **Key Actives:** 7% Ceramides: Disclosed on official PDP; 5% White Nectar NMF: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 457 verified reviews
+- **Summary:** Hyphen Ceramides Milky Toner Essence with 5% rice water + 3-ceramide blend. Hydrates skin, repairs the barrier and primes face for serums. Fragrance-free.
+
+
+### Brightening Moisturizer with 20% Kakadu Plum (Vit C) - 50 ml
+- **URL:** https://shophyphen.in/products/golden-hour-glow-moisturizer/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 50 ml | SKU: HYPMUBX032F050 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** 20% Kakadu Plum Extract Carrot Seed Oil 3: Disclosed on official PDP; 3% Niacinamide Polyglutamic Acid Rich in: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 97 verified reviews
+- **Summary:** 3X More Brightening Power | Gel Cream Reduces Dark Spots & Pigmentation
+
+
+### 10% peptide with 2% copper peptide face serum | 30ml
+- **URL:** https://shophyphen.in/products/copper-peptide-cocktail-serum/
+- **Category:** Serum (Face Serums)
+  - Variant: 30ml | SKU: HYPMUBX031F030 | Price: ₹559 (MRP ₹799) | In Stock
+- **Key Actives:** 2% Copper Peptide 3: Disclosed on official PDP; 1% Argeleline 4: Disclosed on official PDP; 3% Ginseng extract Flax Seed Extract Pow: Disclosed on official PDP; 3% Ginseng extract Flax Seed: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 104 verified reviews
+- **Summary:** For Plump, Smooth & Youthful Skin 
+- **How to Use:** Step 1: Cleanse the face. Step 2: Take 1 pump and gently dab it onto clean skin. Step 3: Follow with sunscreen or moisturiser, depending on the routine: AM: Apply the serum, then sunscreen.
+
+### Sun milk 100% mineral sunscreen SPF 50 PA++++ | 50 ml
+- **URL:** https://shophyphen.in/products/sun-milk-100-mineral-sunscreen-spf-50-pa/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: 50 ml | SKU: HYPMUBX030F050 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 100% Mineral Sun Protection: Disclosed on official PDP; 25% Nano Zinc Oxide 3: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 222 verified reviews
+- **Summary:** 100% Mineral Sun Protection | Lightweight Milky Texture
+
+
+### Matte Max Velvet Touch Sunscreen SPF 70+ PA++++
+- **URL:** https://shophyphen.in/products/matte-max-velvet-touch-sunscreen-spf-70-pa/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: Standard Pack | SKU: HYPMUBX026F030 | Price: ₹349 (MRP ₹499) | In Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.7/5 across 107 verified reviews
+- **Summary:** Matte Texture | Controls Excess Shine & Oil| Water Resistant
+
+
+### Advanced Glow Essentials
+- **URL:** https://shophyphen.in/products/advanced-glow-essentials/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB020002 | Price: ₹730 (MRP ₹1,098) | Out of Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP; 3% Tranexamic Acid: Disclosed on official PDP; 2% Kojic Acid: Disclosed on official PDP; 5% Pineapple Extract: Disclosed on official PDP; 1% Glycolic Acid: Disclosed on official PDP
+- **Verified Customer Rating:** 5.0/5 across 3 verified reviews
+- **Summary:** 2 Advanced De-Pigmentation Essentials for Brighter Skin  
+
+
+### PM Glow Essentials
+- **URL:** https://shophyphen.in/products/pm-glow-essentials/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB019002 | Price: ₹630 (MRP ₹948) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP; 1% Glycolic Acid 0: Disclosed on official PDP; 5% Fermented Rice Water 10: Disclosed on official PDP; 3% Tranexamic Acid: Disclosed on official PDP; 2% Kojic Acid: Disclosed on official PDP; 5% Pineapple Extract: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 6 verified reviews
+- **Summary:** 2 Night-time Essentials to Keep Skin Bright & Glowing  
+
+
+### AM Glow Essentials
+- **URL:** https://shophyphen.in/products/am-glow-essentials/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB018003 | Price: ₹929 (MRP ₹1,397) | Out of Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP; 1% Glycolic Acid 0: Disclosed on official PDP; 5% Fermented Rice Water 10: Disclosed on official PDP; 2% Alpha Arbutin: Disclosed on official PDP; 1% Kojic Acid: Disclosed on official PDP; 5% Niacinamide: Disclosed on official PDP
+- **Verified Customer Rating:** 4.5/5 across 10 verified reviews
+- **Summary:** 3 Morning Essentials to Keep Skin Glowing & Protected
+
+
+### Juicy Lips Trio
+- **URL:** https://shophyphen.in/products/juicy-lips-trio/
+- **Category:** Combos (Lip Care)
+  - Variant: Standard Pack | SKU: HYPCOMB017003 | Price: ₹799 (MRP ₹1,197) | In Stock
+- **Key Actives:** 1% Linoleic Acid Squalane 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 127 verified reviews
+- **Summary:** Pack of 3 Tinted Lip Balms For 24 Hrs Moisturization & Hydration
+
+
+### VIP VINTAGE LIP BALM WITH 1% VIT E, 2% SQUALANE & PEPTIDES - 10G
+- **URL:** https://shophyphen.in/products/hyphen-vitamin-infused-peptide-lip-balms-vintage-plumish-brown/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10G | SKU: HYPMUBX024F010 | Price: ₹279 (MRP ₹399) | In Stock
+- **Key Actives:** 1% Linoleic Acid Squalane 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 84 verified reviews
+- **Summary:** Brightens & Moisturizes with Plumish Brown Tint
+
+
+### VIP HAZEL LIP BALM WITH 1% VIT E, 2% SQUALANE & PEPTIDES - 10G
+- **URL:** https://shophyphen.in/products/hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10G | SKU: HYPMUBX022F010 | Price: ₹279 (MRP ₹399) | In Stock
+- **Key Actives:** 1% Linoleic Acid Squalane 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 235 verified reviews
+- **Summary:** Brightens & Moisturizes with Peachy Nude Tint
+
+
+### VIP MARSHMALLOW LIP BALM WITH 1% VIT E, 2% SQUALANE & PEPTIDES - 10G
+- **URL:** https://shophyphen.in/products/hyphen-vitamin-infused-peptide-lip-balm-marshmallow-natural-pink/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10G | SKU: HYPMUBX023F010 | Price: ₹279 (MRP ₹399) | In Stock
+- **Key Actives:** 1% Linoleic Acid Squalane 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 125 verified reviews
+- **Summary:** Brightens & Moisturizes with Natural Pink Tint
+
+
+### Rice Water Cleanser for Brightening
+- **URL:** https://shophyphen.in/products/rice-water-brightening-daily-cleanser/
+- **Category:** Cleanser (Cleansers)
+  - Variant: Standard Pack | SKU: HYPMUBX017F100 | Price: ₹209 (MRP ₹299) | In Stock
+- **Key Actives:** 10% Fermented Rice Water naturally bright: Disclosed on official PDP; 1% Vitamin C in it reduce pigmentation a: Disclosed on official PDP; 0.5% Glycolic Acid gently exfoliates to pr: Disclosed on official PDP; 5% Prepaid Discount USE CODE: Disclosed on official PDP; 1% Glycolic Acid 0: Disclosed on official PDP; 5% Fermented Rice Water 10: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 229 verified reviews
+- **Summary:** Brightens & Treats Dark Spots 
+
+
+### Advanced Glow Serum With 3% Tranexamic Acid & 2% Kojic Acid - 30 ml
+- **URL:** https://shophyphen.in/products/advanced-de-pigmentation-serum/
+- **Category:** Serum (Face Serums)
+  - Variant: 30 ml | SKU: HYPMUBX020F030 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 3% Tranexamic Acid: Disclosed on official PDP; 2% Kojic Acid: Disclosed on official PDP; 5% Pineapple Extract: Disclosed on official PDP; 2% Licorice Extract: Disclosed on official PDP; 5% Pineapple and 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 296 verified reviews
+- **Summary:** Hyphen Advanced Glow Serum with 3% tranexamic acid + 2% kojic acid brightens skin and treats stubborn hyperpigmentation. Clinically tested, fragrance-free.
+
+
+### DAILY GLOW ESSENTIALS GIFT KIT
+- **URL:** https://shophyphen.in/products/the-daily-glow-essentials-gift-kit/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPGKIT005B004 | Price: ₹999 (MRP ₹1,497) | Out of Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.9/5 across 16 verified reviews
+- **Summary:** A well-thought gift to unlock glow with everyday essentials.
+
+
+### VITAMIN INFUSED PEPTIDE DEWY PREP
+- **URL:** https://shophyphen.in/products/vitamin-infused-peptide-dewy-prep/
+- **Category:** Dewy Prep (Merch & Accessories)
+  - Variant: Standard Pack | SKU: HYPMUBX025F010 | Price: ₹419 (MRP ₹599) | In Stock
+- **Key Actives:** 8% Multivitamins + Peptides Blackcurrant: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 35 verified reviews
+- **Summary:** Instant Dewy Glow, Anytime Anywhere
+
+
+### Clarifying Acne Cleanser with 2% Salicylic Acid - 100 ml
+- **URL:** https://shophyphen.in/products/hyphen-clarifying-acne-cleanser/
+- **Category:** Cleanser (Cleansers)
+  - Variant: 100 ml | SKU: HYPMUBX012F100 | Price: ₹209 (MRP ₹299) | In Stock
+- **Key Actives:** 2% Zinc PCA Witch Hazel-10: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 74 verified reviews
+- **Summary:** Control & Treat All Stages of Acne!
+
+
+### Anti Acne Face Serum with 10% Azelaic Acid & 2% Salicylic Acid - 30 ml
+- **URL:** https://shophyphen.in/products/acne-defence-daily-serum/
+- **Category:** Serum (Face Serums)
+  - Variant: 30 ml | SKU: HYPMUBX013F030 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 10% Salicylic Acid 2: Disclosed on official PDP; 4% Tea Tree Extract Prevents future acne: Disclosed on official PDP; 10% Azelaic Acid: Disclosed on official PDP; 2% Salicylic acid infused one bottle sol: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 187 verified reviews
+- **Summary:** Treat Acne in just 3 days!
+
+
+### Cleanser for Dry Skin + BCC for Dry Skin
+- **URL:** https://shophyphen.in/products/cleanser-for-dry-skin-bcc-for-dry-skin/
+- **Category:** Combos (Cleansers)
+  - Variant: Standard Pack | SKU: HYPCOMB010002 | Price: ₹499 (MRP ₹748) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 5.0/5 across 10 verified reviews
+- **Summary:** Hydrate and Repair - Your Essential Pair for Normal to Dry Skin Care
+
+
+### Cleanser for Oily Skin + BCC for Oily Skin
+- **URL:** https://shophyphen.in/products/cleanser-for-oily-skin-bcc-for-oily-skin/
+- **Category:** Combos (Cleansers)
+  - Variant: Standard Pack | SKU: HYPCOMB011002 | Price: ₹499 (MRP ₹748) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP; 2% Aloe Vera Extracts Niacinamide 2: Disclosed on official PDP; 1% Prebiotic Sugar 1: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 5 verified reviews
+- **Summary:** Regulate & Hydrate - Your Essential Pair for Oily to Combination Skin Care
+
+
+### ULTRA LIGHT WATER SUNSCREEN SPF 50 PA ++++ | 50 ml
+- **URL:** https://shophyphen.in/products/ultra-light-water-sunscreen-spf-50-pa/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: 50 ml | SKU: HYPMUBX008F050 | Price: ₹380 (MRP ₹549) | In Stock
+- **Key Actives:** 1% Hyaluronic Acid with four molecular w: Disclosed on official PDP; 5% Antioxidant blend protects against fr: Disclosed on official PDP; 10% Cica: Disclosed on official PDP; 1% Hyaluronic Acid: Disclosed on official PDP; 5% Antioxidants: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 285 verified reviews
+- **Summary:** Water-Light Hydrating Fluid | UVA & UVB Sun Protection | In-vivo Tested
+
+
+### Moisturizing Cream Cleanser With Ceramides For Dry Skin - 100 ml
+- **URL:** https://shophyphen.in/products/moisturizing-creamy-cleanser-mildly-cleanses-non-drying-100ml/
+- **Category:** Cleanser (Cleansers)
+  - Variant: 100 ml | SKU: HYPMUBX011F100 | Price: ₹209 (MRP ₹299) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 52 verified reviews
+- **Summary:** Polyglutamic Mildly Cleanse for Moisturized Skin
+
+
+### Oil Control & Exfoliating Cleanser with 2% AHA BHA - 100 ml
+- **URL:** https://shophyphen.in/products/oil-control-daily-exfoliating-cleanser-gently-exfoliates-makes-skin-oil-free-100-ml/
+- **Category:** Cleanser (Cleansers)
+  - Variant: 100 ml | SKU: HYPMUBX010F100 | Price: ₹209 (MRP ₹299) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 43 verified reviews
+- **Summary:** Get rid of excess sebum with gentle cleanser for oily skin
+
+
+### 0.05% RETINAL RESET SERUM 30ML
+- **URL:** https://shophyphen.in/products/0-05-retinal-reset-serum-beginner-friendly/
+- **Category:** Serum (Face Serums)
+  - Variant: 30ML | SKU: HYPMUBX015F030 | Price: ₹419 (MRP ₹599) | In Stock
+- **Key Actives:** 0.05% RETINAL RESET SERUM 30ML Begin the Jo: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 51 verified reviews
+- **Summary:** Begin the Journey of Graceful Ageing with New-Gen Retinal
+
+
+### JUICY LIPS OR NOTHING KIT - LIP BALM COMBO
+- **URL:** https://shophyphen.in/products/juicy-lips-or-nothing-kit/
+- **Category:** Combos (Lip Care)
+  - Variant: Standard Pack | SKU: HYPCOMB006B003 | Price: ₹729 (MRP ₹1,097) | Out of Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP; 1% LINOLEIC ACID SQUALANE 2: Disclosed on official PDP
+- **Verified Customer Rating:** 4.9/5 across 10 verified reviews
+- **Summary:** Pack of 3 Lip Balms for non-stop hydration & sun protection.
+
+
+### VITAMIN INFUSED PEPTIDE LIP BALM - PEACH 10G
+- **URL:** https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-peach-10g/
+- **Category:** Lip Balm (Lip Care)
+  - Variant: 10G | SKU: HYPMUBX006F010 | Price: ₹240 (MRP ₹349) | Out of Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.8/5 across 127 verified reviews
+- **Summary:** Hydrates & Heals Dry Lips with 24Hrs Moisture Lock
+
+
+### PM SKINCARE ROUTINE FOR NORMAL TO DRY SKIN - SET OF 2
+- **URL:** https://shophyphen.in/products/night-care-routine-for-dry-skin/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB004B002 | Price: ₹730 (MRP ₹1,098) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 10 verified reviews
+- **Summary:** Hyphen brings new combos - a Day-Care Routine & a Night-Care Routine. These routines are thoughtfully designed to deliver the perfect nourishment your skin deserves, around the clock.
+
+
+### NIGHT-CARE ROUTINE FOR OILY SKIN - SET OF 2
+- **URL:** https://shophyphen.in/products/night-care-routine-for-oily-skin/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB005B002 | Price: ₹730 (MRP ₹1,098) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 5.0/5 across 10 verified reviews
+- **Summary:** Hyphen’s NEW Comobs are here - 1. Day-Care Routine & 2. Night-Care Routine. They give your skin the perfect amount of nourishment it needs all day long.
+
+
+### DAY-CARE ROUTINE - SET OF 2
+- **URL:** https://shophyphen.in/products/day-care-routine/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB003B002 | Price: ₹730 (MRP ₹1,098) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 4.9/5 across 20 verified reviews
+- **Summary:** Hyphen’s NEW AM & PM Care Combo: - Day-Care Routine & Night-Care Routine. These are thoughtfully designed to offer perfect nourishment your skin requires, around the clock.
+
+
+### DAILY DRY-SKIN CARE BUNDLE: FOR DRY TO NORMAL SKIN
+- **URL:** https://shophyphen.in/products/daily-dry-skin-care-bundle-for-dry-to-normal-skin/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB001B003 | Price: ₹1,029 (MRP ₹1,547) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 30 verified reviews
+- **Summary:** A skincare routine, carefully tailored for those with normal to dry skin, to offer both hydration and deliver real results. It includes Golden Hour Glow Face Serum, Barrier Care Face Cream for normal to dry skin and All I Need Sunscreen spf 50 pa++++.
+
+
+### NO MORE OILY-SKIN BUNDLE : FOR OILY TO COMBINATION SKIN
+- **URL:** https://shophyphen.in/products/no-more-oily-skin-bundle-for-oily-to-combination-skin/
+- **Category:** Combos (Routines & Combos)
+  - Variant: Standard Pack | SKU: HYPCOMB002B003 | Price: ₹1,029 (MRP ₹1,547) | In Stock
+- **Key Actives:** 5% Prepaid Discount USE CODE: Disclosed on official PDP
+- **Verified Customer Rating:** 5.0/5 across 27 verified reviews
+- **Summary:** A skincare routine designed for oily to combination skin, focusing on ultra-lightweight and oil-controlling solutions for real results. It includes Golden Hour Glow Face Serum, Barrier Care Face Cream for oily skin and All I Need Sunscreen spf 50 pa++++.
+
+
+### All I Need Sunscreen SPF 50 PA++++ | 50 ml
+- **URL:** https://shophyphen.in/products/all-i-need-sunscreen-spf-50/
+- **Category:** Sunscreen (Sunscreens)
+  - Variant: 50 ml | SKU: HYPMUBX004F050 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** Clean vegan skincare complex
+- **Verified Customer Rating:** 4.7/5 across 1390 verified reviews
+- **Summary:** Hyphen All I Need SPF 50 PA++++ sunscreen with UV and blue-light filters. Lightweight, no-white-cast formula for daily Indian skin protection. Shop now.
+
+
+### Golden Hour Glow Serum | 5% niacinamide, 1% alpha arbutin- 30 ml
+- **URL:** https://shophyphen.in/products/golden-hour-glow-face-serum/
+- **Category:** Serum (Masks, Toners & Mists)
+  - Variant: 30 ml | SKU: HYPMUBX003F030 | Price: ₹450 (MRP ₹649) | In Stock
+- **Key Actives:** 5% Niacinamide evens skin tone and reduc: Disclosed on official PDP; 1% Alpha Arbutin treats dark spots: Disclosed on official PDP; 25% Kakadu Plum brightens skin with 20X m: Disclosed on official PDP
+- **Verified Customer Rating:** 4.7/5 across 1265 verified reviews
+- **Summary:** Hyphen Golden Hour Glow Serum with 5% niacinamide + 1% alpha arbutin gives visible glow in 2 weeks for oily, dull Indian skin. Dermatologist-tested formula.
+- **How to Use:** Step 1: Cleanse the face. Step 2: Take 1 pump and gently dab it onto clean skin. Step 3: Follow with sunscreen or moisturiser, depending on the routine: AM: Apply the serum, then sunscreen.
+
+### Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml
+- **URL:** https://shophyphen.in/products/barrier-care-cream-oily-skin/
+- **Category:** Moisturizers (Moisturizers)
+  - Variant: 50 ml | SKU: HYPMUBX002F050 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** 2% Ceramide Peptide Complex 2: Disclosed on official PDP; 5% Oatmeal Extracts: Disclosed on official PDP; 5% Aloe Vera Extracts Squalane 2: Disclosed on official PDP; 5% Chamomile Extracts Repairs: Disclosed on official PDP; 2% Ceramide Peptide Complex: Disclosed on official PDP; 2.5% Oatmeal Extracts and 5: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 155 verified reviews
+- **Summary:** Hyphen’s Barrier Care Cream is the best moisturizer for oily to combination skin. It repairs & strengthen skin barrier & hydrates skin with 6 ingredients.
+
+
+### Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml
+- **URL:** https://shophyphen.in/products/barrier-care-face-cream-dry-skin/
+- **Category:** Moisturizer (Moisturizers)
+  - Variant: 50 ml | SKU: HYPMUBX001F050 | Price: ₹310 (MRP ₹449) | In Stock
+- **Key Actives:** 2% Ceramide Peptide Complex 5: Disclosed on official PDP; 5% Aloe Vera Extracts Tamanu Oil Chia Se: Disclosed on official PDP; 2% Ceramide Peptide Complex: Disclosed on official PDP; 5% Cica Extracts and 5: Disclosed on official PDP
+- **Verified Customer Rating:** 4.8/5 across 130 verified reviews
+- **Summary:** Hyphen’s Barrier Care Cream is best moisturizer for dry skin. It strengthens skin barrier, hydrates & heals dry skin. It’s enriched with Ceramides, Peptides & more.
+

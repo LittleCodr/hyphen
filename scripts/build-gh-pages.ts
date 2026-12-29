@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { writeLlmsTxtFiles } from "./generate-llms-txt";
 
 /**
  * Produces a static export in ./out for GitHub Pages while preserving
@@ -22,12 +23,13 @@ function main() {
   const orderIdBak = path.join(tmpDir, "orders_id");
 
   try {
+    writeLlmsTxtFiles(path.join(root, "public"));
     fs.rmSync(path.join(root, "out"), { recursive: true, force: true });
     fs.rmSync(path.join(root, ".next-pages"), { recursive: true, force: true });
     moveIfExists(apiSrc, apiBak);
     moveIfExists(orderIdSrc, orderIdBak);
 
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/hyphen";
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
     execSync("npx next build", {
       stdio: "inherit",
       env: {

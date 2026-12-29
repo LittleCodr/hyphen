@@ -9,7 +9,7 @@ import {
   listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
-import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildBreadcrumbSchema, buildHowToSchema } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
@@ -50,18 +50,30 @@ export default async function RoutinePage({
     .map((s) => products.find((p) => p.slug === s.productSlug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+  const howToSchema = buildHowToSchema({
+    name: routine.name,
+    description: `${routine.description} Tailored for ${routine.skinType} (${routine.timeOfDay}).`,
+    path: `/routines/${routine.slug}`,
+    imageUrl: stepProducts[0]?.image.url || undefined,
+    steps: routine.steps.map((s) => ({
+      name: `Step ${s.stepNumber}: ${s.label}`,
+      text: s.note,
+    })),
+  });
+
   return (
     <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Shop", path: "/shop" },
               { name: routine.name, path: `/routines/${routine.slug}` },
-            ])
-          ),
+            ]),
+            ...(howToSchema ? [howToSchema] : []),
+          ]),
         }}
       />
 

@@ -166,6 +166,7 @@ function buildProductVariantOffersAndReviews(
       url: canonicalUrl,
       priceCurrency: "INR",
       price: ((variant?.pricePaise ?? 0) / 100).toFixed(2),
+      priceValidUntil: "2027-12-31",
       ...(variant?.compareAtPricePaise &&
       variant.compareAtPricePaise > variant.pricePaise
         ? {
@@ -220,6 +221,7 @@ export function buildProductGroupSchema(product: Product, reviews: Review[] = []
     ...(firstBuilt.review ? { review: firstBuilt.review } : {}),
     hasVariant: product.variants.map((variant, idx) => {
       const built = buildProductVariantOffersAndReviews(product, idx, reviews);
+      const resolvedMpn = variant.mpn || variant.sku;
       return {
         "@type": "Product",
         name: `${product.name} (${variant.size})`,
@@ -228,7 +230,7 @@ export function buildProductGroupSchema(product: Product, reviews: Review[] = []
         sku: variant.sku,
         size: variant.size,
         ...(variant.gtin ? { gtin13: variant.gtin } : {}),
-        ...(variant.mpn ? { mpn: variant.mpn } : {}),
+        ...(resolvedMpn ? { mpn: resolvedMpn } : {}),
         offers: built.offer,
       };
     }),
@@ -239,12 +241,14 @@ export function buildProductSchema(product: Product, reviews: Review[] = []) {
   const built = buildProductVariantOffersAndReviews(product, 0, reviews);
   const defaultVariant = built.variant;
   const canonicalUrl = buildCanonicalUrl(`/products/${product.slug}`);
+  const resolvedMpn = defaultVariant?.mpn || defaultVariant?.sku;
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${canonicalUrl}#product`,
     name: product.name,
+    url: canonicalUrl,
     description: product.shortDescription || product.description,
     category: product.productType,
     ...(built.images.length > 0 ? { image: built.images } : {}),
@@ -252,8 +256,13 @@ export function buildProductSchema(product: Product, reviews: Review[] = []) {
       "@type": "Brand",
       name: product.brand,
     },
+    audience: {
+      "@type": "PeopleAudience",
+      suggestedGender: "unisex",
+      suggestedMinAge: 16,
+    },
     sku: defaultVariant?.sku,
-    ...(defaultVariant?.mpn ? { mpn: defaultVariant.mpn } : {}),
+    ...(resolvedMpn ? { mpn: resolvedMpn } : {}),
     ...(defaultVariant?.gtin ? { gtin13: defaultVariant.gtin } : {}),
     offers: built.offer,
     ...(built.aggregateRating ? { aggregateRating: built.aggregateRating } : {}),
@@ -371,6 +380,82 @@ export function buildFaqSchema(faqs: ProductFAQ[]) {
         text: f.answer,
       },
     })),
+  };
+}
+
+export function buildHowToSchema(params: {
+  name: string;
+  description: string;
+  path: string;
+  imageUrl?: string;
+  steps: Array<{ name: string; text: string; url?: string }>;
+}) {
+  if (params.steps.length === 0) return null;
+  const canonicalUrl = buildCanonicalUrl(params.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "@id": `${canonicalUrl}#howto`,
+    name: params.name,
+    description: params.description,
+    ...(params.imageUrl ? { image: `${SITE_URL}${params.imageUrl}` } : {}),
+    totalTime: "PT3M",
+    step: params.steps.map((s, idx) => ({
+      "@type": "HowToStep",
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+      url: s.url || `${canonicalUrl}#step-${idx + 1}`,
+    })),
+  };
+}
+
+export function buildItemListSchema(params: {
+  name: string;
+  description: string;
+  path: string;
+  items: Array<{ name: string; path: string; imageUrl?: string }>;
+}) {
+  const canonicalUrl = buildCanonicalUrl(params.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#directory`,
+    name: params.name,
+    description: params.description,
+    url: canonicalUrl,
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORG_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: params.items.length,
+      itemListElement: params.items.slice(0, 50).map((item, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: buildCanonicalUrl(item.path),
+        name: item.name,
+        ...(item.imageUrl ? { image: `${SITE_URL}${item.imageUrl}` } : {}),
+      })),
+    },
+  };
+}
+
+export function buildVideoObjectSchema(params: {
+  name: string;
+  description: string;
+  contentPath: string;
+  thumbnailPath: string;
+  uploadDate: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: params.name,
+    description: params.description,
+    thumbnailUrl: [`${SITE_URL}${params.thumbnailPath}`],
+    contentUrl: `${SITE_URL}${params.contentPath}`,
+    uploadDate: params.uploadDate,
+    publisher: { "@id": ORG_ID },
   };
 }
 

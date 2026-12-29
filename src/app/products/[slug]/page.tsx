@@ -13,10 +13,12 @@ import { ProductDetailClient } from "@/components/products/ProductDetailClient";
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
+  buildHowToSchema,
   buildProductGroupSchema,
   buildProductSchema,
 } from "@/lib/seo/jsonld";
 import { buildProductMetadata } from "@/lib/seo/metadata";
+import { resolveProductFaqs } from "@/lib/seo/product-aeo";
 
 export async function generateStaticParams() {
   const products = await listActiveProducts();
@@ -85,7 +87,23 @@ export default async function ProductPage({
     product.variants.length > 1
       ? buildProductGroupSchema(product, reviews)
       : buildProductSchema(product, reviews);
-  const faqSchema = product.faqs.length > 0 ? buildFaqSchema(product.faqs) : null;
+  const resolvedFaqs = resolveProductFaqs(product);
+  const faqSchema = resolvedFaqs.length > 0 ? buildFaqSchema(resolvedFaqs) : null;
+  const howToSchema =
+    product.usageInstructions.length >= 2
+      ? buildHowToSchema({
+          name: `How to Use ${product.name}`,
+          description:
+            product.shortDescription ||
+            `Step-by-step application guide for ${product.name}.`,
+          path: `/products/${product.slug}`,
+          imageUrl: product.image.url || undefined,
+          steps: product.usageInstructions.map((text, idx) => ({
+            name: `Step ${idx + 1}`,
+            text,
+          })),
+        })
+      : null;
 
   const jsonLdNodes = [
     primaryProductSchema,
@@ -95,6 +113,7 @@ export default async function ProductPage({
       { name: product.name, path: `/products/${product.slug}` },
     ]),
     ...(faqSchema ? [faqSchema] : []),
+    ...(howToSchema ? [howToSchema] : []),
   ];
 
   return (
@@ -109,6 +128,7 @@ export default async function ProductPage({
         product={product}
         initialReviews={reviews}
         relatedProducts={fallbackRelated}
+        resolvedFaqs={resolvedFaqs}
       />
 
       {/* Server-rendered Contextual Internal Links: Ingredient, Concern & Routine Hubs */}

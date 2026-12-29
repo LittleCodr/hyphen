@@ -9,7 +9,11 @@ import {
   listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
-import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/seo/jsonld";
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildItemListSchema,
+} from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
@@ -79,6 +83,16 @@ export default async function ConcernPage({
     (p) => p.concernIds.includes(concern.id) || extraSlugs.has(p.slug)
   );
   const faqSchema = concern.faqs ? buildFaqSchema(concern.faqs) : null;
+  const listSchema = buildItemListSchema({
+    name: `HYPHEN Skincare for ${concern.name}`,
+    description: concern.description,
+    path: `/concerns/${concern.slug}`,
+    items: matching.map((p) => ({
+      name: p.name,
+      path: `/products/${p.slug}`,
+      imageUrl: p.image.url || undefined,
+    })),
+  });
 
   return (
     <div>
@@ -86,6 +100,7 @@ export default async function ConcernPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
+            listSchema,
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Shop", path: "/shop" },

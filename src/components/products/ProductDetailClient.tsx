@@ -29,18 +29,25 @@ import { trackEvent } from "@/lib/analytics/events";
 import { getGsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { formatINR } from "@/lib/pricing/calculator";
+import { resolveProductFaqs } from "@/lib/seo/product-aeo";
 import { assetPath } from "@/lib/utils/paths";
-import type { Product, Review } from "@/types/commerce";
+import type { Product, ProductFAQ, Review } from "@/types/commerce";
 
 export function ProductDetailClient({
   product,
   initialReviews,
   relatedProducts,
+  resolvedFaqs,
 }: {
   product: Product;
   initialReviews: Review[];
   relatedProducts: Product[];
+  resolvedFaqs?: ProductFAQ[];
 }) {
+  const displayFaqs =
+    resolvedFaqs && resolvedFaqs.length > 0
+      ? resolvedFaqs
+      : resolveProductFaqs(product);
   const router = useRouter();
   const { addItem, closeCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -390,14 +397,14 @@ export function ProductDetailClient({
           },
         ]
       : []),
-    ...(product.faqs.length > 0
+    ...(displayFaqs.length > 0
       ? [
           {
             id: "faqs",
             title: "Frequently Asked Questions",
             content: (
               <div className="space-y-4 text-sm">
-                {product.faqs.map((f, i) => (
+                {displayFaqs.map((f, i) => (
                   <div key={i}>
                     <p className="font-semibold text-[#121212]">{f.question}</p>
                     <p className="mt-1 text-[var(--color-ink-secondary)]">{f.answer}</p>
@@ -1005,6 +1012,33 @@ export function ProductDetailClient({
           </div>
         </div>
       </section>
+
+      {/* Visible Answer-First Product FAQs (synced 1:1 with FAQPage JSON-LD) */}
+      {displayFaqs.length > 0 && (
+        <section className="container-editorial mt-14 border-t border-[var(--color-border-subtle)] pt-12">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-cobalt)]">
+            Product Questions &amp; Usage
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#121212]">
+            {product.name} — Frequently Asked Questions
+          </h2>
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {displayFaqs.map((faq, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-5 shadow-[var(--shadow-soft)]"
+              >
+                <h3 className="font-display text-sm font-semibold text-[#121212]">
+                  {faq.question}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (

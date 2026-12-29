@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { listPublishedArticles } from "@/lib/firestore/repository";
-import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildBreadcrumbSchema, buildItemListSchema } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
 
@@ -22,12 +22,23 @@ export default async function EditorialIndexPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
+            buildItemListSchema({
+              name: "HYPHEN Skin School — Formulation Notes & Skincare Buyer Guides",
+              description:
+                "Science-backed skincare comparison guides on sunscreen for oily skin, ceramide moisturizers, beginner retinal, niacinamide, acne care & peptide lip balms.",
+              path: "/editorial",
+              items: articles.map((a) => ({
+                name: a.title,
+                path: `/editorial/${a.slug}`,
+                imageUrl: a.imageUrl || undefined,
+              })),
+            }),
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Skin School", path: "/editorial" },
-            ])
-          ),
+            ]),
+          ]),
         }}
       />
 

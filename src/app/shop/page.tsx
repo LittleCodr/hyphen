@@ -9,7 +9,7 @@ import {
   listIngredients,
 } from "@/lib/firestore/repository";
 import { ShopCatalogClient } from "@/components/collections/ShopCatalogClient";
-import { buildBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { buildBreadcrumbSchema, buildItemListSchema } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -33,12 +33,23 @@ export default async function ShopPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
+            buildItemListSchema({
+              name: "All HYPHEN Skincare Formulas",
+              description:
+                "Complete 68-product HYPHEN skincare directory across serums, sunscreens SPF 50+/70+, ceramide moisturizers, cleansers & peptide lip care.",
+              path: "/shop",
+              items: products.slice(0, 50).map((p) => ({
+                name: p.name,
+                path: `/products/${p.slug}`,
+                imageUrl: p.image.url || undefined,
+              })),
+            }),
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Shop All", path: "/shop" },
-            ])
-          ),
+            ]),
+          ]),
         }}
       />
       <section className="border-b border-[var(--color-border-subtle)] bg-gradient-to-br from-[#FEF9DB]/70 via-[#FFFDF8] to-[#EDE9FE]/60 py-12">

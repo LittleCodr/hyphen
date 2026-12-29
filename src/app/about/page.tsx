@@ -10,6 +10,7 @@ import {
   buildAboutPageSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
+  buildVideoObjectSchema,
 } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { assetPath } from "@/lib/utils/paths";
@@ -138,6 +139,14 @@ const SKIN_CONCERNS = [
 export default async function AboutPage() {
   const products = await listActiveProducts();
   const aboutFaqSchema = buildFaqSchema(ABOUT_FAQS);
+  const brandFilmSchema = buildVideoObjectSchema({
+    name: "HYPHEN Official Brand Film — Clean Clinical Skincare Built for Real Routines",
+    description:
+      "Co-founded by Kriti Sanon, HYPHEN combines clinical actives like 10% Vitamin C, 4% Tranexamic Acid, encapsulated Retinal, and Ceramides in 100% vegan formulas.",
+    contentPath: "/assets/about/02-hero-video.mp4",
+    thumbnailPath: "/assets/about/01-bestseller-top-banner.jpg",
+    uploadDate: "2026-12-05T00:00:00.000Z",
+  });
   return (
     <div className="bg-[var(--color-bg-primary)] pb-16">
       <script
@@ -149,6 +158,7 @@ export default async function AboutPage() {
               { name: "Home", path: "/" },
               { name: "About HYPHEN", path: "/about" },
             ]),
+            brandFilmSchema,
             ...(aboutFaqSchema ? [aboutFaqSchema] : []),
           ]),
         }}

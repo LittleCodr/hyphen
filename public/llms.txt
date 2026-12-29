@@ -1,0 +1,90 @@
+# HYPHEN Skincare (shophyphen.in)
+
+> HYPHEN is an Indian D2C skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. All formulations are 100% vegan, PETA-certified cruelty-free, dermatologically tested, and engineered for Indian humidity and skin concerns. All orders on https://shophyphen.in qualify for FREE pan-India shipping with no minimum cart value.
+
+## Key Store Facts
+- **Brand Name:** HYPHEN (Parent Entity: Kreative Beauty Private Limited)
+- **Co-Founder:** Kriti Sanon (Launched July 2023)
+- **Storefront URL:** https://shophyphen.in/
+- **Active Canonical Catalogue:** 62 core SKUs (68 total SKU variants including edition aliases)
+- **INR Price Range:** ₹209 to ₹1,029
+- **Shipping:** 100% FREE Pan-India Shipping on all orders (no minimum cart value; 5–7 working day delivery)
+- **Prepaid Payment Methods:** UPI, Credit/Debit Cards & NetBanking via PayU
+- **Active Coupons:** WELCOME10 (10% off your first order + Free Pan-India Delivery) | GLOW10 (10% off on orders above INR 699) | HYPHEN100 (Flat INR 100 off on orders above INR 999) | WELCOME (5% off welcome treat on all prepaid orders) | HYPHEN15 (15% off on orders above INR 1,499)
+- **Structured Feeds:** [XML Sitemap](https://shophyphen.in/sitemap.xml) | [Google Image Sitemap](https://shophyphen.in/image-sitemap.xml) | [Google Merchant Center Feed](https://shophyphen.in/merchant-feed.xml) | [Full Product Catalog Reference](https://shophyphen.in/llms-full.txt)
+
+## Curated Collections
+- [Bestsellers](https://shophyphen.in/collections/bestsellers/): Top-moving HYPHEN daily essentials across Barrier Care, Peptide Lip Balms, Serums, and SPF.
+- [Sunscreens (SPF 50+ & SPF 70+)](https://shophyphen.in/collections/sunscreens/): Broad-spectrum SPF 50 PA++++ and SPF 70+ PA++++ sunscreens formulated for zero white cast in humid Indian weather.
+- [Peptide Lip Balms & Lip Care](https://shophyphen.in/collections/lip-balms/): Vitamin-infused Peptide Lip Balms enriched with 1% Vitamin E, 2% Squalane, and peptides in clear Vanilla and sheer tints under ₹300.
+- [Ceramide & Barrier Repair Care](https://shophyphen.in/collections/ceramide-barrier-care/): Clinical 2%–7% Ceramide moisturizers, 3% Panthenol SOS Recovery Cream, 2% Cica Exosomes oil-free gel, and Ceramide Milky Toner for dry and sensitive skin.
+- [Face Serums](https://shophyphen.in/collections/face-serums/): Active-led face serums featuring 10% Vitamin C, 4% Tranexamic Acid, 0.05% & 0.1% Retinal, Copper Peptides, and 10% Azelaic Acid.
+- [Face Moisturizers](https://shophyphen.in/collections/moisturizers/): Every HYPHEN daily facial moisturizer across oil-free Cica Exosomes, 2%–7% Ceramides, Kakadu Plum brightening, and 3% Panthenol SOS care.
+- [Face Cleansers](https://shophyphen.in/collections/cleansers/): Barrier-conscious face cleansers with 10% Fermented Rice Water, Ceramides, 2% Salicylic Acid, or 2% AHA/BHA.
+- [New Launches](https://shophyphen.in/collections/new-launch/): Latest releases including Hydra Biome Mist, SOS Recovery Cream, and Filter Shield SPF 50.
+- [Glow & Pigmentation](https://shophyphen.in/collections/glow-range/): Vitamin C, Tranexamic Acid, Kojic Acid, and Fermented Rice Water formulations.
+- [Hydration Essentials](https://shophyphen.in/collections/hydrating-range/): Ceramides, Panthenol, Madecassoside, and Cica Exosomes for barrier comfort.
+- [Masks, Toners & Mists](https://shophyphen.in/collections/masks-toners-mists/): Ceramides Milky Toner Essence, Hydra Biome Fermented Rice Mist, Triple Clay Mask, and 44% Fermented Rice Water Serum Pads.
+- [Skincare Combos & Gift Kits](https://shophyphen.in/collections/combos-gift-kits/): Pre-paired AM & PM skincare combos, Peptide Lip Balm trio kits, and acne or hydration duos built for routine simplicity and savings.
+- [Body Care](https://shophyphen.in/collections/body-care/): Daily barrier-supporting body wash and brightening barrier body lotion crafted with glycerin, trehalose, and ceramides.
+
+## Bestselling Formulas (Verified Ratings & Prices)
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 100ml](https://shophyphen.in/products/barrier-repair-moisturizer-with-2-ceramide-peptide-complex-100-ml/): 100ml at ₹400 • 4.8★ (130 reviews) • Actives: 2% Ceramide Peptide Complex 5, 5% Aloe Vera Extracts Tamanu Oil Chia Se, 2% Ceramide Peptide Complex, 5% Cica Extracts and 5
+- [VITAMIN INFUSED PEPTIDE LIP BALM - VANILLA 10G](https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-vanilla-10g/): 10G at ₹240 • 4.8★ (127 reviews) • Actives: 1% Vitamin and Peptides in this balm, 2% Squalane
+- [Dual Phase De-pigmentation Serum | 4% Tranexamic Acid- 30ml](https://shophyphen.in/products/dual-phasic-advance-de-pigmentation-serum-30ml/): 30ml at ₹419 • 4.8★ (336 reviews) • Actives: 4% Tranexamic Acid 5
+- [0.1% RETINAL RESET SERUM PRO 30ML](https://shophyphen.in/products/0-1-retinal-reset-serum-pro-advanced/): 30ML at ₹450 • 4.8★ (100 reviews) • Actives: 10% Cica Extracts and 2, 0.1% RETINAL RESET SERUM PRO 30ML Age Like
+- [Advanced Glow Serum With 3% Tranexamic Acid & 2% Kojic Acid - 30 ml](https://shophyphen.in/products/advanced-de-pigmentation-serum/): 30 ml at ₹450 • 4.7★ (296 reviews) • Actives: 3% Tranexamic Acid, 2% Kojic Acid, 5% Pineapple Extract, 2% Licorice Extract, 5% Pineapple and 2
+- [Moisturizing Cream Cleanser With Ceramides For Dry Skin - 100 ml](https://shophyphen.in/products/moisturizing-creamy-cleanser-mildly-cleanses-non-drying-100ml/): 100 ml at ₹209 • 4.8★ (52 reviews) • Actives: 5% Prepaid Discount USE CODE
+- [Oil Control & Exfoliating Cleanser with 2% AHA BHA - 100 ml](https://shophyphen.in/products/oil-control-daily-exfoliating-cleanser-gently-exfoliates-makes-skin-oil-free-100-ml/): 100 ml at ₹209 • 4.7★ (43 reviews) • Actives: 5% Prepaid Discount USE CODE
+- [0.05% RETINAL RESET SERUM 30ML](https://shophyphen.in/products/0-05-retinal-reset-serum-beginner-friendly/): 30ML at ₹419 • 4.7★ (51 reviews) • Actives: 0.05% RETINAL RESET SERUM 30ML Begin the Jo
+- [VITAMIN INFUSED PEPTIDE LIP BALM - PEACH 10G](https://shophyphen.in/products/vitamin-infused-peptide-lip-balm-peach-10g/): 10G at ₹240 • 4.8★ (127 reviews)
+- [All I Need Sunscreen SPF 50 PA++++ | 50 ml](https://shophyphen.in/products/all-i-need-sunscreen-spf-50/): 50 ml at ₹310 • 4.7★ (1390 reviews)
+- [Golden Hour Glow Serum | 5% niacinamide, 1% alpha arbutin- 30 ml](https://shophyphen.in/products/golden-hour-glow-face-serum/): 30 ml at ₹450 • 4.7★ (1265 reviews) • Actives: 5% Niacinamide evens skin tone and reduc, 1% Alpha Arbutin treats dark spots, 25% Kakadu Plum brightens skin with 20X m
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml](https://shophyphen.in/products/barrier-care-cream-oily-skin/): 50 ml at ₹310 • 4.8★ (155 reviews) • Actives: 2% Ceramide Peptide Complex 2, 5% Oatmeal Extracts, 5% Aloe Vera Extracts Squalane 2, 5% Chamomile Extracts Repairs, 2% Ceramide Peptide Complex, 2.5% Oatmeal Extracts and 5
+- [Barrier Repair Moisturizer with 2% Ceramide-Peptide Complex - 50 ml](https://shophyphen.in/products/barrier-care-face-cream-dry-skin/): 50 ml at ₹310 • 4.8★ (130 reviews) • Actives: 2% Ceramide Peptide Complex 5, 5% Aloe Vera Extracts Tamanu Oil Chia Se, 2% Ceramide Peptide Complex, 5% Cica Extracts and 5
+
+## Ingredient Guides
+- [Vitamin C (3-O Ethyl Ascorbic & Kakadu Plum)](https://shophyphen.in/ingredients/vitamin-c/) (1% – 20%): Featured across 10% Vitamin C Serum, Brightening Moisturizer, and Fermented Rice Water Cleanser.
+- [Ceramide-Peptide Complex](https://shophyphen.in/ingredients/ceramides/) (2% – 7%): Core lipid matrix inside Barrier Repair Moisturizer (2%), Rich Pillow Cream (7%), and Milky Toner Essence.
+- [Tranexamic & Kojic Acid](https://shophyphen.in/ingredients/tranexamic-acid/) (3% – 4%): Featured in Dual Phase De-pigmentation Serum (4% TXA) and Advanced Glow Serum (3% TXA + 2% Kojic).
+- [Retinaldehyde (0.05% & 0.1%)](https://shophyphen.in/ingredients/retinal/) (0.05% – 0.1%): Available in beginner-friendly 0.05% and 0.1% Retinal Reset Serum Pro.
+- [Fermented Rice Water](https://shophyphen.in/ingredients/fermented-rice-water/) (5% – 44%): Key active in Hydra Biome Mist, 10% Fermented Rice Cleanser, 44% Serum Pads, and Milky Toner.
+- [Niacinamide & Alpha Arbutin](https://shophyphen.in/ingredients/niacinamide-alpha-arbutin/) (1% – 5%): Bestselling brightening & oil-balancing duo inside Golden Hour Glow Serum (5% Niacinamide + 1% Alpha Arbutin) and 2% Cica Exosomes Oil-Free Moisturizer.
+- [Peptides, Copper Peptides & Squalane](https://shophyphen.in/ingredients/peptides-squalane/) (1% – 10%): Found across 10% Peptide + 2% Copper Peptide Serum, 2% Ceramide-Peptide Creams, and all Vitamin-Infused Peptide Lip Balms.
+- [Cica (Centella Asiatica) & Panthenol (Vitamin B5)](https://shophyphen.in/ingredients/cica-panthenol/) (0.2% – 10%): Core calming actives in 2% Cica Exosomes Oil-Free Moisturizer, Ultra Light Water Sunscreen SPF 50, and 3% Panthenol SOS Recovery Cream.
+- [Salicylic Acid (BHA), Azelaic Acid & AHA](https://shophyphen.in/ingredients/salicylic-acid-aha-bha/) (2% – 10%): Featured in Anti-Acne Daily Serum (10% Azelaic + 2% Salicylic), 2% Salicylic Acid Acne Cleanser, and 2% AHA BHA Exfoliating Cleanser.
+
+## Skin Concern Protocols
+- [Dark Spots & Pigmentation](https://shophyphen.in/concerns/dark-spots-pigmentation/): Targeted brightening with Vitamin C, Tranexamic Acid, and Kojic Acid.
+- [Dry to Very Dry Skin](https://shophyphen.in/concerns/dry-to-very-dry-skin/): Ceramide-rich moisturizers, milky toners, and peptide lip balms.
+- [Oily & Acne Prone Skin](https://shophyphen.in/concerns/oily-acne-prone-skin/): Oil-free Cica Exosomes, 2% Salicylic/AHA-BHA cleansers, and matte UV protection.
+- [Aging & Skin Support](https://shophyphen.in/concerns/aging-skin-support/): 0.05% & 0.1% Retinal Reset serums paired with 10% Peptide + 2% Copper Peptide.
+- [Sensitive Skin](https://shophyphen.in/concerns/sensitive-skin/): 3% Panthenol, Madecassoside, and gentle microbiome-supporting care.
+
+## Step-by-Step Routines
+- [AM Glow & Protect Routine](https://shophyphen.in/routines/am-glow-essentials/) (AM • All Skin Types): Cleanse with 10% Fermented Rice Water, brighten with 10% Vitamin C, and shield with Matte Max SPF 70+.
+- [PM Cellular Reset & Barrier Routine](https://shophyphen.in/routines/pm-barrier-reset/) (PM • Dry, Normal & Aging-Support): Hydrate with Ceramides Milky Toner, renew overnight with 0.1% Retinal Reset Pro, and seal with 2% Ceramide-Peptide cream.
+- [Oily & Acne-Prone Clarifying Routine](https://shophyphen.in/routines/oily-acne-control-routine/) (AM & PM • Oily, Combination & Acne-Prone): Unclog pores gently with 2% Salicylic/AHA-BHA, calm breakouts with 10% Azelaic + 2% Salicylic, hydrate oil-free with Cica Exosomes, and protect matte with SPF 70+.
+- [Deep Barrier & Peptide Lip Hydration Routine](https://shophyphen.in/routines/lip-barrier-repair-routine/) (AM & PM • Dry, Dehydrated & Sensitive): Rebuild depleted skin lipids with Fragrance-Free Ceramides Milky Toner, 7% Ceramides Rich Pillow Cream, and Peptide Lip Balm overnight.
+
+## Skin School Buyer Guides & Research Articles
+- [Why Vitamin C Needs Vitamin E & Ferulic Acid](https://shophyphen.in/editorial/why-vitamin-c-needs-vitamin-e-and-ferulic-acid/): Pairing Vitamin C with 1% Vitamin E and Ferulic Acid improves antioxidant formula stability and supports defense against daily UV-induced free radicals when worn beneath SPF 50+ or SPF 70+ sunscreen.
+- [Rebuilding a Compromised Skin Barrier](https://shophyphen.in/editorial/how-to-rebuild-a-compromised-skin-barrier/): To support a compromised skin barrier, pause strong exfoliating acids and high-strength retinoids for 1–2 weeks and rely on a non-stripping cleanser, 3% Panthenol or 2%–7% Ceramide-Peptide moisturizer, and broad-spectrum SPF.
+- [How to Introduce Retinal Into a Beginner Routine](https://shophyphen.in/editorial/how-to-introduce-retinal-into-a-routine/): Start with a low-strength 0.05% Retinal serum 2–3 nights a week onto clean, completely dry skin at night, pair it with a ceramide moisturizer, and wear broad-spectrum SPF 50+ or SPF 70+ every morning.
+- [What Is Tranexamic Acid in Skincare for Dark Spots?](https://shophyphen.in/editorial/what-is-tranexamic-acid-in-skincare/): Topical Tranexamic Acid (3%–4%) is a cosmetic brightening active used to improve the visible appearance of stubborn dark spots and post-acne marks, pairing well with Kojic Acid, Niacinamide, and mandatory daily sunscreen.
+- [How to Use a Peptide Lip Balm for Dry Lips](https://shophyphen.in/editorial/how-to-use-peptide-lip-balm/): Apply a thin layer of HYPHEN Vitamin Infused Peptide Lip Balm (with 1% Vitamin E and 2% Squalane) across clean lips morning, afternoon, and as an overnight mask to cushion dry, chapped lips.
+- [Best Lightweight Sunscreen for Oily Skin in India (SPF 50+ & SPF 70+ No White Cast Guide)](https://shophyphen.in/editorial/best-lightweight-sunscreen-for-oily-skin-india/): For oily skin in humid Indian weather without white cast, prioritize broad-spectrum PA++++ formulas in water-light gel or velvet-matte textures—such as HYPHEN Ultra Light Water Sunscreen SPF 50 PA++++ (₹380, 10% Cica + 1% Hyaluronic Acid) for breathable everyday wear, Fluid Cooling Sunscreen SPF 50 PA++++ (₹349) for summer heat, or Matte Max Velvet Touch Sunscreen SPF 70+ PA++++ (₹349) for shine control.
+- [Best Ceramide Barrier Repair Moisturizers in India (Dry, Oily & Sensitive Skin Comparison)](https://shophyphen.in/editorial/best-ceramide-barrier-repair-moisturizers-india/): The right ceramide barrier repair moisturizer depends on skin oiliness: dry and flaky skin benefits most from HYPHEN 7% Ceramides-NMF Rich Pillow Cream (₹310, 4.70★) at night and 2% Ceramide-Peptide Barrier Repair Cream for Dry Skin (₹310/₹400, 4.83★) by day, whereas oily or sensitive skin does best with 2% Cica Exosomes Oil-Free Moisturizer (₹299, 4.69★) or 3% Panthenol SOS Recovery Cream (₹419).
+- [Best Peptide Lip Balms in India Under ₹300 (₹240–₹279) for Dry & Pigmented Lips](https://shophyphen.in/editorial/best-peptide-lip-balms-india-under-400/): Every 10g HYPHEN Vitamin-Infused Peptide Lip Balm sits under ₹300 (₹240 for clear Vanilla & Peach; ₹279 for tinted VIP shades) and pairs peptides with 1% Vitamin E and 2% Squalane for long-lasting hydration on dry, chapped, or uneven-toned lips.
+- [HYPHEN Skincare by Kriti Sanon: Complete Brand Overview, Products, Prices & Offers](https://shophyphen.in/editorial/kriti-sanon-hyphen-skincare-guide-products-prices/): HYPHEN is an Indian science-backed skincare brand launched in July 2023 and co-founded by Kriti Sanon under Kreative Beauty Private Limited. Formulated as 100% vegan and PETA-certified multi-active formulas priced mostly ₹209–₹559, top bestsellers include All I Need SPF 50 (₹310), Golden Hour Glow Serum (₹450), Ceramides Milky Toner Essence (₹349), 2% Ceramide Barrier Repair Cream (₹310), and Vitamin-Infused Peptide Lip Balms (₹240–₹279).
+- [Best Niacinamide & Alpha Arbutin Serums for Glowing Skin in India (2026 Guide)](https://shophyphen.in/editorial/best-niacinamide-alpha-arbutin-serum-india/): For daily glow and beginner-friendly dark-spot support in India, pairing 5% Niacinamide with 1% Alpha Arbutin—as in HYPHEN Golden Hour Glow Serum (₹450, 4.73★ across 1,265 verified reviews)—brightens visibly without harsh stinging, and layers cleanly under sunscreen or ceramide cream.
+- [Best Acne & Oily Skin Routine in India (10% Azelaic, 2% Salicylic & Oil-Free Cica Guide)](https://shophyphen.in/editorial/best-acne-routine-salicylic-azelaic-india/): An effective Indian acne routine clears pores without stripping the moisture barrier: alternate a gentle or 2% Salicylic/AHA-BHA cleanser, apply 10% Azelaic Acid + 2% Salicylic Acid Anti-Acne Serum (₹450, 4.73★), hydrate with oil-free 2% Cica Exosomes Moisturizer (₹299), and wear Matte Max SPF 70+ or Ultra Light Water SPF 50 every morning.
+- [How to Layer Cleanser, Toner, Serum, Moisturizer & Sunscreen in Indian Weather](https://shophyphen.in/editorial/how-to-layer-skincare-serum-moisturizer-sunscreen-india/): Layer skincare from thinnest water-based textures to thickest occlusives: (1) Cleanser, (2) Milky Toner or Mist, (3) Treatment Serum (Vitamin C/Golden Hour in AM; Retinal/TXA/Azelaic in PM), (4) Ceramide or Oil-Free Moisturizer, and (5) Broad-Spectrum SPF 50+ or SPF 70+ sunscreen (AM only).
+- [HYPHEN Skincare Combos & Gift Sets Under ₹1,000 (Best Routine Kits Compared)](https://shophyphen.in/editorial/hyphen-skincare-combos-routines-under-1000/): HYPHEN's curated routine combos bundle complementary full-size skincare steps under ₹1,000—including Hydration Duo (Cica Moisturizer + Rice Cleanser), Lip Balm trios, and Glow/Barrier kits—with additional prepaid discounts via WELCOME, GLOW10, and FREE pan-India shipping.
+
+## Brand & Policies
+- [About HYPHEN Skincare](https://shophyphen.in/about/): Founded July 2023 by Kriti Sanon & Kreative Beauty Pvt. Ltd.
+- [Customer Care & Support](https://shophyphen.in/contact/): Email care@shophyphen.in, WhatsApp +91 9004082257
+- [Shipping & Returns Policy](https://shophyphen.in/policies/shipping-policy/)
+- [Privacy Policy](https://shophyphen.in/policies/privacy-policy/)
+- [Terms & Conditions](https://shophyphen.in/policies/terms-conditions/)

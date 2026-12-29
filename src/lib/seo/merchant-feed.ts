@@ -97,6 +97,29 @@ export function buildGoogleMerchantFeedXml(products: Product[]): string {
             : ""
         }`;
 
+        const mpn = (variant.mpn || variant.sku || "").trim();
+        const priceTierLabel =
+          variant.pricePaise <= 30000
+            ? "Under INR 300"
+            : variant.pricePaise <= 50000
+            ? "INR 300-500"
+            : "Above INR 500";
+        const campaignLabel = product.isBestseller
+          ? "Bestseller"
+          : product.isNewLaunch
+          ? "New Launch"
+          : "Core";
+        const productDetailsXml = product.keyActives
+          .slice(0, 4)
+          .map(
+            (act) => `<g:product_detail>
+        <g:section_name>Key Actives</g:section_name>
+        <g:attribute_name>${escapeXml(act.name)}</g:attribute_name>
+        <g:attribute_value>${escapeXml(act.percentage || act.role || "Active")}</g:attribute_value>
+      </g:product_detail>`
+          )
+          .join("\n      ");
+
         return `    <item>
       <g:id>${escapeXml(feedId)}</g:id>
       <g:item_group_id>${escapeXml(product.id)}</g:item_group_id>
@@ -109,11 +132,17 @@ export function buildGoogleMerchantFeedXml(products: Product[]): string {
       ${saleTag}
       <g:brand>${escapeXml(product.brand)}</g:brand>
       ${variant.gtin ? `<g:gtin>${escapeXml(variant.gtin)}</g:gtin>` : `<g:identifier_exists>no</g:identifier_exists>`}
-      ${variant.mpn ? `<g:mpn>${escapeXml(variant.mpn)}</g:mpn>` : ""}
+      ${mpn ? `<g:mpn>${escapeXml(mpn)}</g:mpn>` : ""}
       <g:condition>new</g:condition>
+      <g:age_group>adult</g:age_group>
+      <g:gender>unisex</g:gender>
       <g:product_type>${escapeXml(product.productType)}</g:product_type>
       <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Skin Care</g:google_product_category>
       <g:size>${escapeXml(variant.size)}</g:size>
+      <g:custom_label_0>${escapeXml(campaignLabel)}</g:custom_label_0>
+      <g:custom_label_1>${escapeXml(priceTierLabel)}</g:custom_label_1>
+      <g:custom_label_2>${escapeXml(product.routineStep)}</g:custom_label_2>
+      ${productDetailsXml}
       <g:shipping>
         <g:country>IN</g:country>
         <g:service>Standard India Shipping</g:service>

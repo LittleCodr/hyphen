@@ -9,8 +9,24 @@ import {
   listRoutines,
 } from "@/lib/firestore/repository";
 import { ProductCard } from "@/components/products/ProductCard";
-import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/seo/jsonld";
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildItemListSchema,
+} from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+
+const INGREDIENT_KEYWORD_MATCH: Record<string, string[]> = {
+  "ing-vitc": ["vitamin c", "ascorbic", "kakadu", "ferulic"],
+  "ing-ceramides": ["ceramide"],
+  "ing-tranexamic": ["tranexamic", "kojic"],
+  "ing-retinal": ["retinal"],
+  "ing-rice": ["rice water", "rice extract", "fermented rice"],
+  "ing-niacinamide": ["niacinamide", "arbutin"],
+  "ing-peptides": ["peptide", "squalane"],
+  "ing-cica": ["cica", "panthenol", "madecassoside", "centella", "heartleaf"],
+  "ing-salicylic": ["salicylic", "azelaic", "aha", "bha", "glycolic"],
+};
 
 export async function generateStaticParams() {
   const list = await listIngredients();
@@ -49,8 +65,26 @@ export default async function IngredientPage({
     ]);
   if (!ingredient) notFound();
 
-  const matching = products.filter((p) => p.ingredientIds.includes(ingredient.id));
+  const keywords = INGREDIENT_KEYWORD_MATCH[ingredient.id] || [];
+  const matching = products.filter((p) => {
+    if (p.ingredientIds.includes(ingredient.id)) return true;
+    if (keywords.length === 0) return false;
+    const blob = `${p.name} ${p.subtitle} ${p.shortDescription} ${p.keyActives
+      .map((a) => `${a.name} ${a.percentage || ""}`)
+      .join(" ")}`.toLowerCase();
+    return keywords.some((kw) => blob.includes(kw));
+  });
   const faqSchema = ingredient.faqs ? buildFaqSchema(ingredient.faqs) : null;
+  const listSchema = buildItemListSchema({
+    name: `${ingredient.name} — HYPHEN Formulas`,
+    description: ingredient.summary,
+    path: `/ingredients/${ingredient.slug}`,
+    items: matching.map((p) => ({
+      name: p.name,
+      path: `/products/${p.slug}`,
+      imageUrl: p.image.url || undefined,
+    })),
+  });
 
   return (
     <div>
@@ -58,6 +92,7 @@ export default async function IngredientPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
+            listSchema,
             buildBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Shop", path: "/shop" },

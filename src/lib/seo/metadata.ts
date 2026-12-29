@@ -9,6 +9,27 @@ export const SITE_URL = (
 export const BRAND_NAME = "HYPHEN";
 const DEFAULT_OG_IMAGE = "/assets/brand/identity/og-image.jpg";
 
+// Consolidate duplicate marketplace "-U" edition URLs onto their reviewed primary SKU canonical
+export const DUPLICATE_PRODUCT_CANONICAL_SLUG: Record<string, string> = {
+  "vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g-1":
+    "vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g",
+  "vip-orchid-lip-balm-1-vit-e-peptides-10g-1":
+    "vip-orchid-lip-balm-1-vit-e-peptides-10g",
+  "vip-hazel-lip-balm-with-1-vit-e-2-squalane-peptides-10g":
+    "hyphen-vitamin-infused-peptide-lip-balm-hazel-peachy-nude",
+  "vip-vintage-lip-balm-with-1-vit-e-2-squalane-peptides-10g":
+    "hyphen-vitamin-infused-peptide-lip-balms-vintage-plumish-brown",
+  "rice-water-cleanser-for-brightening":
+    "rice-water-brightening-daily-cleanser",
+  "oil-control-exfoliating-cleanser-with-2-aha-bha-100-ml":
+    "oil-control-daily-exfoliating-cleanser-gently-exfoliates-makes-skin-oil-free-100-ml",
+};
+
+export function resolveProductCanonicalPath(slug: string): string {
+  const targetSlug = DUPLICATE_PRODUCT_CANONICAL_SLUG[slug] || slug;
+  return `/products/${targetSlug}`;
+}
+
 export function normalizeCanonicalPath(path: string): string {
   const clean = path.split("?")[0]?.split("#")[0] || "/";
   if (clean === "/") return "/";
@@ -91,8 +112,28 @@ export function buildPageMetadata(params: {
   return {
     title: params.title,
     description: params.description,
-    alternates: { canonical: canonicalUrl },
-    ...(!indexable || !follow ? { robots: { index: indexable, follow } } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+      languages: {
+        "en-IN": canonicalUrl,
+        "x-default": canonicalUrl,
+      },
+    },
+    ...(!indexable || !follow
+      ? { robots: { index: indexable, follow } }
+      : {
+          robots: {
+            index: true,
+            follow: true,
+            googleBot: {
+              index: true,
+              follow: true,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+              "max-video-preview": -1,
+            },
+          },
+        }),
     ...social,
   };
 }
@@ -142,14 +183,23 @@ export function buildProductMetadata(product: Product): Metadata {
     priceSizeSnippet ? ` (${priceSizeSnippet})` : ""
   }.${ratingSnippet} ${differentiator}.${activeSnippet}`.replace(/\s+/g, " ").trim();
 
-  return buildPageMetadata({
+  const meta = buildPageMetadata({
     title,
     description: description.slice(0, 160),
-    canonicalPath: `/products/${product.slug}`,
+    canonicalPath: resolveProductCanonicalPath(product.slug),
     imageUrl: product.image.url,
     indexable: !product.seo.noindex,
     follow: true,
   });
+  return {
+    ...meta,
+    other: {
+      ...(variant ? { "product:price:amount": (variant.pricePaise / 100).toFixed(2) } : {}),
+      "product:price:currency": "INR",
+      "product:availability": variant?.isAvailable ? "in stock" : "out of stock",
+      "product:brand": product.brand || "HYPHEN",
+    },
+  };
 }
 
 export function buildCollectionMetadata(

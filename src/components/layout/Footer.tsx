@@ -105,9 +105,10 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5 text-sm text-white/80">
                 <li><Link href="/shop" className="hover:text-[#d8f151]">All Products</Link></li>
                 <li><Link href="/collections/bestsellers" className="hover:text-[#d8f151]">Bestsellers</Link></li>
-                <li><Link href="/collections/new-launch" className="hover:text-[#d8f151]">New Launches</Link></li>
-                <li><Link href="/collections/glow-range" className="hover:text-[#d8f151]">Glow &amp; Pigmentation</Link></li>
-                <li><Link href="/collections/hydrating-range" className="hover:text-[#d8f151]">Hydration Essentials</Link></li>
+                <li><Link href="/collections/sunscreens" className="hover:text-[#d8f151]">Sunscreens SPF 50+ / 70+</Link></li>
+                <li><Link href="/collections/lip-balms" className="hover:text-[#d8f151]">Peptide Lip Balms</Link></li>
+                <li><Link href="/collections/ceramide-barrier-care" className="hover:text-[#d8f151]">Ceramide Barrier Care</Link></li>
+                <li><Link href="/collections/combos-gift-kits" className="hover:text-[#d8f151]">Combos &amp; Gift Kits</Link></li>
               </ul>
             </div>
 
@@ -145,7 +146,9 @@ export function Footer() {
           <p>© {new Date().getFullYear()} HYPHEN Skincare Platform. Pending written authorization for shophyphen.in launch.</p>
           <div className="flex gap-6">
             <a href="/sitemap.xml" className="hover:text-white">Sitemap</a>
+            <a href="/image-sitemap.xml" className="hover:text-white">Image Sitemap</a>
             <a href="/merchant-feed.xml" className="hover:text-white">Merchant Feed</a>
+            <a href="/llms.txt" className="hover:text-white">LLMs Index</a>
             <Link href="/admin" className="hover:text-white">Admin</Link>
           </div>
         </div>

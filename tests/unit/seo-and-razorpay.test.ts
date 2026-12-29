@@ -6,13 +6,21 @@ import { verifyRazorpaySignature } from "@/lib/payments/razorpay";
 import {
   buildAboutPageSchema,
   buildCollectionSchema,
+  buildHowToSchema,
+  buildItemListSchema,
   buildOrganizationSchema,
   buildProductGroupSchema,
   buildProductJsonLd,
+  buildVideoObjectSchema,
   buildWebsiteSchema,
 } from "@/lib/seo/jsonld";
 import { buildGoogleMerchantFeedXml, projectMerchantFeedRows } from "@/lib/seo/merchant-feed";
-import { buildCollectionMetadata, buildProductMetadata } from "@/lib/seo/metadata";
+import {
+  buildCollectionMetadata,
+  buildProductMetadata,
+  resolveProductCanonicalPath,
+} from "@/lib/seo/metadata";
+import { resolveProductFaqs } from "@/lib/seo/product-aeo";
 
 describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
   it("generates valid Product + Offer JSON-LD from verified product without fake ratings", () => {
@@ -117,6 +125,39 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
     expect(articleSlugs.has("best-ceramide-barrier-repair-moisturizers-india")).toBe(true);
     expect(articleSlugs.has("best-peptide-lip-balms-india-under-400")).toBe(true);
     expect(articleSlugs.has("kriti-sanon-hyphen-skincare-guide-products-prices")).toBe(true);
+    expect(articleSlugs.has("best-niacinamide-alpha-arbutin-serum-india")).toBe(true);
+    expect(articleSlugs.has("best-acne-routine-salicylic-azelaic-india")).toBe(true);
+    expect(articleSlugs.has("how-to-layer-skincare-serum-moisturizer-sunscreen-india")).toBe(true);
+    expect(articleSlugs.has("hyphen-skincare-combos-routines-under-1000")).toBe(true);
+
+    expect(resolveProductCanonicalPath("vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g-1")).toBe(
+      "/products/vip-jelly-glaze-lip-balm-1-vit-e-peptides-10g"
+    );
+
+    const howTo = buildHowToSchema({
+      name: "AM Glow Routine",
+      description: "Daily routine",
+      path: "/routines/am-glow-essentials",
+      steps: [{ name: "Step 1", text: "Cleanse" }],
+    });
+    expect(howTo?.["@type"]).toBe("HowTo");
+
+    const dirSchema = buildItemListSchema({
+      name: "All Products",
+      description: "Catalogue",
+      path: "/shop",
+      items: [{ name: "Item", path: "/products/all-i-need-sunscreen-spf-50" }],
+    });
+    expect(dirSchema["@type"]).toBe("CollectionPage");
+
+    const videoSchema = buildVideoObjectSchema({
+      name: "HYPHEN Brand Film",
+      description: "Brand film",
+      contentPath: "/assets/about/02-hero-video.mp4",
+      thumbnailPath: "/assets/about/01-bestseller-top-banner.jpg",
+      uploadDate: "2026-12-05T00:00:00.000Z",
+    });
+    expect(videoSchema["@type"]).toBe("VideoObject");
   });
 
   it("enforces 30%-discounted SKU pricing ending in 9 or 0 across catalogue, Offer schema & Merchant feed", () => {
@@ -133,8 +174,11 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
 
       const first = product.variants[0]!;
       const ld = buildProductJsonLd(product);
+      expect(ld.mpn).toBe(first.mpn || first.sku);
       const offer = ld.offers as Record<string, unknown>;
       expect(offer.price).toBe((first.pricePaise / 100).toFixed(2));
+      expect(offer.priceValidUntil).toBe("2027-12-31");
+      expect(resolveProductFaqs(product).length).toBeGreaterThanOrEqual(2);
       const shipping = offer.shippingDetails as Record<string, unknown>;
       const shippingRate = shipping.shippingRate as Record<string, unknown>;
       expect(shippingRate.value).toBe("0.00");
@@ -155,6 +199,7 @@ describe("SEO Metadata, JSON-LD, Merchant Feed & Razorpay Adapter", () => {
       const first = product.variants[0]!;
       expect(xml).toContain(`<g:price>${(first.compareAtPricePaise! / 100).toFixed(2)} INR</g:price>`);
       expect(xml).toContain(`<g:sale_price>${(first.pricePaise / 100).toFixed(2)} INR</g:sale_price>`);
+      expect(xml).toContain(`<g:mpn>${first.mpn || first.sku}</g:mpn>`);
     }
   });
 });
