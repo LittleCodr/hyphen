@@ -217,7 +217,7 @@ export function notifyPaymentInitiatedClient(params: {
     void trackAdLeadActionClient("checkout_step", {
       orderNumber: params.orderNumber,
       amountRupees: params.totalRupees,
-      detail: `${params.customerName} (${params.city}) initiated Prepaid Cashfree`,
+      detail: `${params.customerName} (${params.city}) initiated Prepaid PayU`,
     });
   }
 }

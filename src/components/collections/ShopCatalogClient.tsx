@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "@/components/products/ProductCard";
+import { QuickViewPanel } from "@/components/products/QuickViewPanel";
+import { ToggleSquash } from "@/components/interactions/ToggleSquash";
+import { HoldToConfirm } from "@/components/interactions/HoldToConfirm";
+import { SearchExpand } from "@/components/interactions/SearchExpand";
 import type { Category, Ingredient, Product, SkinConcern } from "@/types/commerce";
 
 const PAGE_SIZE = 12;
@@ -28,11 +32,16 @@ export function ShopCatalogClient({
   const [selectedConcern, setSelectedConcern] = useState("");
   const [selectedIngredient, setSelectedIngredient] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [nameQuery, setNameQuery] = useState("");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">(
     "featured"
   );
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [quickView, setQuickView] = useState<{
+    product: Product;
+    rect: DOMRect;
+  } | null>(null);
 
   useEffect(() => {
     if (urlCategory) setSelectedCategory(urlCategory);
@@ -40,13 +49,21 @@ export function ShopCatalogClient({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [selectedCategory, selectedConcern, selectedIngredient, inStockOnly, sortBy]);
+  }, [selectedCategory, selectedConcern, selectedIngredient, inStockOnly, sortBy, nameQuery]);
 
   const filtered = useMemo(() => {
     const list = initialProducts.filter((p) => {
       if (selectedCategory && !p.categoryIds.includes(selectedCategory)) return false;
       if (selectedConcern && !p.concernIds.includes(selectedConcern)) return false;
       if (selectedIngredient && !p.ingredientIds.includes(selectedIngredient)) return false;
+      if (
+        nameQuery &&
+        !`${p.name} ${p.subtitle ?? ""} ${p.productType ?? ""}`
+          .toLowerCase()
+          .includes(nameQuery.toLowerCase())
+      ) {
+        return false;
+      }
       if (
         inStockOnly &&
         !p.variants.some((v) => v.isAvailable && v.stockOnHand - v.stockReserved > 0)
@@ -77,9 +94,11 @@ export function ShopCatalogClient({
     selectedIngredient,
     inStockOnly,
     sortBy,
+    nameQuery,
   ]);
 
   const clearAll = () => {
+    setNameQuery("");
     setSelectedCategory("");
     setSelectedConcern("");
     setSelectedIngredient("");
@@ -175,25 +194,26 @@ export function ShopCatalogClient({
       </div>
 
       <div className="border-t border-[var(--color-border-subtle)] pt-5">
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#121212]">
-          <input
-            type="checkbox"
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-[var(--color-ink-primary)]">
+            In stock only
+          </span>
+          <ToggleSquash
             checked={inStockOnly}
-            onChange={(e) => setInStockOnly(e.target.checked)}
-            className="h-4 w-4 rounded accent-[#121212]"
+            onChange={setInStockOnly}
+            label="Show in-stock products only"
           />
-          In stock only
-        </label>
+        </div>
       </div>
 
       {hasFilters && (
-        <button
-          type="button"
-          onClick={clearAll}
-          className="w-full rounded-full border border-[#121212] py-2 text-xs font-semibold text-[#121212] hover:bg-[#121212] hover:text-white"
+        <HoldToConfirm
+          onConfirm={clearAll}
+          confirmLabel="Hold to clear all filters"
+          className="w-full"
         >
-          Clear All Filters
-        </button>
+          Hold to clear filters
+        </HoldToConfirm>
       )}
     </div>
   );
@@ -219,6 +239,11 @@ export function ShopCatalogClient({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* The icon unrolls into the field, then the sort control slides aside */}
+          <SearchExpand
+            onSubmit={setNameQuery}
+            placeholder="Filter these formulas"
+          />
           <label
             htmlFor="sort-select"
             className="text-xs font-medium text-[var(--color-ink-muted)]"
@@ -263,7 +288,11 @@ export function ShopCatalogClient({
             <>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {visibleProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onQuickView={(p, rect) => setQuickView({ product: p, rect })}
+                  />
                 ))}
               </div>
 
@@ -308,6 +337,12 @@ export function ShopCatalogClient({
           </div>
         </div>
       )}
+
+      <QuickViewPanel
+        product={quickView?.product ?? null}
+        originRect={quickView?.rect ?? null}
+        onClose={() => setQuickView(null)}
+      />
     </div>
   );
 }

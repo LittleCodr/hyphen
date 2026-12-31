@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Heart,
   MapPin,
   Minus,
   Plus,
@@ -21,6 +20,9 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { LiquidHeart } from "@/components/interactions/LiquidHeart";
+import { TabPillGlide } from "@/components/interactions/TabPillGlide";
+import { VelocityTilt } from "@/components/interactions/VelocityTilt";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
@@ -510,7 +512,10 @@ export function ProductDetailClient({
             </div>
 
             {gallery.length > 1 && (
-              <div className="mt-3.5 flex gap-3 overflow-x-auto pb-1">
+              <VelocityTilt
+                className="carousel-mask mt-3.5 flex gap-3 overflow-x-auto pb-1 no-scrollbar"
+                maxTilt={12}
+              >
                 {gallery.map((media, idx) => (
                   <button
                     key={media.url + idx}
@@ -533,7 +538,7 @@ export function ProductDetailClient({
                     />
                   </button>
                 ))}
-              </div>
+              </VelocityTilt>
             )}
           </div>
 
@@ -545,19 +550,12 @@ export function ProductDetailClient({
                   {product.productType || product.subtitle}
                 </span>
 
-                <button
-                  ref={wishlistBtnRef}
-                  type="button"
-                  onClick={handleWishlistToggle}
-                  aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-well)] transition-all duration-200 hover:scale-105 hover:border-[#121212] hover:bg-rose-50 active:scale-90"
-                >
-                  <Heart
-                    className={`h-4 w-4 transition-colors duration-200 ${
-                      saved ? "fill-[#e11d48] text-[#e11d48]" : "text-[#121212]"
-                    }`}
-                  />
-                </button>
+                <LiquidHeart
+                  filled={saved}
+                  onToggle={handleWishlistToggle}
+                  label={product.name}
+                  size={26}
+                />
               </div>
 
               <h1 className="mt-3 font-display text-[var(--text-h1)] font-semibold leading-tight text-[#121212]">
@@ -912,34 +910,23 @@ export function ProductDetailClient({
 
           <div className="space-y-4 lg:col-span-7">
             {reviews.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                {(
-                  [
-                    { key: "all", label: `All Loaded (${reviews.length})` },
-                    { key: "5", label: "5 ★" },
-                    { key: "4", label: "4 ★" },
-                    { key: "low", label: "≤ 3 ★" },
-                    { key: "verified", label: "Verified Buyers" },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => {
-                      setRatingFilter(tab.key);
-                      if (!allReviewsLoaded && tab.key !== "all") {
-                        void loadAllVerifiedReviews();
-                      }
-                    }}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${
-                      ratingFilter === tab.key
-                        ? "border-[#121212] bg-[#121212] text-white shadow-xs"
-                        : "border-[var(--color-border-subtle)] bg-white text-[#121212] hover:border-[#121212]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              <div className="carousel-mask overflow-x-auto no-scrollbar">
+                <TabPillGlide
+                  value={ratingFilter}
+                  onChange={(id) => {
+                    setRatingFilter(id as typeof ratingFilter);
+                    if (!allReviewsLoaded && id !== "all") {
+                      void loadAllVerifiedReviews();
+                    }
+                  }}
+                  tabs={[
+                    { id: "all", label: `All (${reviews.length})` },
+                    { id: "5", label: "5 ★" },
+                    { id: "4", label: "4 ★" },
+                    { id: "low", label: "≤ 3 ★" },
+                    { id: "verified", label: "Verified" },
+                  ]}
+                />
               </div>
             )}
 

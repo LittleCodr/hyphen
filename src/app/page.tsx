@@ -16,6 +16,15 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { IngredientScrollStory } from "@/components/ingredients/IngredientScrollStory";
 import { RealProductSpotlight } from "@/components/products/RealProductSpotlight";
 import { ScrollRevealSection } from "@/components/motion/ScrollRevealSection";
+import { ParallaxLayers } from "@/components/interactions/ParallaxLayers";
+import { ScrollVideo } from "@/components/interactions/ScrollVideo";
+import { LinkPreview } from "@/components/interactions/LinkPreview";
+import { LogoMenu } from "@/components/interactions/LogoMenu";
+import { StickyTitles } from "@/components/interactions/StickyTitles";
+import {
+  RisingLines,
+  FilmGrain,
+} from "@/components/interactions/ScrollPrimitives";
 import { VideoTestimonialsCarousel } from "@/components/testimonials/VideoTestimonialsCarousel";
 import { VIDEO_TESTIMONIALS } from "@/data/testimonials";
 import { formatINR } from "@/lib/pricing/calculator";
@@ -165,6 +174,18 @@ export default async function HomePage() {
         </div>
       </ScrollRevealSection>
 
+      {/* Featured collection rail — marks expand to reveal their label */}
+      <ScrollRevealSection className="pb-4">
+        <div className="container-editorial">
+          <LogoMenu
+            items={concerns.slice(0, 5).map((c) => ({
+              label: c.name,
+              href: `/concerns/${c.slug}`,
+            }))}
+          />
+        </div>
+      </ScrollRevealSection>
+
       {/* Full-Width Bestsellers Carousel Grid */}
       <BestsellersShowcase products={bestsellers} />
 
@@ -255,6 +276,49 @@ export default async function HomePage() {
         </div>
       </ScrollRevealSection>
 
+      {/* Parallax editorial band — layers travel at different depths */}
+      <section className="relative" aria-label="Clinically tested skincare">
+        <ParallaxLayers
+          height="min(72dvh, 620px)"
+          className="bg-[var(--color-bg-dark)]"
+          layers={[
+            {
+              depth: 2.4,
+              content: (
+                <Image
+                  src={assetPath("/assets/about/04-dna-green-bg.jpg")}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="scale-110 object-cover opacity-70"
+                />
+              ),
+            },
+            {
+              depth: 1.1,
+              content: (
+                <div className="absolute inset-0 bg-[oklch(17.8%_0_0_/_0.58)]" />
+              ),
+            },
+            {
+              depth: -0.5,
+              content: (
+                <div className="container-editorial flex h-full flex-col items-center justify-center text-center text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--brand-main)]">
+                    In-Vivo Tested
+                  </p>
+                  <h2 className="mt-3 max-w-2xl font-display text-[var(--text-hero)] font-semibold leading-tight">
+                    Formulas proven on Indian skin
+                  </h2>
+                  <RisingLines count={3} className="mt-7 w-40" />
+                </div>
+              ),
+            },
+          ]}
+        />
+        <FilmGrain opacity={0.13} />
+      </section>
+
       {/* Shop by Skin Concern */}
       <ScrollRevealSection className="py-16 lg:py-20">
         <div className="container-editorial">
@@ -312,6 +376,22 @@ export default async function HomePage() {
       {/* Interactive Ingredient Storytelling */}
       <IngredientScrollStory ingredients={ingredients} />
 
+      {/* Scroll-scrubbed film — the visitor drags the clip's timeline */}
+      <ScrollVideo
+        src={assetPath("/assets/about/02-hero-video.mp4")}
+        height="240dvh"
+        className="border-y border-[var(--color-border-subtle)]"
+      >
+        <div className="container-editorial text-center text-white">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--brand-main)]">
+            Scroll to play
+          </p>
+          <h2 className="mt-3 font-display text-[var(--text-hero)] font-semibold leading-tight drop-shadow-lg">
+            Science you can watch work
+          </h2>
+        </div>
+      </ScrollVideo>
+
       {/* New Launches */}
       {newLaunches.length > 0 && (
         <ScrollRevealSection className="py-16 lg:py-22">
@@ -352,59 +432,59 @@ export default async function HomePage() {
             3-Step Skincare Routines
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {routines.map((rt) => (
-              <div
-                key={rt.id}
-                className="reveal-item flex flex-col justify-between rounded-3xl border border-[var(--color-border-subtle)] bg-white p-8 shadow-[var(--shadow-soft)]"
-              >
-                <div>
-                  <span className="inline-block rounded-full bg-[#121212] px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#d8f151]">
-                    {rt.timeOfDay} • {rt.skinType}
-                  </span>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-[#121212]">
-                    {rt.name}
-                  </h3>
-                  <p className="mt-2 text-sm text-[var(--color-ink-secondary)]">
-                    {rt.description}
-                  </p>
-                  <ol className="mt-6 space-y-3 border-t border-[var(--color-border-subtle)] pt-4">
-                    {rt.steps.map((st) => (
-                      <li key={st.stepNumber} className="flex items-start gap-3 text-sm">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-lime)] text-xs font-bold text-[#121212]">
-                          {st.stepNumber}
-                        </span>
-                        <div>
-                          <span className="font-semibold text-[#121212]">
-                            {st.label}:{" "}
-                          </span>
-                          <span className="text-[var(--color-ink-secondary)]">
-                            {st.note}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="mt-8 flex items-center justify-between border-t border-[var(--color-border-subtle)] pt-5">
+          {/* Sticky titles — each routine heading pins, the next pushes it away */}
+          <StickyTitles
+            className="mt-8"
+            sections={routines.map((rt) => ({
+              id: `routine-${rt.slug}`,
+              title: rt.name,
+              body: (
+                <div className="card-outer flex flex-col justify-between p-8 shadow-[var(--shadow-soft)]">
                   <div>
-                    {rt.bundlePricePaise && (
+                    <span className="inline-block rounded-full bg-[var(--color-ink-primary)] px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-main)]">
+                      {rt.timeOfDay} • {rt.skinType}
+                    </span>
+                    <p className="mt-3 text-sm text-[var(--color-ink-secondary)]">
+                      {rt.description}
+                    </p>
+                    <ol className="mt-6 space-y-3 border-t border-[var(--color-border-subtle)] pt-4">
+                      {rt.steps.map((st) => (
+                        <li key={st.stepNumber} className="flex items-start gap-3 text-sm">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-main)] text-xs font-bold text-[var(--color-ink-primary)]">
+                            {st.stepNumber}
+                          </span>
+                          <div>
+                            <span className="font-semibold text-[var(--color-ink-primary)]">
+                              {st.label}:{" "}
+                            </span>
+                            <span className="text-[var(--color-ink-secondary)]">
+                              {st.note}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="mt-8 flex items-center justify-between border-t border-[var(--color-border-subtle)] pt-5">
+                    {rt.bundlePricePaise ? (
                       <span className="text-base font-semibold tabular-nums">
                         {formatINR(rt.bundlePricePaise)}
                       </span>
+                    ) : (
+                      <span />
                     )}
+                    <Link
+                      href={`/routines/${rt.slug}`}
+                      className="pressable inline-flex items-center gap-2 rounded-full bg-[var(--color-ink-primary)] px-6 py-3 text-xs font-semibold text-[var(--color-ink-inverse)] transition-colors hover:bg-[var(--color-accent-cobalt)]"
+                    >
+                      View Routine <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
-                  <Link
-                    href={`/routines/${rt.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#121212] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-cobalt)]"
-                  >
-                    View Routine <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
                 </div>
-              </div>
-            ))}
-          </div>
+              ),
+            }))}
+          />
         </div>
       </ScrollRevealSection>
 
@@ -479,16 +559,30 @@ export default async function HomePage() {
                 Quick Answers on HYPHEN Skincare
               </h2>
             </div>
-            <div className="flex flex-wrap gap-3 text-xs font-semibold">
-              <Link href="/about" className="underline hover:text-[var(--color-accent-cobalt)]">
+            {/* Link previews — each link raises a thumbnail that follows the
+                cursor, so the destination is visible before the click. */}
+            <div className="flex flex-wrap gap-5 text-xs font-semibold">
+              <LinkPreview
+                href="/about"
+                image={assetPath("/assets/about/04-dna-green-bg.jpg")}
+                label="Our story, actives and testing standards"
+              >
                 About &amp; Brand Story
-              </Link>
-              <Link href="/policies/shipping-policy" className="underline hover:text-[var(--color-accent-cobalt)]">
+              </LinkPreview>
+              <LinkPreview
+                href="/policies/shipping-policy"
+                image={assetPath("/assets/about/03-shop-by-category-header.jpg")}
+                label="Free pan-India delivery, 2-day returns"
+              >
                 Shipping &amp; Returns
-              </Link>
-              <Link href="/contact" className="underline hover:text-[var(--color-accent-cobalt)]">
+              </LinkPreview>
+              <LinkPreview
+                href="/contact"
+                image={assetPath("/assets/about/01-bestseller-top-banner.jpg")}
+                label="Talk to our skin advisors"
+              >
                 Customer Care
-              </Link>
+              </LinkPreview>
             </div>
           </div>
 
@@ -534,7 +628,7 @@ export default async function HomePage() {
                 How do pan-India shipping &amp; prepaid orders work?
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                All orders on shophyphen.in are 100% prepaid via Cashfree (UPI, Cards &amp; NetBanking). Shipping is completely FREE on ALL orders across India with no minimum cart value required and 5–7 working day delivery.
+                All orders on shophyphen.in are 100% prepaid online via PayU (UPI, Cards &amp; NetBanking). Shipping is completely FREE on ALL orders across India with no minimum cart value required and 5–7 working day delivery.
               </p>
             </div>
           </div>

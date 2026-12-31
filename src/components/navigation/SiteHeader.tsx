@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useFlyToCart } from "@/components/interactions/FlyToCart";
+import { OriginMenu } from "@/components/interactions/OriginMenu";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { VERIFIED_PRODUCTS } from "@/data/verified-catalogue.generated";
@@ -92,6 +94,7 @@ const MEGA_MENU_DATA = {
 export function SiteHeader() {
   const router = useRouter();
   const { itemCount, openCart } = useCart();
+  const { registerTarget } = useFlyToCart();
   const { user } = useAuth();
   const { productIds: wishlistIds } = useWishlist();
 
@@ -312,15 +315,42 @@ export function SiteHeader() {
             )}
           </Link>
 
-          <Link
-            href="/account"
-            aria-label={user ? "Customer account" : "Sign in"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+          {/* Origin-aware menu: grows from this button, not from nowhere */}
+          <OriginMenu
+            align="end"
+            trigger={({ open, toggle, ref }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-label={user ? "Customer account" : "Sign in"}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#121212] transition-colors hover:bg-[var(--color-bg-secondary)]"
+              >
+                <User className="h-4 w-4" />
+              </button>
+            )}
           >
-            <User className="h-4 w-4" />
-          </Link>
+            {[
+              { href: "/account", label: user ? "My account" : "Sign in" },
+              { href: "/orders", label: "My orders" },
+              { href: "/wishlist", label: "Wishlist" },
+              { href: "/contact", label: "Help & support" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                className="block rounded-[var(--radius-sm)] px-3 py-2 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:bg-[var(--color-bg-well)] hover:text-[var(--color-ink-primary)]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </OriginMenu>
 
           <button
+            ref={registerTarget}
             type="button"
             onClick={openCart}
             aria-label={`Open shopping bag (${itemCount} items)`}

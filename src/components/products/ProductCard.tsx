@@ -1,21 +1,34 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Check, Heart, Plus, Star } from "lucide-react";
+import { Plus, Star } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { ProductVisualFrame } from "@/components/products/ProductVisualFrame";
-import { getGsap } from "@/lib/motion/gsap";
-import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
+import { WishlistHeart } from "@/components/interactions/WishlistHeart";
+import { MorphButton, type MorphState } from "@/components/interactions/MorphButton";
+import { useFlyToCart } from "@/components/interactions/FlyToCart";
+import { assetPath } from "@/lib/utils/paths";
 import { formatINR } from "@/lib/pricing/calculator";
 import type { Product } from "@/types/commerce";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  onQuickView,
+}: {
+  product: Product;
+  onQuickView?: (product: Product, origin: DOMRect) => void;
+}) {
   const { addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const [added, setAdded] = useState(false);
-  const wishlistBtnRef = useRef<HTMLButtonElement>(null);
+  const { fly } = useFlyToCart();
+
+  const [addState, setAddState] = useState<MorphState>("idle");
+  const [hover, setHover] = useState(false);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
 
   const primaryVariant = product.variants[0];
   if (!primaryVariant) return null;
@@ -36,39 +49,49 @@ export function ProductCard({ product }: { product: Product }) {
   const inStock = primaryVariant.isAvailable && availableStock > 0;
   const saved = isWishlisted(product.id);
 
-  const handleQuickAdd = () => {
-    if (!inStock) return;
-    addItem(product, primaryVariant, 1);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1200);
-  };
+  // Second shot for the hover swap — the first gallery image that isn't the hero.
+  const secondaryImage = product.gallery.find((g) => g.url !== product.image.url)?.url;
 
-  const handleWishlist = () => {
-    toggleWishlist(product.id, product.name);
-    if (!prefersReducedMotion() && wishlistBtnRef.current) {
-      const { gsap } = getGsap();
-      gsap.fromTo(
-        wishlistBtnRef.current,
-        { scale: 0.8 },
-        { scale: 1, duration: 0.35, ease: "back.out(2.5)", clearProps: "transform" }
-      );
+  const handleQuickAdd = () => {
+    if (!inStock || addState !== "idle") return;
+    setAddState("loading");
+
+    // Fly a clone of the product shot into the cart icon.
+    if (mediaRef.current) {
+      fly(mediaRef.current, product.image.url ? assetPath(product.image.url) : undefined);
     }
+
+    window.setTimeout(() => {
+      addItem(product, primaryVariant, 1);
+      setAddState("success");
+      window.setTimeout(() => setAddState("idle"), 1400);
+    }, 260);
   };
 
   const badgeStyle =
     product.badge === "NEW"
-      ? "bg-[var(--color-bg-pink)] text-[#121212]"
+      ? "bg-[var(--color-bg-pink)] text-[var(--color-ink-primary)]"
       : product.badge === "Bestseller"
-      ? "bg-[var(--color-accent-lime)] text-[#121212]"
+      ? "bg-[var(--brand-main)] text-[var(--color-ink-primary)]"
       : "bg-[var(--color-accent-cobalt)] text-white";
 
   return (
     <article
-      className="reveal-item group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-white shadow-[var(--shadow-soft)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#121212]/25 hover:shadow-[var(--shadow-float)]"
+      ref={cardRef}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="reveal-item group flex flex-col overflow-hidden border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-[var(--shadow-soft)] transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1.5 hover:border-[var(--color-border-strong)] hover:shadow-[var(--shadow-float)]"
+      style={{ borderRadius: "var(--radius-lg)" }}
       data-testid={`product-card-${product.slug}`}
     >
-      {/* Studio Image Well */}
-      <div className="relative m-2.5 aspect-[4/5] overflow-hidden rounded-xl bg-[var(--color-bg-well)]">
+      {/* Studio image well.
+          Inner radius = outer (24px) - gutter (10px) = 14px, so the nested
+          corners stay concentric instead of matching. */}
+      <div
+        ref={mediaRef}
+        className="relative m-2.5 aspect-[4/5] overflow-hidden bg-[var(--color-bg-well)]"
+        style={{ borderRadius: "calc(var(--radius-lg) - 10px)" }}
+      >
         <Link href={`/products/${product.slug}`} className="block h-full w-full">
           <ProductVisualFrame
             imageUrl={product.image.url}
@@ -77,8 +100,29 @@ export function ProductCard({ product }: { product: Product }) {
             categoryName={product.subtitle}
             sku={primaryVariant.sku}
             size={primaryVariant.size}
-            className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+            className={`blend-product transition-transform duration-700 ease-[var(--ease-out-expo)] ${
+              hover && secondaryImage ? "scale-[1.02] opacity-0" : "group-hover:scale-[1.06]"
+            }`}
           />
+
+          {/* Hover swap: the alternate angle, so shoppers see a second photo
+              without having to click. */}
+          {secondaryImage ? (
+            <Image
+              src={assetPath(secondaryImage)}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="blend-product object-cover"
+              style={{
+                opacity: hover ? 1 : 0,
+                transform: hover ? "scale(1.06)" : "scale(1.1)",
+                transition:
+                  "opacity var(--dur-base) var(--ease-out-soft), transform var(--dur-reveal) var(--ease-out-expo)",
+              }}
+            />
+          ) : null}
         </Link>
 
         {product.badge && (
@@ -89,19 +133,34 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         )}
 
-        <button
-          ref={wishlistBtnRef}
-          type="button"
-          onClick={handleWishlist}
-          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#121212] shadow-xs transition-all duration-200 hover:scale-110 hover:bg-rose-50 active:scale-90"
-        >
-          <Heart
-            className={`h-4 w-4 ${
-              saved ? "fill-[#e11d48] text-[#e11d48]" : "text-[#121212]"
-            }`}
+        <div className="absolute right-2.5 top-2.5 z-10">
+          <WishlistHeart
+            saved={saved}
+            onToggle={() => toggleWishlist(product.id, product.name)}
+            label={product.name}
           />
-        </button>
+        </div>
+
+        {/* Quick view — opens detail without leaving the grid. */}
+        {onQuickView ? (
+          <button
+            type="button"
+            onClick={() => {
+              const rect = cardRef.current?.getBoundingClientRect();
+              if (rect) onQuickView(product, rect);
+            }}
+            className="absolute inset-x-2.5 bottom-2.5 z-10 rounded-full bg-[var(--color-bg-card)]/94 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-ink-primary)] shadow-[var(--shadow-soft)] backdrop-blur-sm"
+            style={{
+              opacity: hover ? 1 : 0,
+              transform: `translateY(${hover ? 0 : 10}px)`,
+              transition:
+                "opacity var(--dur-base) var(--ease-out-soft), transform var(--dur-base) var(--ease-out-expo)",
+            }}
+            tabIndex={hover ? 0 : -1}
+          >
+            Quick view
+          </button>
+        ) : null}
       </div>
 
       {/* Content */}
@@ -110,8 +169,8 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
             <span className="truncate">{product.subtitle || product.productType}</span>
             {product.reviewCount > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold normal-case tracking-normal text-[#121212]">
-                <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold normal-case tracking-normal text-[var(--color-ink-primary)]">
+                <Star className="h-3 w-3 fill-[var(--color-status-warning)] text-[var(--color-status-warning)]" />
                 {product.ratingAverage.toFixed(1)}
                 <span className="text-[var(--color-ink-muted)]">
                   ({product.reviewCount})
@@ -121,7 +180,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           <Link href={`/products/${product.slug}`} className="mt-1 block">
-            <h3 className="line-clamp-2 font-display text-[13px] font-medium leading-snug text-[#121212] group-hover:text-[var(--color-accent-cobalt)]">
+            <h3 className="line-clamp-2 font-display text-[13px] font-medium leading-snug text-[var(--color-ink-primary)] transition-colors group-hover:text-[var(--color-accent-cobalt)]">
               {product.name}
             </h3>
           </Link>
@@ -135,12 +194,12 @@ export function ProductCard({ product }: { product: Product }) {
 
         <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-3">
           <div className="flex flex-wrap items-baseline gap-1.5">
-            <span className="text-sm font-semibold tabular-nums text-[#121212]">
+            <span className="text-sm font-semibold tabular-nums text-[var(--color-ink-primary)]">
               {formatINR(primaryVariant.pricePaise)}
             </span>
             {hasDiscount && (
               <>
-                <span className="text-xs text-[var(--color-ink-muted)] line-through tabular-nums">
+                <span className="text-xs tabular-nums text-[var(--color-ink-muted)] line-through">
                   {formatINR(primaryVariant.compareAtPricePaise!)}
                 </span>
                 <span className="text-[11px] font-semibold text-[var(--color-status-error)]">
@@ -151,32 +210,20 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           {product.variants.length === 1 ? (
-            <button
-              type="button"
-              disabled={!inStock}
+            <MorphButton
+              state={addState}
               onClick={handleQuickAdd}
-              className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-black/40 ${
-                added
-                  ? "bg-[var(--color-accent-lime)] text-[#121212]"
-                  : "bg-[#0D2C54] text-white hover:bg-[var(--color-accent-cobalt)]"
-              }`}
-            >
-              {!inStock ? (
-                "Sold Out"
-              ) : added ? (
-                <>
-                  <Check className="h-3.5 w-3.5" /> Added
-                </>
-              ) : (
-                <>
-                  Add to Bag <Plus className="h-3.5 w-3.5" />
-                </>
-              )}
-            </button>
+              disabled={!inStock}
+              idleLabel={inStock ? "Add to Bag" : "Sold Out"}
+              loadingLabel="Adding"
+              successLabel="Added"
+              icon={inStock ? <Plus className="h-3.5 w-3.5" /> : null}
+              className="min-h-[34px] shrink-0 !px-3.5 !py-1.5 !text-[11px] !tracking-normal"
+            />
           ) : (
             <Link
               href={`/products/${product.slug}`}
-              className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#121212] px-3.5 py-1.5 text-[11px] font-semibold text-[#121212] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#121212] hover:text-white active:scale-95"
+              className="pressable inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--color-ink-primary)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--color-ink-primary)] transition-colors hover:bg-[var(--color-ink-primary)] hover:text-[var(--color-ink-inverse)]"
             >
               Select Option
             </Link>

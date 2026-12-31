@@ -1,6 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { HeroZoom, FilmGrain } from "@/components/interactions/ScrollPrimitives";
+import { CurvedText } from "@/components/interactions/CurvedText";
+import { MagneticButton } from "@/components/interactions/MagneticButton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -78,7 +81,7 @@ export function HeroSection() {
       {/* Preserved Original Hero Image Asset — Uncropped & Untouched */}
       <div className="relative w-full overflow-hidden bg-[#F6F3EC]">
         <Link href={current.href} className="relative block w-full">
-          <div className="relative hidden aspect-[16/5] w-full md:block">
+          <HeroZoom className="relative hidden aspect-[16/5] w-full md:block">
             <Image
               src={assetPath(current.desktopSrc)}
               alt={current.alt}
@@ -87,9 +90,10 @@ export function HeroSection() {
               sizes="100vw"
               className="object-cover"
             />
-          </div>
+            <FilmGrain opacity={0.1} />
+          </HeroZoom>
 
-          <div className="relative aspect-[4/5] w-full md:hidden">
+          <HeroZoom className="relative aspect-[4/5] w-full md:hidden">
             <Image
               src={assetPath(current.mobileSrc)}
               alt={current.alt}
@@ -98,8 +102,25 @@ export function HeroSection() {
               sizes="100vw"
               className="object-cover"
             />
-          </div>
+            <FilmGrain opacity={0.1} />
+          </HeroZoom>
         </Link>
+
+        {/* Rotating brand seal — curved text on a circular path */}
+        <div className="pointer-events-none absolute bottom-[5.5rem] right-7 z-20 hidden lg:block">
+          <span className="relative grid place-items-center">
+            <span className="absolute h-[108px] w-[108px] rounded-full bg-[var(--color-ink-primary)]/85 backdrop-blur-sm" />
+            <span className="relative text-[var(--brand-main)]">
+              <CurvedText
+                text="FREE DELIVERY • 100% VEGAN • DERMAT TESTED • "
+                size={148}
+              />
+            </span>
+            <span className="absolute font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-ink-inverse)]">
+              Hyphen
+            </span>
+          </span>
+        </div>
 
         {/* Subtle Hero Controls Bar Overlay on Desktop / Clean Strip on Mobile */}
         <div className="border-t border-[var(--color-border-subtle)] bg-white/95 py-3.5 backdrop-blur-sm">
@@ -142,18 +163,20 @@ export function HeroSection() {
               <h1 className="sr-only">
                 Hyphen: Clinical, Science-Backed Skincare Co-Founded by Kriti Sanon
               </h1>
-              <Link
+              <MagneticButton
+                as="a"
                 href={current.href}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-lime)] px-6 py-2.5 text-xs font-semibold tracking-wide text-[#121212] shadow-xs transition-all hover:-translate-y-0.5 hover:bg-[var(--color-accent-lime-hover)]"
+                className="rounded-full bg-[var(--brand-main)] px-6 py-2.5 text-xs font-semibold tracking-wide text-[var(--color-ink-primary)] shadow-xs transition-colors hover:bg-[var(--brand-main-hover)]"
               >
                 {current.cta} <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
+              </MagneticButton>
+              <MagneticButton
+                as="a"
                 href="/shop"
-                className="inline-flex items-center gap-2 rounded-full border border-[#121212] bg-white px-6 py-2.5 text-xs font-semibold tracking-wide text-[#121212] transition-colors hover:bg-[#121212] hover:text-white"
+                className="rounded-full border border-[var(--color-ink-primary)] bg-[var(--color-bg-card)] px-6 py-2.5 text-xs font-semibold tracking-wide text-[var(--color-ink-primary)] transition-colors hover:bg-[var(--color-ink-primary)] hover:text-[var(--color-ink-inverse)]"
               >
                 Shop All 68 Formulas
-              </Link>
+              </MagneticButton>
             </div>
           </div>
         </div>

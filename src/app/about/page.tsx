@@ -44,7 +44,7 @@ const ABOUT_FAQS = [
   {
     question: "Where can I buy genuine HYPHEN skincare products online in India with offers?",
     answer:
-      "Shop all 68 verified HYPHEN formulas directly on shophyphen.in with 100% prepaid Cashfree (UPI, Cards & NetBanking), coupon codes (WELCOME, GLOW10, HYPHEN100, HYPHEN15), and FREE pan-India shipping on ALL orders with no minimum cart value.",
+      "Shop all 68 verified HYPHEN formulas directly on shophyphen.in with 100% prepaid online payments (PayU UPI, Cards & NetBanking), coupon codes (WELCOME, GLOW10, HYPHEN100, HYPHEN15), and FREE pan-India shipping on ALL orders with no minimum cart value.",
   },
 ];
 
@@ -601,7 +601,7 @@ export default async function AboutPage() {
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-semibold text-[var(--color-ink-muted)]">Checkout &amp; Shipping</dt>
-                  <dd className="text-right font-medium text-[#121212]">100% Prepaid Cashfree • Free Shipping Always</dd>
+                  <dd className="text-right font-medium text-[#121212]">100% Prepaid PayU • Free Shipping Always</dd>
                 </div>
               </dl>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">

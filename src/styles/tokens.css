@@ -1,67 +1,123 @@
+/* ============================================================================
+   HYPHEN — Design Tokens
+   ----------------------------------------------------------------------------
+   Colour is derived from ONE brand colour by the golden-ratio rule:
+     main   = brand                      #d8f151  hsb(69.4, 66.4%, 94.5%)
+     accent = hue - 137.5deg, bright 95% #dc51f2  (complement by golden angle)
+     light  = saturation x 0.382, b 81%  #c6cf9a
+     dark   = brightness x 0.382         #535c1f
+   All four are expressed in OKLCH: perceptual lightness, so a "50% tint" of
+   two different hues actually reads as the same brightness (HSL does not).
+   ========================================================================== */
+
 :root {
-  /* Warm Editorial Surfaces (Primary Direction: Reference Image 1) */
-  --color-bg-primary: #fffdf8;
-  --color-bg-secondary: #f6f3ec;
-  --color-bg-card: #ffffff;
-  --color-bg-well: #f7f6f2;
-  --color-bg-clinical: #eef4ff;
-  --color-bg-warm: #fef9db;
-  --color-bg-sage: #ecfccb;
-  --color-bg-pink: #fce7f3;
-  --color-bg-lavender: #ede9fe;
-  --color-bg-dark: #141414;
+  /* ---- Brand ramp (golden ratio derived, OKLCH) ---------------------------- */
+  --brand-h: 117.8;
+  --brand-main:   oklch(91.1% 0.1813 117.8);
+  --brand-accent: oklch(68.4% 0.2502 322.0);
+  --brand-light:  oklch(83.4% 0.0703 115.2);
+  --brand-dark:   oklch(45.3% 0.0849 117.4);
 
-  /* Ink & Text */
-  --color-ink-primary: #121212;
-  --color-ink-secondary: #404040;
-  --color-ink-muted: #6b7280;
-  --color-ink-inverse: #ffffff;
+  /* Interactive states: lightness steps only, so hue never drifts */
+  --brand-main-hover:  oklch(86.0% 0.1813 117.8);
+  --brand-main-press:  oklch(80.5% 0.1750 117.8);
+  --brand-accent-hover:oklch(63.0% 0.2502 322.0);
 
-  /* Expressive Accents (Lime, Cobalt Blue, Muted Pink) */
-  --color-accent-lime: #d8f151;
-  --color-accent-lime-hover: #cbe738;
-  --color-accent-cobalt: #2563eb;
-  --color-accent-pink: #f472b6;
-  --color-accent-slate: #64748b;
-  --color-accent-slate-dark: #334155;
+  /* ---- Surfaces ----------------------------------------------------------- */
+  --color-bg-primary:   oklch(99.3% 0.0120 95);
+  --color-bg-secondary: oklch(96.3% 0.0130 92);
+  --color-bg-card:      oklch(100% 0 0);
+  --color-bg-well:      oklch(97.0% 0.0048 95);
+  --color-bg-clinical:  oklch(96.5% 0.0210 255);
+  --color-bg-warm:      oklch(97.4% 0.0640 102);
+  --color-bg-sage:      oklch(96.0% 0.0600 128);
+  --color-bg-pink:      oklch(93.8% 0.0330 357);
+  --color-bg-lavender:  oklch(93.5% 0.0330 300);
+  --color-bg-dark:      oklch(19.0% 0 0);
 
-  /* Semantic */
-  --color-status-success: #15803d;
-  --color-status-warning: #b45309;
-  --color-status-error: #e11d48;
+  /* ---- Ink ---------------------------------------------------------------- */
+  --color-ink-primary:   oklch(17.8% 0 0);
+  --color-ink-secondary: oklch(38.5% 0 0);
+  --color-ink-muted:     oklch(56.0% 0.0150 258);
+  --color-ink-inverse:   oklch(100% 0 0);
 
-  /* Borders & Elevation */
-  --color-border-subtle: rgba(18, 18, 18, 0.08);
-  --color-border-strong: rgba(18, 18, 18, 0.2);
-  --shadow-soft: 0 4px 20px rgba(18, 18, 18, 0.04);
-  --shadow-elevated: 0 12px 32px rgba(18, 18, 18, 0.08);
-  --shadow-float: 0 10px 30px rgba(18, 18, 18, 0.07);
+  /* ---- Accents (aliases onto the derived ramp) ---------------------------- */
+  --color-accent-lime:        var(--brand-main);
+  --color-accent-lime-hover:  var(--brand-main-hover);
+  --color-accent-magenta:     var(--brand-accent);
+  --color-accent-cobalt:      oklch(54.6% 0.2200 264);
+  --color-accent-pink:        oklch(72.0% 0.1650 350);
+  --color-accent-slate:       oklch(60.0% 0.0320 257);
+  --color-accent-slate-dark:  oklch(39.5% 0.0400 257);
 
-  /* Typography */
+  /* ---- Semantic ----------------------------------------------------------- */
+  --color-status-success: oklch(52.0% 0.1400 150);
+  --color-status-warning: oklch(58.5% 0.1350 68);
+  --color-status-error:   oklch(57.5% 0.2150 15);
+
+  /* ---- Borders -------------------------------------------------------------
+     Alpha, never solid hex: a solid border has to guess the backdrop and looks
+     dirty over anything else. Alpha blends into whatever sits behind it.      */
+  --color-border-subtle: oklch(17.8% 0 0 / 0.08);
+  --color-border-medium: oklch(17.8% 0 0 / 0.14);
+  --color-border-strong: oklch(17.8% 0 0 / 0.20);
+  --color-border-inverse:oklch(100% 0 0 / 0.16);
+
+  /* ---- Elevation ----------------------------------------------------------- */
+  --shadow-soft:     0 4px 20px oklch(17.8% 0 0 / 0.04);
+  --shadow-float:    0 10px 30px oklch(17.8% 0 0 / 0.07);
+  --shadow-elevated: 0 12px 32px oklch(17.8% 0 0 / 0.08);
+  --shadow-overlay:  0 24px 60px oklch(17.8% 0 0 / 0.14);
+
+  /* ---- Typography ---------------------------------------------------------- */
   --font-display: var(--font-lexend-exa), "Lexend Exa", system-ui, sans-serif;
   --font-body: var(--font-poppins), "Poppins", system-ui, sans-serif;
 
-  /* Fluid Type Scale */
   --text-hero: clamp(2rem, 4vw, 3.5rem);
-  --text-h1: clamp(1.625rem, 2.8vw, 2.5rem);
-  --text-h2: clamp(1.375rem, 2vw, 1.875rem);
-  --text-h3: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --text-h1:   clamp(1.625rem, 2.8vw, 2.5rem);
+  --text-h2:   clamp(1.375rem, 2vw, 1.875rem);
+  --text-h3:   clamp(1.0625rem, 1.4vw, 1.25rem);
   --text-body: clamp(0.9375rem, 1vw, 1rem);
-  --text-sm: 0.875rem;
-  --text-xs: 0.75rem;
+  --text-sm:   0.875rem;
+  --text-xs:   0.75rem;
 
-  /* Layout & Spacing */
+  /* Icon stroke matched to font weight — a 1px icon beside 600 text looks thin */
+  --stroke-regular: 1.5px;
+  --stroke-medium:  1.75px;
+  --stroke-bold:    2.25px;
+
+  /* ---- Layout -------------------------------------------------------------- */
   --container-max: 1400px;
   --gutter-desktop: 32px;
   --gutter-mobile: 16px;
 
-  /* Radii */
+  /* ---- Radii ----------------------------------------------------------------
+     Nested corners must NOT match. Inner radius = outer radius - padding, or
+     concentric corners read as wrong. Use radius-inner() below.               */
+  --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 9999px;
 
-  /* Z-index layers */
+  --pad-card: 16px;
+  --pad-card-lg: 24px;
+
+  /* ---- Motion ---------------------------------------------------------------
+     One spring family, so everything in the product accelerates alike.        */
+  --ease-out-soft:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring:     linear(0,.009,.035,.078,.137,.21,.293,.384,.479,.575,.666,.75,.824,.885,.933,.968,.991,1.003,1.007,1.006,1.002,.999,.998,.999,1);
+  --ease-in-out:     cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-instant: 90ms;
+  --dur-fast:    160ms;
+  --dur-base:    240ms;
+  --dur-slow:    420ms;
+  --dur-reveal:  700ms;
+
+  /* ---- Z-index -------------------------------------------------------------- */
   --z-base: 1;
   --z-sticky: 20;
   --z-header: 40;
@@ -69,4 +125,44 @@
   --z-drawer: 60;
   --z-modal: 70;
   --z-toast: 80;
+  --z-cursor: 90;
+}
+
+/* ============================================================================
+   Dark mode — depth comes from LIGHTER SURFACES, not shadows.
+   A shadow over a near-black background is invisible, so elevation is encoded
+   as a step up in surface lightness instead.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --color-bg-primary:   oklch(16.0% 0.0040 260);
+  --color-bg-secondary: oklch(20.5% 0.0050 260);
+  --color-bg-card:      oklch(23.5% 0.0055 260);
+  --color-bg-well:      oklch(26.5% 0.0060 260);
+  --color-bg-clinical:  oklch(27.0% 0.0250 255);
+  --color-bg-warm:      oklch(27.5% 0.0400 100);
+  --color-bg-sage:      oklch(27.0% 0.0420 128);
+  --color-bg-pink:      oklch(27.0% 0.0380 357);
+  --color-bg-lavender:  oklch(27.5% 0.0380 300);
+  --color-bg-dark:      oklch(12.0% 0 0);
+
+  --color-ink-primary:   oklch(97.0% 0 0);
+  --color-ink-secondary: oklch(81.0% 0 0);
+  --color-ink-muted:     oklch(66.0% 0.0140 258);
+  --color-ink-inverse:   oklch(16.0% 0 0);
+
+  --color-border-subtle: oklch(100% 0 0 / 0.08);
+  --color-border-medium: oklch(100% 0 0 / 0.14);
+  --color-border-strong: oklch(100% 0 0 / 0.22);
+
+  /* Shadows stay, but carry almost no weight here */
+  --shadow-soft:     0 4px 20px oklch(0% 0 0 / 0.30);
+  --shadow-float:    0 10px 30px oklch(0% 0 0 / 0.38);
+  --shadow-elevated: 0 12px 32px oklch(0% 0 0 / 0.45);
+  --shadow-overlay:  0 24px 60px oklch(0% 0 0 / 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
 }

@@ -11,6 +11,7 @@ import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { WelcomePrivilegePopup } from "@/components/marketing/WelcomePrivilegePopup";
+import { FlyToCartProvider } from "@/components/interactions/FlyToCart";
 import {
   buildOrganizationSchema,
   buildWebsiteSchema,
@@ -107,6 +108,7 @@ export default function RootLayout({
           <ToastProvider>
             <WishlistProvider>
               <CartProvider>
+                <FlyToCartProvider>
                 <a
                   href="#main-content"
                   className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#121212] focus:px-4 focus:py-2 focus:text-xs focus:text-white"
@@ -122,6 +124,7 @@ export default function RootLayout({
                 </main>
                 <Footer />
                 <WelcomePrivilegePopup />
+                </FlyToCartProvider>
               </CartProvider>
             </WishlistProvider>
           </ToastProvider>
