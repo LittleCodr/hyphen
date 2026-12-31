@@ -53,17 +53,17 @@ export default function ContactPage() {
               href="https://wa.me/+919004082257"
               target="_blank"
               rel="noreferrer"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-[#121212]/10 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#121212]"
+              className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#121212]/10 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#121212] sm:flex-nowrap"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-accent-lime)] text-[#121212]">
                   <MessageCircle className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
                     For order-related help
                   </p>
-                  <p className="mt-0.5 font-display text-lg font-semibold text-[#121212]">
+                  <p className="mt-0.5 font-display text-base font-semibold text-[#121212] sm:text-lg">
                     Whatsapp Us
                   </p>
                   <p className="text-xs text-[var(--color-ink-secondary)]">
@@ -71,24 +71,24 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#121212] px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-[var(--color-accent-cobalt)]">
+              <span className="shrink-0 rounded-full bg-[#121212] px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-[var(--color-accent-cobalt)]">
                 Chat Now
               </span>
             </a>
 
             <a
               href="mailto:care@letshyphen.com"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-[#121212]/10 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#121212]"
+              className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#121212]/10 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#121212] sm:flex-nowrap"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FB] text-[var(--color-accent-cobalt)]">
                   <Mail className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
                     For Collaborations, Media Opportunities, or more
                   </p>
-                  <p className="mt-0.5 font-display text-lg font-semibold text-[#121212]">
+                  <p className="mt-0.5 break-all font-display text-base font-semibold text-[#121212] sm:break-normal sm:text-lg">
                     care@letshyphen.com
                   </p>
                   <p className="text-xs text-[var(--color-ink-secondary)]">
@@ -96,7 +96,7 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#121212] px-4 py-2 text-xs font-semibold text-[#121212] transition-colors group-hover:bg-[#121212] group-hover:text-white">
+              <span className="shrink-0 rounded-full border border-[#121212] px-4 py-2 text-xs font-semibold text-[#121212] transition-colors group-hover:bg-[#121212] group-hover:text-white">
                 Email Us
               </span>
             </a>

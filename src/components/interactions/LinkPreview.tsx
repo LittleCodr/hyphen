@@ -60,7 +60,7 @@ export function LinkPreview({
       <span
         ref={cardRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full z-[var(--z-megamenu)] mb-3 block w-44 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-medium)] bg-[var(--color-bg-card)] shadow-[var(--shadow-overlay)]"
+        className="pointer-events-none absolute bottom-full z-[var(--z-megamenu)] mb-3 hidden w-44 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-medium)] bg-[var(--color-bg-card)] shadow-[var(--shadow-overlay)] md:block"
         style={{
           left: anchored ? "0" : "var(--px, 50%)",
           transform: `translateX(${anchored ? "0" : "-50%"}) translateY(${open ? "0" : "8px"}) scale(${open ? 1 : 0.94})`,

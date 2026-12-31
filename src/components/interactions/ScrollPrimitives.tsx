@@ -82,5 +82,12 @@ export function RevealUp({
 
 /** Film grain — sits over a positioned parent. */
 export function FilmGrain({ opacity = 0.16 }: { opacity?: number }) {
-  return <div className="grain-overlay" style={{ opacity }} aria-hidden="true" />;
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+    >
+      <div className="grain-overlay" style={{ opacity }} />
+    </div>
+  );
 }

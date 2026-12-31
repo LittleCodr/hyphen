@@ -277,7 +277,7 @@ export default async function HomePage() {
       </ScrollRevealSection>
 
       {/* Parallax editorial band — layers travel at different depths */}
-      <section className="relative" aria-label="Clinically tested skincare">
+      <section className="relative overflow-hidden" aria-label="Clinically tested skincare">
         <ParallaxLayers
           height="min(72dvh, 620px)"
           className="bg-[var(--color-bg-dark)]"
