@@ -143,7 +143,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/55 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} HYPHEN Skincare Platform. Pending written authorization for shophyphen.in launch.</p>
+          <p>© {new Date().getFullYear()} HYPHEN Skincare • shophyphen.in</p>
           <div className="flex gap-6">
             <a href="/sitemap.xml" className="hover:text-white">Sitemap</a>
             <a href="/image-sitemap.xml" className="hover:text-white">Image Sitemap</a>
