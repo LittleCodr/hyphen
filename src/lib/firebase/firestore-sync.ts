@@ -328,8 +328,12 @@ export async function getFirestoreOrderById(orderId: string): Promise<Order | nu
       },
       payment: {
         provider:
-          pay.gateway === "cashfree_proxy" ? "cashfree_proxy" : "payu_proxy",
-        proxyDomain: String(pay.proxyDomain || "interniq.org"),
+          pay.gateway === "cashfree_proxy"
+            ? "cashfree_proxy"
+            : pay.gateway === "payu_direct"
+            ? "payu_direct"
+            : "payu_proxy",
+        proxyDomain: String(pay.proxyDomain || "shophyphen.in"),
         providerOrderId:
           typeof d.gatewayOrderId === "string" ? d.gatewayOrderId : undefined,
         providerPaymentId:
@@ -402,8 +406,8 @@ export async function markFirestoreOrderPaid(
       amountRemaining: 0,
       thankYouPageReached: true,
       paymentDetails: {
-        gateway: "payu_proxy",
-        proxyDomain: "interniq.org",
+        gateway: "payu_direct",
+        proxyDomain: "shophyphen.in",
         cf_order_id: paymentDetails.cfOrderId || null,
         payment_id: paymentDetails.paymentId,
         gateway_order_id: paymentDetails.gatewayOrderId,

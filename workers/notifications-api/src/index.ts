@@ -9,6 +9,10 @@ export interface Env {
   VISIT_TELEGRAM_CHAT_ID: string;
   FIREBASE_API_KEY?: string;
   FIREBASE_PROJECT_ID?: string;
+  PAYU_KEY?: string;
+  PAYU_SALT?: string;
+  PAYU_CLIENT_ID?: string;
+  PAYU_CLIENT_SECRET?: string;
 }
 
 interface CfRequest extends Request {
@@ -220,6 +224,143 @@ function isSyntheticEmail(email?: string | null): boolean {
     clean.endsWith("@customer.yourdomain.com") ||
     clean.endsWith("@customer.namonarayanaghee.store")
   );
+}
+
+const PAYU_ACTION_URL = "https://secure.payu.in/_payment";
+const PAYU_INFO_URL = "https://info.payu.in/merchant/postservice.php?form=2";
+const SITE_ORIGIN = "https://shophyphen.in";
+
+function sanitizePayuField(val: unknown, maxLen = 120): string {
+  return String(val ?? "")
+    .replace(/[\r\n|]+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+}
+
+async function digestHex(algorithm: "SHA-512" | "SHA-256", input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest(algorithm, bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function createPayuCallbackProof(
+  salt: string,
+  txnid: string,
+  paymentId: string
+): Promise<string> {
+  return digestHex("SHA-256", `${salt.trim()}|PAYU_VERIFIED|${txnid}|${paymentId}`);
+}
+
+async function verifyPayuReverseHash(
+  key: string,
+  salt: string,
+  params: Record<string, string>
+): Promise<boolean> {
+  const receivedHash = (params.hash || "").trim().toLowerCase();
+  if (!receivedHash) return false;
+  const baseFields = [
+    salt.trim(),
+    params.status || "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    params.udf5 || "",
+    params.udf4 || "",
+    params.udf3 || "",
+    params.udf2 || "",
+    params.udf1 || "",
+    params.email || "",
+    params.firstname || "",
+    params.productinfo || "",
+    params.amount || "",
+    params.txnid || "",
+    key.trim(),
+  ];
+  const additionalCharges = params.additionalCharges || params.additional_charges || "";
+  const raw = additionalCharges
+    ? [additionalCharges, ...baseFields].join("|")
+    : baseFields.join("|");
+  const expected = await digestHex("SHA-512", raw);
+  return expected === receivedHash;
+}
+
+async function verifyPayuDirectApi(
+  key: string,
+  salt: string,
+  txnid: string
+): Promise<{
+  verified: boolean;
+  orderStatus: string;
+  paymentId?: string;
+  paymentMode?: string;
+  amount?: number;
+  error?: string;
+}> {
+  const k = key.trim();
+  const s = salt.trim();
+  const hash = await digestHex("SHA-512", `${k}|verify_payment|${txnid}|${s}`);
+  const formBody = new URLSearchParams({
+    key: k,
+    command: "verify_payment",
+    var1: txnid,
+    hash,
+  });
+
+  const res = await fetch(PAYU_INFO_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json, text/plain, */*",
+      "User-Agent": "Mozilla/5.0 (compatible; PayU-SDK/1.0)",
+    },
+    body: formBody.toString(),
+  });
+
+  const parsed = (await res.json().catch(() => null)) as {
+    msg?: string;
+    transaction_details?: Record<
+      string,
+      {
+        mihpayid?: string;
+        status?: string;
+        unmappedstatus?: string;
+        mode?: string;
+        amt?: string;
+        error_Message?: string;
+        field9?: string;
+      }
+    >;
+  } | null;
+
+  const tx = parsed?.transaction_details?.[txnid];
+  if (!tx || typeof tx !== "object") {
+    return {
+      verified: false,
+      orderStatus: "NOT_FOUND",
+      error: parsed?.msg || "Transaction not found in PayU",
+    };
+  }
+
+  const txStatus = String(tx.status || "").toLowerCase();
+  const unmapped = String(tx.unmappedstatus || "").toLowerCase();
+  const isSuccess = txStatus === "success" || unmapped === "captured";
+  const mihpayid =
+    tx.mihpayid && tx.mihpayid !== "Not Found" ? String(tx.mihpayid) : undefined;
+
+  return {
+    verified: Boolean(isSuccess && mihpayid),
+    orderStatus: String(tx.status || "UNKNOWN").toUpperCase(),
+    paymentId: mihpayid,
+    paymentMode: tx.mode && tx.mode !== "-" ? String(tx.mode) : undefined,
+    amount: tx.amt ? Number(tx.amt) : undefined,
+    error: isSuccess
+      ? undefined
+      : tx.error_Message || tx.field9 || `PayU status: ${tx.status || "pending"}`,
+  };
 }
 
 async function sendTelegram(
@@ -792,8 +933,8 @@ const handler = {
         orderId,
         orderNumber,
         payment: {
-          provider: "payu_proxy",
-          proxyDomain: "interniq.org",
+          provider: "payu_direct",
+          proxyDomain: "shophyphen.in",
           providerOrderId: gatewayOrderId,
           amountPaise: Number(body.expectedTotalPaise || 0) || 100,
           currency: "INR",
@@ -815,17 +956,80 @@ const handler = {
         callbackUrl?: string;
       };
 
-      const txnid = String(body.txnid || body.orderId || "").trim();
+      const txnid = sanitizePayuField(body.txnid || body.orderId || "", 40);
       if (!txnid) return json({ error: "Missing txnid" }, 400);
 
-      const cleanEmail = String(body.email || "").trim();
-      const adminTest = ["littlecodr@gmail.com", "hurkinds@gmail.com"].includes(cleanEmail.toLowerCase());
+      const cleanEmail = sanitizePayuField(body.email || "", 100);
+      const adminTest = ["littlecodr@gmail.com", "hurkinds@gmail.com"].includes(
+        cleanEmail.toLowerCase()
+      );
       const amount = adminTest
         ? "1.00"
         : typeof body.amountPaise === "number" && body.amountPaise > 0
         ? Math.max(1, body.amountPaise / 100).toFixed(2)
-        : String(body.amount || "1.00");
+        : Number.isFinite(Number(body.amount)) && Number(body.amount) >= 1
+        ? Number(body.amount).toFixed(2)
+        : "1.00";
       const cleanPhone = String(body.phone || "").replace(/\D/g, "").slice(-10) || "9999999999";
+      const email = cleanEmail && cleanEmail.includes("@") ? cleanEmail : `${cleanPhone}@customer.shophyphen.in`;
+      const firstname = sanitizePayuField(body.firstname || "Customer", 60) || "Customer";
+      const productinfo =
+        sanitizePayuField(
+          body.productinfo || `HYPHEN Skincare Order ${body.orderNumber || txnid}`,
+          100
+        ) || "HYPHEN Skincare Order";
+
+      if (env.PAYU_KEY && env.PAYU_SALT) {
+        const key = env.PAYU_KEY.trim();
+        const salt = env.PAYU_SALT.trim();
+        const callbackUrl = body.callbackUrl || `${SITE_ORIGIN}/api/payments/payu-callback`;
+        const udf1 = "shophyphen";
+        const udf2 = sanitizePayuField(body.orderId || txnid, 80);
+        const udf3 = sanitizePayuField(body.orderNumber || "", 50);
+        const udf4 = "shophyphen";
+        const udf5 = SITE_ORIGIN;
+        const hashString = [
+          key,
+          txnid,
+          amount,
+          productinfo,
+          firstname,
+          email,
+          udf1,
+          udf2,
+          udf3,
+          udf4,
+          udf5,
+          "",
+          "",
+          "",
+          "",
+          "",
+          salt,
+        ].join("|");
+        const hash = await digestHex("SHA-512", hashString);
+
+        return json({
+          action: PAYU_ACTION_URL,
+          key,
+          txnid,
+          amount,
+          productinfo,
+          firstname,
+          email,
+          phone: cleanPhone,
+          surl: callbackUrl,
+          furl: callbackUrl,
+          udf1,
+          udf2,
+          udf3,
+          udf4,
+          udf5,
+          hash,
+          service_provider: "payu_paisa",
+          mode: "direct",
+        });
+      }
 
       const proxyRes = await fetch("https://interniq.org/api/payu/hash", {
         method: "POST",
@@ -835,17 +1039,17 @@ const handler = {
           orderNumber: body.orderNumber || "",
           txnid,
           amount,
-          firstname: String(body.firstname || "Customer").slice(0, 80),
-          email: cleanEmail || `${cleanPhone}@customer.shophyphen.in`,
+          firstname,
+          email,
           phone: cleanPhone,
-          productinfo: String(body.productinfo || `HYPHEN Skincare Order ${body.orderNumber || txnid}`).slice(0, 100),
+          productinfo,
           udf1: "shophyphen",
           udf2: body.orderId || txnid,
           userId: body.orderId || txnid,
           udf3: body.orderNumber || "",
           udf4: "interniq",
-          udf5: "https://shophyphen.in",
-          returnOrigin: "https://shophyphen.in",
+          udf5: SITE_ORIGIN,
+          returnOrigin: SITE_ORIGIN,
         }),
       });
 
@@ -868,10 +1072,11 @@ const handler = {
     if (pathname === "/api/payments/payu-callback") {
       const params: Record<string, string> = {};
       if (request.method === "POST") {
-        const fd = await request.formData().catch(() => null);
-        if (fd) {
-          for (const [k, v] of fd.entries()) {
-            params[k] = String(v);
+        const ct = request.headers.get("content-type") || "";
+        if (ct.includes("multipart/form-data")) {
+          const fd = await request.formData().catch(() => null);
+          if (fd) {
+            for (const [k, v] of fd.entries()) params[k] = String(v);
           }
         } else {
           const textBody = await request.text().catch(() => "");
@@ -883,32 +1088,74 @@ const handler = {
       }
 
       const rawStatus = (params.status || params.txnStatus || "").toLowerCase();
-      const isSuccess = rawStatus === "success" || rawStatus === "paid" || rawStatus === "captured";
       const txnid = params.txnid || params.order_id || params.orderId || "";
       const orderId = params.udf2 || url.searchParams.get("orderId") || txnid;
-      const mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
-      const errMsg = params.error_Message || params.error || "";
+      let mihpayid = params.mihpayid || params.payuid || params.payment_id || "";
+      let mode = params.mode || "";
+      const errMsg = params.error_Message || params.field9 || params.error || "";
 
-      if (isSuccess) {
-        return Response.redirect(
-          `https://shophyphen.in/checkout/success/?orderId=${encodeURIComponent(
-            orderId
-          )}&gatewayOrderId=${encodeURIComponent(txnid)}&txnid=${encodeURIComponent(
-            txnid
-          )}&payuid=${encodeURIComponent(mihpayid)}&payment_id=${encodeURIComponent(
-            mihpayid
-          )}&gateway=payu&status=success`,
-          302
-        );
+      let isVerifiedSuccess = false;
+      if (rawStatus === "success" || rawStatus === "paid" || rawStatus === "captured") {
+        if (env.PAYU_KEY && env.PAYU_SALT) {
+          const hashOk = await verifyPayuReverseHash(env.PAYU_KEY, env.PAYU_SALT, params);
+          if (hashOk && mihpayid) {
+            isVerifiedSuccess = true;
+          } else if (txnid) {
+            const apiCheck = await verifyPayuDirectApi(env.PAYU_KEY, env.PAYU_SALT, txnid);
+            if (apiCheck.verified) {
+              isVerifiedSuccess = true;
+              mihpayid = apiCheck.paymentId || mihpayid;
+              mode = apiCheck.paymentMode || mode;
+            }
+          }
+        } else {
+          isVerifiedSuccess = Boolean(mihpayid);
+        }
+      }
+
+      if (isVerifiedSuccess) {
+        const proof =
+          env.PAYU_SALT && txnid && mihpayid
+            ? await createPayuCallbackProof(env.PAYU_SALT, txnid, mihpayid)
+            : "";
+        const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+        if (edgeCache && txnid && mihpayid) {
+          await edgeCache
+            .put(
+              `${SITE_ORIGIN}/__payu_verified/${encodeURIComponent(txnid)}`,
+              new Response(
+                JSON.stringify({
+                  verified: true,
+                  paymentId: mihpayid,
+                  paymentMode: mode || undefined,
+                  amount: params.amount ? Number(params.amount) : undefined,
+                }),
+                { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
+              )
+            )
+            .catch(() => undefined);
+        }
+
+        const successDest = new URL(`${SITE_ORIGIN}/checkout/success/`);
+        successDest.searchParams.set("orderId", orderId);
+        successDest.searchParams.set("gatewayOrderId", txnid);
+        successDest.searchParams.set("txnid", txnid);
+        successDest.searchParams.set("payuid", mihpayid);
+        successDest.searchParams.set("payment_id", mihpayid);
+        if (mode) successDest.searchParams.set("mode", mode);
+        if (proof) successDest.searchParams.set("proof", proof);
+        successDest.searchParams.set("gateway", "payu");
+        successDest.searchParams.set("status", "success");
+        return Response.redirect(successDest.toString(), 303);
       }
 
       return Response.redirect(
-        `https://shophyphen.in/checkout/?orderId=${encodeURIComponent(
+        `${SITE_ORIGIN}/checkout/?orderId=${encodeURIComponent(
           orderId
         )}&txnid=${encodeURIComponent(txnid)}&gateway=payu&status=failed&payment_error=${encodeURIComponent(
           errMsg || "PayU payment was cancelled or failed."
         )}`,
-        302
+        303
       );
     }
 
@@ -939,6 +1186,14 @@ const handler = {
         return json({ verified: false, error: "Missing PayU transaction reference." }, 400);
       }
 
+      const candidates = Array.from(
+        new Set(
+          [body.txnid, body.gatewayOrderId, body.orderId]
+            .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+            .map((v) => v.trim())
+        )
+      );
+
       const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
       const idemUrl = `https://shophyphen.in/__idempotency/payu-verify/${encodeURIComponent(candidate)}`;
       if (edgeCache) {
@@ -947,12 +1202,13 @@ const handler = {
           const cachedPayload = (await existingHit.json().catch(() => null)) as {
             paymentId?: string;
             paymentMethod?: string;
+            source?: string;
           } | null;
           if (cachedPayload?.paymentId) {
             return json({
               verified: true,
               alreadyConfirmed: true,
-              source: "payu_proxy",
+              source: cachedPayload.source || "payu_direct",
               paymentId: cachedPayload.paymentId,
               paymentMethod: cachedPayload.paymentMethod,
               brevoDispatched: false,
@@ -965,41 +1221,103 @@ const handler = {
       let remoteVerified = false;
       let resolvedPaymentId = body.paymentId;
       let paymentMethod = body.paymentMode;
+      let verifiedSource: "payu_direct" | "payu_proxy" = "payu_direct";
 
-      try {
-        const verifyRes = await fetch("https://interniq.org/api/payu/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            txnid: candidate,
-            gatewayOrderId: body.gatewayOrderId || candidate,
-            orderId: body.orderId || candidate,
-            ...(resolvedPaymentId ? { paymentId: resolvedPaymentId } : {}),
-            ...(body.proof ? { proof: body.proof } : {}),
-            verifyOnly: true,
-          }),
-        });
-        const verifyData = (await verifyRes.json().catch(() => null)) as {
-          success?: boolean;
-          paymentId?: string;
-          paymentMode?: string;
-          transaction?: { mihpayid?: string; mode?: string };
-        } | null;
-        if (verifyRes.ok && verifyData?.success) {
-          remoteVerified = true;
-          resolvedPaymentId = verifyData.paymentId || verifyData.transaction?.mihpayid || resolvedPaymentId;
-          paymentMethod = verifyData.paymentMode || verifyData.transaction?.mode || paymentMethod;
+      // 1. Direct verification using shophyphen.in PayU credentials
+      if (env.PAYU_KEY && env.PAYU_SALT) {
+        if (body.proof && resolvedPaymentId) {
+          for (const c of candidates) {
+            const expected = await createPayuCallbackProof(
+              env.PAYU_SALT,
+              c,
+              resolvedPaymentId.trim()
+            );
+            if (expected === body.proof.trim()) {
+              remoteVerified = true;
+              verifiedSource = "payu_direct";
+              break;
+            }
+          }
         }
-      } catch {
-        // Handled below
+
+        if (!remoteVerified && edgeCache) {
+          for (const c of candidates) {
+            const hit = await edgeCache
+              .match(`${SITE_ORIGIN}/__payu_verified/${encodeURIComponent(c)}`)
+              .catch(() => undefined);
+            if (hit) {
+              const cached = (await hit.json().catch(() => null)) as {
+                paymentId?: string;
+                paymentMode?: string;
+              } | null;
+              if (cached?.paymentId) {
+                remoteVerified = true;
+                resolvedPaymentId = cached.paymentId;
+                paymentMethod = cached.paymentMode || paymentMethod;
+                verifiedSource = "payu_direct";
+                break;
+              }
+            }
+          }
+        }
+
+        if (!remoteVerified) {
+          for (const c of candidates) {
+            try {
+              const directCheck = await verifyPayuDirectApi(env.PAYU_KEY, env.PAYU_SALT, c);
+              if (directCheck.verified) {
+                remoteVerified = true;
+                resolvedPaymentId = directCheck.paymentId || resolvedPaymentId;
+                paymentMethod = directCheck.paymentMode || paymentMethod;
+                verifiedSource = "payu_direct";
+                break;
+              }
+            } catch {
+              // continue to fallback
+            }
+          }
+        }
+      }
+
+      // 2. Fallback to interniq.org PayU proxy for legacy/cross-domain orders
+      if (!remoteVerified) {
+        try {
+          const verifyRes = await fetch("https://interniq.org/api/payu/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              txnid: candidate,
+              gatewayOrderId: body.gatewayOrderId || candidate,
+              orderId: body.orderId || candidate,
+              ...(resolvedPaymentId ? { paymentId: resolvedPaymentId } : {}),
+              ...(body.proof ? { proof: body.proof } : {}),
+              verifyOnly: true,
+            }),
+          });
+          const verifyData = (await verifyRes.json().catch(() => null)) as {
+            success?: boolean;
+            paymentId?: string;
+            paymentMode?: string;
+            transaction?: { mihpayid?: string; mode?: string };
+          } | null;
+          if (verifyRes.ok && verifyData?.success) {
+            remoteVerified = true;
+            resolvedPaymentId =
+              verifyData.paymentId || verifyData.transaction?.mihpayid || resolvedPaymentId;
+            paymentMethod = verifyData.paymentMode || verifyData.transaction?.mode || paymentMethod;
+            verifiedSource = "payu_proxy";
+          }
+        } catch {
+          // Handled below
+        }
       }
 
       if (!remoteVerified) {
         return json(
           {
             verified: false,
-            source: "payu_proxy",
-            error: "Payment not confirmed yet with PayU proxy gateway.",
+            source: "payu_direct",
+            error: "Payment not confirmed yet with PayU gateway.",
           },
           400
         );
@@ -1011,7 +1329,11 @@ const handler = {
           edgeCache.put(
             idemUrl,
             new Response(
-              JSON.stringify({ paymentId: finalPaymentId, paymentMethod }),
+              JSON.stringify({
+                paymentId: finalPaymentId,
+                paymentMethod,
+                source: verifiedSource,
+              }),
               { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
             )
           )
@@ -1051,7 +1373,9 @@ const handler = {
             "------------------------------",
             `Order ID: #${snap.orderNumber}`,
             `Payment ID: ${finalPaymentId}`,
-            `Status: ✅ 100% PAID & VERIFIED (PayU via interniq.org)`,
+            `Status: ✅ 100% PAID & VERIFIED (${
+              verifiedSource === "payu_direct" ? "PayU Direct • shophyphen.in" : "PayU via interniq.org"
+            })`,
             paymentMethod ? `Mode: ${String(paymentMethod).toUpperCase()}` : "",
             "Courier Note: COLLECT ₹0 CASH ON DELIVERY",
             "",
@@ -1090,7 +1414,7 @@ const handler = {
 
       return json({
         verified: true,
-        source: "payu_proxy",
+        source: verifiedSource,
         paymentId: finalPaymentId,
         paymentMethod,
         brevoDispatched: brevoSent,

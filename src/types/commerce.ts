@@ -370,7 +370,7 @@ export interface Order {
   };
   shippingAddressSnapshot: ShippingAddress;
   payment: {
-    provider: "cashfree" | "cashfree_proxy" | "payu_proxy" | "razorpay_proxy" | "razorpay" | "razorpay_sandbox";
+    provider: "cashfree" | "cashfree_proxy" | "payu_direct" | "payu_proxy" | "razorpay_proxy" | "razorpay" | "razorpay_sandbox";
     proxyDomain?: string;
     providerOrderId?: string;
     providerPaymentId?: string;

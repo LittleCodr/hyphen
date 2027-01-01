@@ -19,11 +19,11 @@ import {
   type PincodeLookupResult,
 } from "@/lib/checkout/pincode-lookup";
 import {
-  PAYU_PROXY_HOST,
-  PAYU_PROXY_ORIGIN,
-  buildPayuProxyPageUrl,
+  PAYU_DIRECT_HOST,
+  fetchDirectPayuPayload,
   isAdminTestEmail,
   saveLocalOrder,
+  submitPayuHostedForm,
 } from "@/lib/payments/payu-proxy";
 import {
   createFirestoreOrder,
@@ -646,8 +646,8 @@ export default function CheckoutPage() {
         },
         shippingAddressSnapshot: address,
         payment: {
-          provider: "payu_proxy",
-          proxyDomain: PAYU_PROXY_HOST,
+          provider: "payu_direct",
+          proxyDomain: PAYU_DIRECT_HOST,
           providerOrderId: session.gatewayOrderId,
           status: "pending",
         },
@@ -658,7 +658,7 @@ export default function CheckoutPage() {
             toStatus: "pending_payment",
             actor: effectiveEmail,
             source: "checkout",
-            reason: `Initiated 100% Prepaid PayU checkout via ${PAYU_PROXY_HOST}.`,
+            reason: `Initiated 100% Prepaid PayU checkout on ${PAYU_DIRECT_HOST}.`,
             timestamp: now,
           },
         ],
@@ -698,7 +698,7 @@ export default function CheckoutPage() {
 
       notifyPaymentInitiatedClient({
         orderNumber: session.orderNumber,
-        gatewayDomain: `${PAYU_PROXY_HOST} (PayU Proxy)`,
+        gatewayDomain: `${PAYU_DIRECT_HOST} (PayU Direct)`,
         customerName: address.name,
         phone: address.phone,
         email: address.email,
@@ -723,7 +723,7 @@ export default function CheckoutPage() {
           ? `${items[0]!.name} (${items[0]!.size})`
           : `HYPHEN Skincare Order ${session.orderNumber} (${items.length} items)`;
 
-      const payuProxyUrl = buildPayuProxyPageUrl({
+      const payuPayload = await fetchDirectPayuPayload({
         txnid: session.gatewayOrderId,
         orderId: session.orderId,
         orderNumber: session.orderNumber,
@@ -734,7 +734,7 @@ export default function CheckoutPage() {
         phone: cleanPhone,
       });
 
-      window.location.assign(payuProxyUrl);
+      submitPayuHostedForm(payuPayload);
     } catch (err) {
       setServerError(
         err instanceof Error
@@ -749,15 +749,10 @@ export default function CheckoutPage() {
     <>
       <link
         rel="preconnect"
-        href={PAYU_PROXY_ORIGIN}
-        crossOrigin="anonymous"
-      />
-      <link rel="dns-prefetch" href={PAYU_PROXY_ORIGIN} />
-      <link
-        rel="preconnect"
         href="https://secure.payu.in"
         crossOrigin="anonymous"
       />
+      <link rel="dns-prefetch" href="https://secure.payu.in" />
 
       <div className="container-editorial py-12 pb-32 lg:py-16 lg:pb-32">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-5">

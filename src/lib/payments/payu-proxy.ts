@@ -5,6 +5,9 @@ import {
   saveLocalOrder,
 } from "@/lib/payments/cashfree-proxy";
 
+export const PAYU_DIRECT_HOST = "shophyphen.in";
+export const PAYU_DIRECT_HASH_ENDPOINT = "/api/payments/payu-hash";
+export const PAYU_DIRECT_VERIFY_ENDPOINT = "/api/payments/payu-verify";
 export const PAYU_PROXY_ORIGIN = "https://interniq.org";
 export const PAYU_PROXY_HOST = "interniq.org";
 export const PAYU_PROXY_PATH = "/payu-proxy/hyphen";
@@ -98,48 +101,52 @@ export async function verifyPayuWithHub(
   let lastStatus = "UNKNOWN";
   let lastError: string | undefined;
 
-  for (const candidate of candidates) {
-    try {
-      const res = await fetch(PAYU_VERIFY_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          txnid: candidate,
-          orderId: fallbackOrderId || candidate,
-          ...(paymentId ? { paymentId } : {}),
-          ...(proof ? { proof } : {}),
-        }),
-        cache: "no-store",
-      });
-      const data = (await res.json().catch(() => null)) as {
-        success?: boolean;
-        verified?: boolean;
-        is_paid?: boolean;
-        order_status?: string;
-        paymentId?: string;
-        paymentMode?: string;
-        amount?: number;
-        error?: string;
-      } | null;
+  const verifyEndpoints = [PAYU_DIRECT_VERIFY_ENDPOINT, PAYU_VERIFY_ENDPOINT];
 
-      if (data?.order_status) lastStatus = data.order_status;
-      if (data?.error) lastError = data.error;
+  for (const endpoint of verifyEndpoints) {
+    for (const candidate of candidates) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            txnid: candidate,
+            orderId: fallbackOrderId || candidate,
+            ...(paymentId ? { paymentId } : {}),
+            ...(proof ? { proof } : {}),
+          }),
+          cache: "no-store",
+        });
+        const data = (await res.json().catch(() => null)) as {
+          success?: boolean;
+          verified?: boolean;
+          is_paid?: boolean;
+          order_status?: string;
+          paymentId?: string;
+          paymentMode?: string;
+          amount?: number;
+          error?: string;
+        } | null;
 
-      const isPaid = Boolean(
-        res.ok && data && (data.success || data.verified || data.is_paid)
-      );
-      if (isPaid) {
-        return {
-          paid: true,
-          orderStatus: data?.order_status || "SUCCESS",
-          paymentId: data?.paymentId || `PAYU_${candidate}`,
-          paymentMode: data?.paymentMode,
-          amountRupees: typeof data?.amount === "number" ? data.amount : undefined,
-        };
+        if (data?.order_status) lastStatus = data.order_status;
+        if (data?.error) lastError = data.error;
+
+        const isPaid = Boolean(
+          res.ok && data && (data.success || data.verified || data.is_paid)
+        );
+        if (isPaid) {
+          return {
+            paid: true,
+            orderStatus: data?.order_status || "SUCCESS",
+            paymentId: data?.paymentId || `PAYU_${candidate}`,
+            paymentMode: data?.paymentMode,
+            amountRupees: typeof data?.amount === "number" ? data.amount : undefined,
+          };
+        }
+      } catch (err) {
+        lastError =
+          err instanceof Error ? err.message : "Failed to contact PayU gateway";
       }
-    } catch (err) {
-      lastError =
-        err instanceof Error ? err.message : "Failed to contact PayU proxy hub";
     }
   }
 
@@ -210,4 +217,38 @@ export function submitPayuHostedForm(payload: PayuHashPayload): void {
 
   document.body.appendChild(form);
   form.submit();
+}
+
+/**
+ * Requests a first-party PayU hash signed with shophyphen.in's merchant
+ * credentials from /api/payments/payu-hash and returns the hosted form payload.
+ */
+export async function fetchDirectPayuPayload(
+  params: BuildPayuProxyUrlParams
+): Promise<PayuHashPayload> {
+  const cleanPhone = params.phone.replace(/\D/g, "").slice(-10) || "9999999999";
+  const amount = resolvePayuAmountRupees(params.amountPaise, params.email);
+  const res = await fetch(PAYU_DIRECT_HASH_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      txnid: params.txnid,
+      orderId: params.orderId,
+      orderNumber: params.orderNumber,
+      amountPaise: params.amountPaise,
+      amount,
+      firstname: params.firstname.trim().slice(0, 80) || "Customer",
+      email: params.email.trim() || `${cleanPhone}@customer.shophyphen.in`,
+      phone: cleanPhone,
+      productinfo: params.productinfo.slice(0, 100),
+    }),
+    cache: "no-store",
+  });
+  const data = (await res.json().catch(() => null)) as
+    | (PayuHashPayload & { error?: string })
+    | null;
+  if (!res.ok || !data?.hash || !data?.key) {
+    throw new Error(data?.error || "Unable to initialize PayU payment signature.");
+  }
+  return data;
 }

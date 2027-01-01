@@ -267,7 +267,8 @@ function CheckoutSuccessContent() {
           if (
             errData.source === "cashfree_proxy" ||
             errData.source === "cashfree_direct" ||
-            errData.source === "payu_proxy"
+            errData.source === "payu_proxy" ||
+            errData.source === "payu_direct"
           ) {
             if (safetyTimer) clearTimeout(safetyTimer);
             if (!cancelled) {
@@ -303,7 +304,8 @@ function CheckoutSuccessContent() {
             payuHub.paymentId || paymentIdParam || `PAYU_${gatewayOrderId}`;
           if (hydratedOrd) {
             hydratedOrd.status = "confirmed";
-            hydratedOrd.payment.provider = "payu_proxy";
+            hydratedOrd.payment.provider =
+              hydratedOrd.payment.provider || "payu_direct";
             hydratedOrd.payment.status = "captured";
             hydratedOrd.payment.providerPaymentId = finalPaymentId;
             hydratedOrd.updatedAt = new Date().toISOString();

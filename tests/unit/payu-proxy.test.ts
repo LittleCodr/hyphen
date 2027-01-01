@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   PAYU_DEFAULT_ACTION,
+  PAYU_DIRECT_HASH_ENDPOINT,
+  PAYU_DIRECT_HOST,
+  PAYU_DIRECT_VERIFY_ENDPOINT,
   PAYU_HASH_ENDPOINT,
   PAYU_PROXY_HOST,
   PAYU_PROXY_ORIGIN,
@@ -51,5 +54,11 @@ describe("Cross-Domain PayU Proxy Gateway (interniq.org)", () => {
     expect(parsed.searchParams.get("udf2")).toBe("ord_1700000000_abc");
     expect(parsed.searchParams.get("udf3")).toBe("HYP-123456");
     expect(parsed.searchParams.get("udf4")).toBe("interniq");
+  });
+
+  it("exposes first-party shophyphen.in direct PayU endpoints alongside legacy proxy fallback", () => {
+    expect(PAYU_DIRECT_HOST).toBe("shophyphen.in");
+    expect(PAYU_DIRECT_HASH_ENDPOINT).toBe("/api/payments/payu-hash");
+    expect(PAYU_DIRECT_VERIFY_ENDPOINT).toBe("/api/payments/payu-verify");
   });
 });

@@ -5,8 +5,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import {
-  PAYU_PROXY_HOST,
-  buildPayuProxyPageUrl,
+  PAYU_DIRECT_HOST,
+  fetchDirectPayuPayload,
+  submitPayuHostedForm,
 } from "@/lib/payments/payu-proxy";
 
 function PayProxyContent() {
@@ -35,7 +36,8 @@ function PayProxyContent() {
       return;
     }
 
-    const proxyUrl = buildPayuProxyPageUrl({
+    let cancelled = false;
+    fetchDirectPayuPayload({
       txnid: orderId,
       orderId,
       orderNumber: orderId,
@@ -44,8 +46,20 @@ function PayProxyContent() {
       email,
       phone,
       productinfo: productinfo || `HYPHEN Skincare Order #${orderId}`,
-    });
-    window.location.replace(proxyUrl);
+    })
+      .then((payload) => {
+        if (!cancelled) submitPayuHostedForm(payload);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to initialize PayU gateway."
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [orderId, amountPaise, name, email, phone, productinfo]);
 
   if (error) {
@@ -75,7 +89,7 @@ function PayProxyContent() {
         <Loader2 className="h-8 w-8 animate-spin text-[#D8F151]" />
         <p className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-white">
           <Lock className="h-3.5 w-3.5 text-[#D8F151]" /> Redirecting to{" "}
-          {PAYU_PROXY_HOST} PayU Gateway...
+          {PAYU_DIRECT_HOST} PayU Gateway...
         </p>
       </div>
     </div>
